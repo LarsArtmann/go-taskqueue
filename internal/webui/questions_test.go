@@ -161,6 +161,22 @@ func TestQuestionsPaneRendersAnswerForm(t *testing.T) {
 		t.Fatalf("read-only pane missing the CLI hint: %s", readOnly)
 	}
 
+	// The copy-answer-command affordance (UX review 2026-11-28 §f26): the
+	// exact `tq answer` invocation for this question, copy-paste ready
+	// (the quoted placeholder renders HTML-escaped, so assert the stable
+	// prefix and the copy button's data payload separately).
+	if !strings.Contains(readOnly, "tq answer --task "+tk.ID.String()+" --ref q-1") {
+		t.Fatalf("read-only pane missing the copyable ruling command for task %s: %s", tk.ID.String(), readOnly)
+	}
+
+	if !strings.Contains(readOnly, `data-tc-copy="tq answer --task `+tk.ID.String()) {
+		t.Fatalf("copy button does not carry the ruling command: %s", readOnly)
+	}
+
+	if !strings.Contains(readOnly, `aria-label="copy answer command for the question on task `+shortID(tk.ID)+`"`) {
+		t.Fatalf("read-only pane missing the copy button's scoped aria-label: %s", readOnly)
+	}
+
 	sb.Reset()
 
 	if err := QuestionsPane(DashboardData{Now: time.Now()}).Render(context.Background(), &sb); err != nil {

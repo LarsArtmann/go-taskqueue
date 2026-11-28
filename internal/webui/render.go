@@ -423,6 +423,14 @@ type QuestionView struct {
 	ExpiresAt time.Time
 }
 
+// answerCommand renders the copyable CLI ruling for one open question —
+// the read-only dashboard's path of least resistance (UX review
+// 2026-11-28 §f26): paste, edit the quoted placeholder, run. Task IDs and
+// refs are hex, so no shell quoting applies beyond the placeholder.
+func answerCommand(q QuestionView) string {
+	return fmt.Sprintf("tq answer --task %s --ref %s 'your ruling'", q.TaskID.String(), q.Ref)
+}
+
 // parkedCount counts rate-limit-parked tasks (pending, not_before in the
 // future) for the nowband meta. Best effort: a failed read parks nothing.
 func parkedCount(ctx context.Context, store queue.Store) int {

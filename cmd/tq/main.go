@@ -118,6 +118,10 @@ tq cancel TASK_ID [--force] [--reason WHY] [--db PATH]   (--force: cooperative c
         [--expires 72h] [--options a,b,c] 'question'
                   (agent-facing: ask the owner; records the question, parks
                   the task via $TQ_QUESTION_FILE until the answer arrives)
+  tq answer --task <id> [--ref QREF] 'ruling' [--db PATH]
+                  (owner-facing: rule on an open question from the terminal
+                  when the dashboard runs read-only; the ref is derived when
+                  exactly one question is open — tq show renders each ref)
   tq calibration [--log-dir DIR] [--json]   (verdict→outcome dataset summary)
   tq version
 
@@ -135,6 +139,7 @@ func main() {
 		"calibration":  cmdCalibration,
 		"enqueue":      cmdEnqueue,
 		"ask":          cmdAsk,
+		"answer":       cmdAnswer,
 		"worker":       cmdWorker,
 		"harvest":      cmdHarvest,
 		"reprioritize": cmdReprioritize,

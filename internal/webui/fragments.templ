@@ -348,7 +348,7 @@ templ QuestionsPane(data DashboardData) {
 		@pageHeading("hd-questions", "open questions", "accent-warn")
 		if !data.AllowWrites {
 			<p class="mt-1 px-1 font-mono text-xs text-gray-600 dark:text-gray-400">
-				answer from the CLI (`tq answers`) or PapDashboard — the dashboard accepts answers only with --allow-writes
+				the dashboard accepts answers only with --allow-writes — copy a ruling command below (or answer on PapDashboard)
 			</p>
 		}
 		<ul class="mt-3 space-y-3">
@@ -410,6 +410,18 @@ templ QuestionsPane(data DashboardData) {
 								type="submit"
 							>answer</button>
 						</form>
+					} else {
+						<!-- Read-only pane: the exact ruling command, copy-paste ready
+						(UX review 2026-11-28 §f26). Task ids and refs are hex,
+						so the only quoting is the placeholder. -->
+						<div class="mt-3 flex flex-wrap items-center gap-2">
+							<code class="max-w-full overflow-x-auto rounded-md border border-gray-300 bg-white px-2 py-1 font-mono text-xs text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">{ answerCommand(q) }</code>
+							@display.CopyButton(display.CopyButtonProps{
+								Text:      answerCommand(q),
+								Label:     "copy command",
+								BaseProps: utils.BaseProps{Nonce: ctxNonce(ctx), AriaLabel: "copy answer command for the question on task " + shortID(q.TaskID)},
+							})
+						</div>
 					}
 				</li>
 			}
