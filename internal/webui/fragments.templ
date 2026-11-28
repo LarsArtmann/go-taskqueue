@@ -233,7 +233,7 @@ templ taskRows(data DashboardData, rows []task.Task) {
 		<tr class={ taskRowClass(t) }>
 			<td class={ tdCellClass(false) }>
 				<a
-					class="font-mono text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+					class="font-mono text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
 					href={ templ.URL("/task/" + t.ID.String()) }
 					title={ t.ID.String() }
 					data-focus-key={ "task-" + t.ID.String() }
@@ -495,7 +495,7 @@ templ deadRows(data DashboardData) {
 		<tr class={ taskRowClass(t) }>
 			<td class={ tdCellClass(false) }>
 				<a
-					class="font-mono text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+					class="font-mono text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
 					href={ templ.URL("/task/" + t.ID.String()) }
 					title={ t.ID.String() }
 					data-focus-key={ "dead-" + t.ID.String() }
@@ -551,7 +551,7 @@ templ FactFeed(data DashboardData) {
 						<span class="me-3 text-gray-500 dark:text-gray-400">{ factTimestamp(data.Now, fact.Time) }</span>
 						<span class={ "me-2 inline-block min-w-12 font-medium " + factToneClass(factTone(fact.Type)) }>{ string(fact.Type) }</span>
 						<a
-							class="text-blue-600 hover:underline dark:text-blue-400"
+							class="text-blue-700 hover:underline dark:text-blue-400"
 							href={ templ.URL("/task/" + fact.TaskID) }
 							title={ fact.TaskID }
 							data-focus-key={ "fact-" + strconv.FormatInt(fact.Seq, 10) }
@@ -607,7 +607,7 @@ templ boardColumn(data DashboardData, col BoardColumn) {
 		@boardColumnGroups(data, col, bandGroups(col.Tasks))
 		if col.Truncated > 0 {
 			<a
-				class="mt-2 inline-block font-mono text-xs text-blue-600 underline-offset-4 hover:underline dark:text-blue-400"
+				class="mt-2 inline-block font-mono text-xs text-blue-700 underline-offset-4 hover:underline dark:text-blue-400"
 				href={ templ.URL(filterHref(FilterState{Status: col.Status, Project: data.Filter.Project, Query: data.Filter.Query})) }
 				title="opens the filtered table view"
 			>{ "+" + formatInt(col.Truncated) + " older" }</a>
@@ -625,7 +625,7 @@ templ boardColumnGroups(data DashboardData, col BoardColumn, groups []BoardBandG
 		if len(groups) <= 1 {
 			<ul class="mt-3 space-y-2">
 				if len(col.Tasks) == 0 {
-					<li class="rounded-md border border-dashed border-gray-200 px-3 py-4 text-center font-mono text-xs text-gray-400 dark:border-gray-800 dark:text-gray-500">empty</li>
+					<li class="rounded-md border border-dashed border-gray-200 px-3 py-4 text-center font-mono text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">empty</li>
 				} else {
 					for _, t := range col.Tasks {
 						@boardCard(data, t)
@@ -662,7 +662,7 @@ templ boardCard(data DashboardData, t task.Task) {
 	<li class={ "rounded-md border border-gray-200 border-l-2 p-2.5 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50 " + statusAccentClass(t.Status) }>
 		<div class="flex items-baseline justify-between gap-2">
 			<a
-				class="font-mono text-xs font-medium text-blue-600 hover:underline dark:text-blue-400"
+				class="font-mono text-xs font-medium text-blue-700 hover:underline dark:text-blue-400"
 				href={ templ.URL("/task/" + t.ID.String()) }
 				title={ t.ID.String() }
 			>{ shortID(t.ID) }</a>
@@ -771,7 +771,7 @@ templ FilterBar(data DashboardData) {
 				Size:    display.ButtonSizeSM,
 			})
 			if data.Filter.Project != "" || data.Filter.Status != "" || data.Filter.Query != "" || data.Filter.Band != "" || data.Filter.Sort != "" || data.Filter.Evidence != "" {
-				<a class="font-mono text-xs text-gray-600 underline-offset-4 hover:text-blue-600 hover:underline dark:text-gray-400 dark:hover:text-blue-400" href="/">clear all</a>
+				<a class="font-mono text-xs text-gray-600 underline-offset-4 hover:text-blue-700 hover:underline dark:text-gray-400 dark:hover:text-blue-400" href="/">clear all</a>
 			}
 		</div>
 	</form>
@@ -796,7 +796,7 @@ templ filterChip(kind, value, clearHref string) {
 templ TaskDetail(data DashboardData, t task.Task, facts []journalFactView, prov priorityProvenanceView) {
 	<div class="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
 		<a
-			class="font-mono text-xs text-gray-500 underline-offset-4 hover:text-blue-600 hover:underline dark:text-gray-400 dark:hover:text-blue-400"
+			class="font-mono text-xs text-gray-500 underline-offset-4 hover:text-blue-700 hover:underline dark:text-gray-400 dark:hover:text-blue-400"
 			href="/"
 		>← back to dashboard</a>
 		<div id="frag-detail">
@@ -841,7 +841,7 @@ templ taskDetailCard(data DashboardData, t task.Task) {
 					BaseProps: utils.BaseProps{Nonce: ctxNonce(ctx)},
 				})
 			</div>
-			<p class="mt-0.5 break-all font-mono text-xs text-gray-400 dark:text-gray-500" aria-hidden="true">{ t.ID.String() }</p>
+			<p class="mt-0.5 break-all font-mono text-xs text-gray-500 dark:text-gray-400" aria-hidden="true">{ t.ID.String() }</p>
 		</div>
 		@taskBadges(data, t, display.BadgeSizeMD)
 	</div>
@@ -1165,7 +1165,7 @@ templ payloadSection(t task.Task, pv payloadView) {
 // to it (never an anchor — tq serve never serves repo files, ADR-0003).
 templ payloadWindowEntry(entry statusWindowEntry) {
 	<a
-		class="font-mono text-xs text-blue-600 hover:underline dark:text-blue-400"
+		class="font-mono text-xs text-blue-700 hover:underline dark:text-blue-400"
 		href={ templ.URL("/task/" + entry.TaskID) }
 		title={ entry.TaskID }
 	>{ shortIDTail(entry.TaskID) }</a>

@@ -789,7 +789,7 @@ const shortIDLen = 8
 func factToneClass(tone display.ScrollbackTone) string {
 	switch tone {
 	case display.ScrollbackToneInfo:
-		return "text-blue-600 dark:text-blue-400"
+		return "text-blue-700 dark:text-blue-400"
 	case display.ScrollbackToneSuccess:
 		return "text-green-600 dark:text-green-400"
 	case display.ScrollbackToneWarning:

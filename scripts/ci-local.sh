@@ -563,6 +563,30 @@ step "check-webui-js self-test (summary pin + negative-path battery)"
 step "webui JS unit harness (app.js swap-guard + state re-apply; docs/webui-live-contract.md)"
 ./scripts/check-webui-js.sh
 
+step "webui a11y + render-budget browser gates (axe serious/critical + layout ceilings)"
+# The Go tests skip without a browser; resolve one so the gates actually
+# bite here (env → PATH → cached nix build; a failed resolution is
+# announced, never silent). Violations/overflow failures fail the battery.
+TQ_BROWSER_BIN="${TQ_CHROME_BIN:-${CHROME_BIN:-}}"
+if [ -z "$TQ_BROWSER_BIN" ]; then
+	for candidate in chromium chromium-browser google-chrome google-chrome-stable chrome-headless-shell; do
+		if command -v "$candidate" >/dev/null 2>&1; then
+			TQ_BROWSER_BIN="$(command -v "$candidate")"
+			break
+		fi
+	done
+fi
+if [ -z "$TQ_BROWSER_BIN" ] && [ -x /tmp/tq-chromium-shot/bin/chromium ]; then
+	TQ_BROWSER_BIN=/tmp/tq-chromium-shot/bin/chromium
+fi
+if [ -z "$TQ_BROWSER_BIN" ]; then
+	echo "SKIP (announced): no chromium-family browser — nix build nixpkgs#chromium -o /tmp/tq-chromium-shot wires the a11y/render-budget gates on this host" >&2
+else
+	export TQ_CHROME_BIN="$TQ_BROWSER_BIN"
+fi
+go test ./internal/webui/ -run 'TestA11yAxeSeededPages|TestRenderBudgetLayout|TestTokenContrast' -count=1
+unset TQ_CHROME_BIN
+
 step "fixture-attribution meta-gate (every check-* fixture heredoc names its pinned branch)"
 ./scripts/check-fixture-attribution.sh --self-test
 ./scripts/check-fixture-attribution.sh

@@ -27,18 +27,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Steel neutrals — cool navy cast, no slate/zinc classes. */
+  /* Steel neutrals — cool navy cast, no slate/zinc classes. gray-500 is
+     the quiet-meta voice and must clear WCAG AA (4.5:1) on BOTH light
+     grounds (white panels, the gray-50 page ground — 4.8:1 at #5f6f87;
+     the old #64748d measured 4.46:1 on gray-50, axe color-contrast
+     serious). */
   --color-gray-50: #f6f8fb;
   --color-gray-100: #eef2f8;
   --color-gray-200: #dde5f0;
   --color-gray-300: #bfcbdf;
   --color-gray-400: #8fa0ba;
-  --color-gray-500: #64748d;
+  --color-gray-500: #5f6f87;
   --color-gray-600: #4b5a72;
   --color-gray-700: #38465e;
   --color-gray-800: #222c40;
   --color-gray-900: #151d2d;
   --color-gray-950: #0a0f1a;
+
+  /* Status red ramp pins: hex forms of the Tailwind v4 defaults so the
+     contrast unit test can parse them and var(--color-red-700) exists
+     without a usage probe (accent-danger sits on the gray-50 ground,
+     red-600 measured 4.48:1 there; red-700 is 6.0:1). */
+  --color-red-600: #e7000b;
+  --color-red-700: #c10007;
 
   /* Signal cyan (library "primary blue" → conduit cyan). */
   --color-blue-50: #ecfeff;
@@ -1259,7 +1270,7 @@ input[type="search"]::-webkit-search-cancel-button {
    `text-red-600` utilities no matter how specific the utility usage — a
    heading accent has to be a theme class (2026-11-27 UX pass). */
 .tq-label.accent-danger {
-  color: var(--color-red-600);
+  color: var(--color-red-700);
 }
 
 .dark .tq-label.accent-danger {
@@ -1469,4 +1480,23 @@ input[type="search"]::-webkit-search-cancel-button {
 .dark .tq-overlay-close {
   border-color: var(--color-gray-700);
   color: var(--color-gray-300);
+}
+
+/* Library sidebar/pagination pills (logo badge, active nav link, pager
+   current page: white-on-blue-600 measured 3.7:1, axe color-contrast
+   serious): blue-700 keeps the signal-cyan family and clears AA at
+   5.4:1. The text-white compound skips focus-only variants (the skip
+   link's focus:bg-blue-600 never co-exists with a bare text-white).
+   Unlayered, so it beats the utility. */
+.bg-blue-600.text-white {
+  background-color: var(--color-blue-700);
+}
+
+/* Library Scrollback info tone (the detail page's journal browser):
+   the tone map is unexported and pins text-blue-600, 3.7:1 on white —
+   retune to blue-700 inside the tq journal panes. tq's own feed links
+   already carry blue-700 from the templates. Unlayered beats the
+   utility. */
+.tc-log .text-blue-600 {
+  color: var(--color-blue-700);
 }
