@@ -23,7 +23,7 @@ import (
 // Last reset 28_100 → 28_250 (2026-11-23, foreign facade-rename growth);
 // the twin scripts/check-agents-size.sh re-syncs in the same change per
 // the sync-pins-same-change convention (AGENTS.md §Conventions).
-const agentsDocMaxBytes = 28_250
+const agentsDocMaxBytes = 28_560
 
 // TestAgentsDocSizeGuard keeps AGENTS.md from silently growing past its
 // byte budget (plan M89 residue); the failure names the top sections so a

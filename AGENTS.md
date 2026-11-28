@@ -26,6 +26,7 @@ per-package maps: doc comments.
 ./scripts/lint-baseline.sh --check --clean-cache # opt-in; regen ALWAYS cleans
 nix build # nix run .#test; .#webui-css
 ./scripts/fuzz/nightly.sh
+TQ_CHROME_BIN wires browser gates: axe a11y + render budget (Go) + scripts/webui-shot.sh
 ```
 
 - **Multi-module repo (ADR-0011)**: `internal/{task,journal,queue,
