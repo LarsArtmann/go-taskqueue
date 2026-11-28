@@ -161,6 +161,31 @@ func TestBoardViewRendersColumns(t *testing.T) {
 	}
 }
 
+// TestBoardLaneWidths (UX review 2026-11-28 §f27): desktop lanes are
+// flex-1 with a min/max band so five lanes fit the max-w-7xl content
+// column without the horizontal snap strip hiding the right-hand
+// statuses; the fixed w-64 width must not come back, and mobile keeps
+// its fixed-lane pan from the 2026-11-22 mobile pass.
+func TestBoardLaneWidths(t *testing.T) {
+	srv, s := newTestServer(t)
+	enqueue(t, s, "sh", "alpha")
+
+	rec := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/?view=board", nil))
+
+	body := tableFragment(rec.Body.String())
+
+	for _, want := range []string{"md:flex-1", "md:min-w-56", "md:max-w-96", "max-md:w-56", "max-md:min-w-44"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("board lanes missing %q", want)
+		}
+	}
+
+	if strings.Contains(body, `"w-64`) {
+		t.Error("board lanes still carry the fixed w-64 width")
+	}
+}
+
 func TestBoardEmptyQueueShowsEmptyState(t *testing.T) {
 	srv, _ := newTestServer(t)
 

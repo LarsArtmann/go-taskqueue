@@ -603,19 +603,27 @@ templ Board(data DashboardData) {
 	}
 }
 
-// boardColumn is one lifecycle lane: the status-colored top rule, the true
-// count, the newest cards, and an honest "+N older" escape hatch into the
-// status-filtered table view when the column is truncated. Within the lane,
-// the ADR-0015 priority band is the secondary grouping (hot above machine
-// above backlog) whenever the cards span more than one band.
+// boardColumn is one lifecycle lane: the status-colored top rule, the
+// true count, the newest cards, and an honest "+N older" escape hatch into
+// the status-filtered table view when the column is truncated. Within the
+// lane, the ADR-0015 priority band is the secondary grouping (hot above
+// machine above backlog) whenever the cards span more than one band.
 // DESIGN NOTE (design-pass §f18, 2026-11-22): a lane's card list is capped
 // at max-h-96 (24rem, ~10 compact cards) with internal overflow-y scroll —
 // a bloated lane grows its own scrollbar instead of stretching the whole
-// board row and pushing sibling lanes below the fold. The true count and the
-// "+N older" escape hatch stay OUTSIDE the scroll box, so the lane header
-// and the exit into the filtered table view never scroll away.
+// board row and pushing sibling lanes below the fold. The true count and
+// the "+N older" escape hatch stay OUTSIDE the scroll box, so the lane
+// header and the exit into the filtered table view never scroll away.
+// LANE WIDTH (UX review 2026-11-28 §f27): desktop lanes are flex-1 with
+// a min/max band, not fixed w-64 — five fixed 16rem lanes cannot fit the
+// max-w-7xl content column, so 1440px operators lost the right-hand
+// statuses behind the horizontal snap strip. flex-1 shares the row
+// equally (min-w-56 keeps cards readable when the column is narrower —
+// the snap pan degrades back below that; max-w-96 is the honest ceiling
+// should the page container ever widen), while mobile keeps its own
+// fixed-lane pan from the 2026-11-22 mobile pass.
 templ boardColumn(data DashboardData, col BoardColumn) {
-	<li class="w-64 snap-start max-md:w-56" data-status={ string(col.Status) } aria-label={ string(col.Status) + " column" }>
+	<li class="snap-start max-md:w-56 max-md:min-w-44 md:max-w-96 md:flex-1 md:min-w-56" data-status={ string(col.Status) } aria-label={ string(col.Status) + " column" }>
 		<div class={ "border-t-2 pt-2 " + statusAccentClass(col.Status) }>
 			<div class="flex items-baseline justify-between gap-2">
 				<span class="font-mono text-xs font-medium text-gray-700 dark:text-gray-300">{ string(col.Status) }</span>
