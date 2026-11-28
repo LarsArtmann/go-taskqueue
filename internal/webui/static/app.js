@@ -387,79 +387,48 @@
   document.addEventListener("DOMContentLoaded", applyFeedFilter);
   applyFeedFilter();
 
-  /* "?" toggles the keyboard-shortcut overlay. Surfaces come from
-     theme.css (.tq-overlay / .tq-overlay-box) so both themes render it.
-     It behaves like a dialog: modal to AT, focus moves in, Escape or the
-     close button returns focus to whatever opened it. */
-  var overlay = null;
+  /* "?" toggles the keyboard-shortcut DIALOG. The markup is
+     server-rendered (layout.templ shortcutOverlayDialog) as a native
+     <dialog>: showModal() gives the focus trap, the top layer and
+     Escape-to-cancel for free (UX review 2026-11-28 §f32 — Tab can no
+     longer walk out of the box). app.js only drives showModal/close and
+     restores focus to the opener when the close event fires. */
+  var overlayEl = null;
   var overlayOpener = null;
 
   function shortcutOverlay() {
-    if (overlay) return overlay;
-    overlay = document.createElement("div");
-    overlay.id = "shortcut-overlay";
-    overlay.className = "tq-overlay";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-label", "keyboard shortcuts");
-    overlay.addEventListener("click", function (e) {
-      if (e.target === overlay) hideOverlay();
+    if (overlayEl) return overlayEl;
+    overlayEl = document.getElementById("shortcut-overlay");
+    if (!overlayEl) return null;
+    overlayEl.addEventListener("close", function () {
+      if (overlayOpener && overlayOpener.focus) {
+        try {
+          overlayOpener.focus();
+        } catch (e) {
+          /* detached opener: leave focus where it is */
+        }
+      }
+      overlayOpener = null;
     });
-
-    /* Built via the CSSOM, not innerHTML: the strict CSP blocks inline
-       style attributes, but el.style assignments are always allowed. */
-    var box = document.createElement("div");
-    box.className = "tq-overlay-box";
-    box.setAttribute("tabindex", "-1");
-    var list = document.createElement("table");
-    var tbody = document.createElement("tbody");
-    [
-      ["1-4", "jump to section"],
-      ["/", "focus search"],
-      ["?", "this overlay"],
-      ["Esc", "close"],
-    ].forEach(function (row) {
-      var tr = document.createElement("tr");
-      var kbd = document.createElement("td");
-      kbd.textContent = row[0];
-      var desc = document.createElement("td");
-      desc.textContent = row[1];
-      tr.appendChild(kbd);
-      tr.appendChild(desc);
-      tbody.appendChild(tr);
+    overlayEl.addEventListener("click", function (e) {
+      /* clicking the ::backdrop lands on the dialog element itself */
+      if (e.target === overlayEl) hideOverlay();
     });
-    list.appendChild(tbody);
-    box.appendChild(list);
-    var close = document.createElement("button");
-    close.type = "button";
-    close.className = "tq-overlay-close";
-    close.textContent = "close";
-    close.addEventListener("click", hideOverlay);
-    box.appendChild(close);
-    overlay.appendChild(box);
-    document.body.appendChild(overlay);
-    return overlay;
+    var close = overlayEl.querySelector(".tq-overlay-close");
+    if (close) close.addEventListener("click", hideOverlay);
+    return overlayEl;
   }
 
   function showOverlay() {
     var ov = shortcutOverlay();
+    if (!ov || typeof ov.showModal !== "function") return;
     overlayOpener = document.activeElement;
-    ov.style.display = "flex";
-    var box = ov.querySelector(".tq-overlay-box");
-    if (box) box.focus();
+    ov.showModal();
   }
 
   function hideOverlay() {
-    if (!overlay || overlay.style.display === "none") return;
-    overlay.style.display = "none";
-    if (overlayOpener && overlayOpener.focus) {
-      try {
-        overlayOpener.focus();
-      } catch (e) {
-        /* detached opener: leave focus where it is */
-      }
-    }
-    overlayOpener = null;
+    if (!overlayEl || typeof overlayEl.close !== "function") return;
+    if (overlayEl.open) overlayEl.close();
   }
 
   /* The only page params /api/events understands: the view filter the
@@ -703,11 +672,9 @@
     }
 
     if (e.key === "?") {
-      if (overlay && overlay.style.display === "flex") hideOverlay();
+      if (overlayEl && overlayEl.open) hideOverlay();
       else showOverlay();
     }
-
-    if (e.key === "Escape") hideOverlay();
   });
 
   /* L2 live agent pane: an append-only EventSource consumer for

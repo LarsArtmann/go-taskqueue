@@ -111,11 +111,33 @@ templ Page(data DashboardData) {
 			<summary class="tq-label cursor-pointer select-none">live agents</summary>
 			<ul id="agent-feed" class="mt-3 space-y-1 font-mono text-xs" aria-live="polite"></ul>
 		</details>
+		@shortcutOverlayDialog()
 		<!-- The SSE client: the page renders fully without it, then app.js
 		     swaps fragments in live (ADR-0003). Last in body so it never
 		     blocks first paint; defer keeps execution after parsing. -->
 		<script src="/static/app.js" defer></script>
 	}
+}
+
+// shortcutOverlayDialog is the "?" keyboard-shortcut dialog: a native
+// <dialog> server-rendered closed, so the focus trap, top layer and
+// Escape-to-cancel are the platform's (UX review 2026-11-28 §f32) and the
+// page carries no JS-built DOM for it. app.js only calls showModal/close
+// and restores focus to the opener on the close event. Explicit
+// aria-modal keeps older AT on the modal contract when it is open (it is
+// inert while closed).
+templ shortcutOverlayDialog() {
+	<dialog id="shortcut-overlay" class="tq-overlay-box" aria-label="keyboard shortcuts" aria-modal="true">
+		<table>
+			<tbody>
+				<tr><td>1-4</td><td>jump to section</td></tr>
+				<tr><td>/</td><td>focus search</td></tr>
+				<tr><td>?</td><td>this overlay</td></tr>
+				<tr><td>Esc</td><td>close</td></tr>
+			</tbody>
+		</table>
+		<button type="button" class="tq-overlay-close">close</button>
+	</dialog>
 }
 
 // TaskDetailPage is the per-task detail page.
@@ -125,6 +147,7 @@ templ TaskDetailPage(data DashboardData, detail taskDetailData) {
 		<main id="main-content" tabindex="-1" class="flex-1">
 			@TaskDetail(data, detail.Task, detail.Facts, detail.Provenance)
 		</main>
+		@shortcutOverlayDialog()
 	}
 }
 

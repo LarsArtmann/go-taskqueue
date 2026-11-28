@@ -169,6 +169,17 @@ class El {
 		document.activeElement = this;
 		document.focusLog.push(this);
 	}
+	/* native <dialog> contract: showModal opens modally (the browser owns
+	   the focus trap + Esc-cancel; this stub models the open state), close
+	   fires the close event app.js listens on for focus restore. */
+	showModal() {
+		this.open = true;
+	}
+	close() {
+		if (!this.open) return;
+		this.open = false;
+		this._fire("close");
+	}
 	closest(sel) {
 		for (let p = this; p; p = p.parentNode) if (p.matches && p.matches(sel)) return p;
 		return null;
@@ -474,6 +485,41 @@ test("expanded error cells re-applied by data-short through the swap", () => {
 	const region = el.querySelector("[data-error-region]");
 	eq(region.hidden, false, "sibling region re-shown through the swap");
 	eq(cell.getAttribute("aria-expanded"), "true");
+});
+
+test("shortcut overlay: native dialog opens on ?, close button closes, focus restores", () => {
+	const opener = new El("button");
+	doc.body.appendChild(opener);
+	const holder = fragEl(
+		'<dialog id="shortcut-overlay" class="tq-overlay-box" aria-label="keyboard shortcuts" aria-modal="true">' +
+			"<table><tbody><tr><td>?</td><td>this overlay</td></tr></tbody></table>" +
+			'<button type="button" class="tq-overlay-close">close</button>' +
+			"</dialog>",
+		"shortcut-holder",
+	);
+	const dlg = holder.querySelector("dialog");
+	eq(dlg.getAttribute("aria-modal"), "true", "static dialog carries the modal contract");
+	doc.activeElement = opener;
+	doc.focusLog.length = 0;
+
+	const keydowns = docListeners.filter((p) => p[0] === "keydown");
+	keydowns.forEach(([, fn]) =>
+		fn({ key: "?", target: opener, ctrlKey: false, metaKey: false, altKey: false }),
+	);
+	eq(dlg.open, true, "? opens the dialog via showModal");
+
+	const close = dlg.querySelector(".tq-overlay-close");
+	close._fire("click");
+	eq(dlg.open, false, "close button closes the dialog");
+	eq(doc.focusLog.includes(opener), true, "close event restores focus to the opener");
+
+	/* toggling: ? while open closes again */
+	keydowns.forEach(([, fn]) => fn({ key: "?", target: opener, ctrlKey: false, metaKey: false, altKey: false }));
+	eq(dlg.open, true, "? re-opens");
+	keydowns.forEach(([, fn]) => fn({ key: "?", target: opener, ctrlKey: false, metaKey: false, altKey: false }));
+	eq(dlg.open, false, "? while open closes the dialog");
+
+	doc.body.childNodes = doc.body.childNodes.filter((c) => c !== holder && c !== opener);
 });
 
 test("gateway: TQ_WEBUIJS_FAIL=1 forces a failing test (gate self-test hook)", () => {
