@@ -1065,6 +1065,46 @@ func TestDLQMirrorsDeadTasks(t *testing.T) {
 	}
 }
 
+// TestProjectChipDeadJump (UX review 2026-11-28 §f17): a project with a
+// dead slice renders a "N dead →" jump beside its chip that opens the DLQ
+// filtered to that project; projects without dead tasks render none.
+func TestProjectChipDeadJump(t *testing.T) {
+	srv, s := newTestServer(t)
+	ctx := context.Background()
+
+	dk := enqueue(t, s, "sh", "graveyard")
+
+	_, claim, err := s.ClaimDue(ctx, "test-owner", time.Minute)
+	if err != nil {
+		t.Fatalf("ClaimDue: %v", err)
+	}
+	if err := s.FailPermanent(ctx, dk.ID, claim, "boom: permanent failure", nil); err != nil {
+		t.Fatalf("FailPermanent: %v", err)
+	}
+
+	enqueue(t, s, "sh", "clean")
+
+	rec := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	body := rec.Body.String()
+
+	if got := strings.Count(body, "tq-dead-jump"); got != 1 {
+		t.Fatalf("dead-jump link count = %d, want exactly 1 (graveyard only)", got)
+	}
+	jumpStart := strings.Index(body, `class="tq-dead-jump"`)
+	jumpTag := body[jumpStart:]
+	if !strings.Contains(jumpTag, "project=graveyard") || !strings.Contains(jumpTag, "status=dead") {
+		t.Errorf("dead-jump link does not target the project-filtered DLQ: %.200s", jumpTag)
+	}
+	if !strings.Contains(jumpTag, `aria-label="open the dead-letter queue filtered to project graveyard"`) {
+		t.Errorf("dead-jump link missing the project-scoped aria-label")
+	}
+	if !strings.Contains(body, "1 dead") {
+		t.Errorf("dead-jump link missing the dead count")
+	}
+}
+
 // TestEvidenceFilterNarrowsDLQ pins the DLQ evidence-stage filter control:
 // ?evidence=<stage> narrows the DLQ fragment to dead tasks whose failure
 // evidence names the stage (the tq dlq --evidence-stage semantics,

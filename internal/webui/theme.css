@@ -1325,6 +1325,30 @@ input[type="search"]::-webkit-search-cancel-button {
   border-color: var(--color-red-700);
 }
 
+/* DLQ jump beside a project chip: the project's dead slice is one click
+   from the project view that produced it (UX review 2026-11-28 §f17).
+   Quiet danger text with a hairline underline — louder than the chip it
+   follows but far quieter than the tq-fault alarm strip, which stays the
+   nowband's dead-end breaker. */
+.tq-dead-jump {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-red-700);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-red-700) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.tq-dead-jump:hover {
+  text-decoration-color: currentColor;
+}
+
+.dark .tq-dead-jump {
+  color: var(--color-red-300);
+  text-decoration-color: color-mix(in srgb, var(--color-red-300) 40%, transparent);
+}
+
 /* Fact-feed type-filter chips (design-pass §f24): the terminal-label
    language in pill form — quiet hairlines until a chip owns the filter,
    then the hull ground inverts it. app.js toggles -active and
