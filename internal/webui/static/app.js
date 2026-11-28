@@ -681,13 +681,40 @@
      /agents/live. The pane stays hidden until the first routed-run event
      (the endpoint 503s when serve runs without --crush-server, and the
      error handler keeps the pane hidden). Lines are capped so a long
-     fleet day cannot grow the DOM unbounded. */
+     fleet day cannot grow the DOM unbounded.
+
+     Screen readers never get the raw list (server-rendered aria-hidden):
+     #agent-pane-status is the AT interface, announcing new activity as a
+     COALESCED count ("N new agent lines") on a short trailing timer — a
+     burst of 50 frames is one announcement, and the first reveal of the
+     pane announces nothing at all (UX review 2026-11-28 §f31/§f39). Once
+     the cap trim has dropped its first line, every count carries the
+     "keeping the last 200" suffix so the bound is announced, not silent. */
+  var AGENT_LINE_CAP = 200;
+  var AGENT_STATUS_GRACE_MS = 1000;
+  var agentPaneState = { pending: 0, capped: false, timer: null };
+
+  function agentPaneStatusText(st) {
+    if (st.pending <= 0) return null;
+    var text = st.pending + (st.pending === 1 ? " new agent line" : " new agent lines");
+    if (st.capped) text += " (keeping the last " + AGENT_LINE_CAP + ")";
+    return text;
+  }
+
+  function flushAgentPaneStatus() {
+    agentPaneState.timer = null;
+    var text = agentPaneStatusText(agentPaneState);
+    agentPaneState.pending = 0;
+    if (text === null) return;
+    var status = document.getElementById("agent-pane-status");
+    if (status) status.textContent = text;
+  }
+
   function startAgentPane(ES) {
     var pane = document.getElementById("agent-pane");
     var feed = document.getElementById("agent-feed");
     if (!pane || !feed || typeof ES !== "function") return null;
 
-    var cap = 200;
     var src = new ES("/agents/live");
 
     src.addEventListener("agent", function (e) {
@@ -703,8 +730,15 @@
         li.appendChild(ws);
         li.appendChild(line);
         feed.appendChild(li);
-        while (feed.children.length > cap) feed.removeChild(feed.firstChild);
+        while (feed.children.length > AGENT_LINE_CAP) {
+          feed.removeChild(feed.firstChild);
+          agentPaneState.capped = true;
+        }
         pane.classList.remove("hidden");
+        agentPaneState.pending++;
+        if (!agentPaneState.timer) {
+          agentPaneState.timer = setTimeout(flushAgentPaneStatus, AGENT_STATUS_GRACE_MS);
+        }
       } catch (err) {
         /* malformed frame: skip, the feed is best-effort */
       }
@@ -727,6 +761,9 @@
       flushPendingSwap: flushPendingSwap,
       flushGraceMs: FLUSH_GRACE_MS,
       startAgentPane: startAgentPane,
+      flushAgentPaneStatus: flushAgentPaneStatus,
+      agentPaneState: agentPaneState,
+      agentPaneStatusText: agentPaneStatusText,
       applyFeedFilter: applyFeedFilter,
       setFeedFilter: setFeedFilter,
       showFeedBurst: showFeedBurst,

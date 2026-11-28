@@ -106,10 +106,16 @@ templ Page(data DashboardData) {
 		<!-- L2 live agent pane: hidden until app.js receives the first routed-run
 		     event on /agents/live (the feed needs the serve crush-server flag
 		     and routed runs); pure observability, never part of the task
-		     projection, so it renders in no snapshot. -->
+		     projection, so it renders in no snapshot. The raw lines are
+		     aria-hidden NOISE: the accessible interface is the status region,
+		     which announces new activity as a count (never line by line — the
+		     first reveal must not read the whole backlog, UX review 2026-11-28
+		     §f31/§f39) and carries the 200-line cap note in both of its states
+		     (initial static hint, trimming suffix). -->
 		<details id="agent-pane" class="mx-auto hidden w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8" open>
 			<summary class="tq-label cursor-pointer select-none">live agents</summary>
-			<ul id="agent-feed" class="mt-3 space-y-1 font-mono text-xs" aria-live="polite"></ul>
+			<p id="agent-pane-status" class="mt-3 font-mono text-xs text-gray-500 dark:text-gray-400" role="status" aria-live="polite">tail keeps the last 200 agent lines; new activity is announced here as a count</p>
+			<ul id="agent-feed" class="mt-2 space-y-1 font-mono text-xs" aria-hidden="true"></ul>
 		</details>
 		@shortcutOverlayDialog()
 		<!-- The SSE client: the page renders fully without it, then app.js

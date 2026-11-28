@@ -1984,6 +1984,33 @@ func TestA11yChrome(t *testing.T) {
 	}
 }
 
+// TestAgentPaneA11y (UX review 2026-11-28 §f31/§f39): the raw agent line
+// list is aria-hidden noise — never a live region, so the first reveal
+// cannot read the whole backlog — and the summary status region is the
+// AT interface app.js announces line counts into.
+func TestAgentPaneA11y(t *testing.T) {
+	srv, _ := newTestServer(t)
+
+	rec := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+
+	body := rec.Body.String()
+	feedStart := strings.Index(body, `<ul id="agent-feed"`)
+	if feedStart < 0 {
+		t.Fatal("page missing the agent feed list")
+	}
+	feedTag := body[feedStart : strings.IndexByte(body[feedStart:], '>')+feedStart+1]
+	if !strings.Contains(feedTag, `aria-hidden="true"`) {
+		t.Errorf("agent feed list not aria-hidden: %s", feedTag)
+	}
+	if strings.Contains(feedTag, "aria-live") {
+		t.Errorf("agent feed list is still a live region: %s", feedTag)
+	}
+	if !strings.Contains(body, `<p id="agent-pane-status" class="mt-3 font-mono text-xs text-gray-500 dark:text-gray-400" role="status" aria-live="polite">`) {
+		t.Error("page missing the agent pane summary status region")
+	}
+}
+
 // TestPageLoadsAppJS pins the ghost-script fix: the a9768c2 templ-components
 // upgrade sweep dropped the <script src="/static/app.js"> tag from the page,
 // so the SSE client never loaded — the dashboard rendered once and never

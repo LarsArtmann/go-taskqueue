@@ -146,6 +146,11 @@ class El {
 	get firstChild() {
 		return this.childNodes[0] || null;
 	}
+	/* element children only (text nodes excluded): the agent-feed cap trim
+	   counts children, not childNodes (app.js startAgentPane). */
+	get children() {
+		return this.childNodes.filter((c) => c.text === undefined);
+	}
 	contains(n) {
 		for (let p = n; p; p = p.parentNode) if (p === this) return true;
 		return false;
@@ -688,6 +693,115 @@ test("pause-on-hover: un-hover without hovered bursts leaves no badge", () => {
 	el._fire("mouseleave");
 	eq(el.querySelector(".tq-feed-burst"), null, "no accumulation, no badge");
 	doc.body.childNodes = doc.body.childNodes.filter((c) => c !== el);
+});
+
+/* ---------- L2 agent pane: summary status region (UX review 2026-11-28
+   §f31/§f39): the raw line list is aria-hidden noise, new activity
+   announces as a COALESCED count, the 200-line cap is announced once
+   trimming starts. ---------- */
+
+class FakeAgentES {
+	constructor(url) {
+		this.url = url;
+		this.handlers = {};
+	}
+	addEventListener(type, fn) {
+		this.handlers[type] = fn;
+	}
+	emitAgent(evt) {
+		this.handlers.agent({ data: JSON.stringify(evt) });
+	}
+	fail() {
+		if (this.onerror) this.onerror();
+	}
+	close() {}
+}
+
+function agentPaneFixture() {
+	const pane = new El("details");
+	pane.id = "agent-pane";
+	pane.setAttribute("class", "hidden");
+	const status = new El("p");
+	status.id = "agent-pane-status";
+	status.setAttribute("role", "status");
+	const feed = new El("ul");
+	feed.id = "agent-feed";
+	feed.setAttribute("aria-hidden", "true");
+	pane.appendChild(status);
+	pane.appendChild(feed);
+	doc.body.appendChild(pane);
+	return { pane, status, feed };
+}
+
+function agentPaneTeardown(pane) {
+	doc.body.childNodes = doc.body.childNodes.filter((c) => c !== pane);
+	app.agentPaneState.pending = 0;
+	app.agentPaneState.capped = false;
+}
+
+function agentEvent(ws, line) {
+	return { workspace: ws, kind: "tool", line };
+}
+
+test("agent pane: startAgentPane returns null without the markup", () => {
+	eq(app.startAgentPane(FakeAgentES), null, "no pane in the DOM, no start");
+});
+
+test("agent pane: first event reveals the pane, flush announces the count", () => {
+	const { pane, status, feed } = agentPaneFixture();
+	const src = app.startAgentPane(FakeAgentES);
+	eq(src.url, "/agents/live");
+	eq(pane.classList.contains("hidden"), true, "pane starts hidden");
+	src.emitAgent(agentEvent("ws-a", "tool call one"));
+	src.emitAgent(agentEvent("ws-a", "tool call two"));
+	src.emitAgent(agentEvent("ws-b", "tool call three"));
+	eq(pane.classList.contains("hidden"), false, "first event reveals the pane");
+	eq(feed.children.length, 3, "all three lines appended");
+	eq(status.textContent.includes("3"), false, "flush coalesces: no announcement before the timer");
+	app.flushAgentPaneStatus();
+	eq(status.textContent, "3 new agent lines", "one count announcement per burst");
+	eq(status.textContent.includes("200"), false, "uncapped count carries no cap suffix");
+	agentPaneTeardown(pane);
+});
+
+test("agent pane: singular count reads naturally", () => {
+	const { pane, status } = agentPaneFixture();
+	const src = app.startAgentPane(FakeAgentES);
+	src.emitAgent(agentEvent("ws-a", "only line"));
+	app.flushAgentPaneStatus();
+	eq(status.textContent, "1 new agent line", "singular");
+	agentPaneTeardown(pane);
+});
+
+test("agent pane: cap trim flips the announced suffix to the bound", () => {
+	const { pane, status, feed } = agentPaneFixture();
+	const src = app.startAgentPane(FakeAgentES);
+	for (let i = 0; i < 201; i++) src.emitAgent(agentEvent("ws-a", "line " + i));
+	eq(feed.children.length, 200, "DOM capped at 200 lines");
+	app.flushAgentPaneStatus();
+	eq(status.textContent, "201 new agent lines (keeping the last 200)", "cap suffix announces the dropped lines");
+	agentPaneTeardown(pane);
+});
+
+test("agent pane: flush with no pending events leaves the status alone", () => {
+	const { pane, status } = agentPaneFixture();
+	const src = app.startAgentPane(FakeAgentES);
+	src.emitAgent(agentEvent("ws-a", "one"));
+	app.flushAgentPaneStatus();
+	app.flushAgentPaneStatus();
+	eq(status.textContent, "1 new agent line", "second flush is a no-op, text unchanged");
+	agentPaneTeardown(pane);
+});
+
+test("agent pane: transport drop hides the pane again", () => {
+	const { pane, feed } = agentPaneFixture();
+	const src = app.startAgentPane(FakeAgentES);
+	src.emitAgent(agentEvent("ws-a", "one"));
+	eq(pane.classList.contains("hidden"), false);
+	src.fail();
+	eq(pane.classList.contains("hidden"), true, "503/drop hides, browser retries");
+	eq(feed.children.length, 1, "lines are kept, not wiped");
+	agentPaneTeardown(pane);
 });
 
 if (failed > 0) process.exitCode = 1;
