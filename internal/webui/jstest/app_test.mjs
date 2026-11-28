@@ -403,21 +403,15 @@ test("listener-drop invariant: swapped-in data-error cell still expands via docu
 	const el = fragEl("<p>old</p>", "frag-t4");
 	apply({
 		id: "frag-t4",
-		html: '<span data-error="full message" data-short="short" data-expanded="0">short</span>',
+		html: '<button type="button" data-error="full message" data-short="short" data-expanded="0" aria-expanded="false" aria-controls="err-x">short</button><span id="err-x" data-error-region="true" hidden>full message</span>',
 	});
 	const cell = el.querySelector("[data-error]");
 	const click = docListeners.filter((p) => p[0] === "click");
-	let prevented = false;
-	click.forEach(([, fn]) =>
-		fn({
-			target: cell,
-			preventDefault: () => {
-				prevented = true;
-			},
-		}),
-	);
+	click.forEach(([, fn]) => fn({ target: cell }));
 	eq(cell.getAttribute("data-expanded"), "1", "delegated handler reaches the fresh subtree");
-	eq(cell.textContent, "full message", "cell expanded with the full error text");
+	eq(cell.getAttribute("aria-expanded"), "true", "aria-expanded tracks the state");
+	const region = el.querySelector("[data-error-region]");
+	eq(region.hidden, false, "sibling region un-hidden by the toggle");
 });
 
 test("data-state-key re-applies details open state even when the summary text drifts", () => {
@@ -469,13 +463,16 @@ test("scroll containers keep scrollTop; bottom-pinned panes stay pinned", () => 
 
 test("expanded error cells re-applied by data-short through the swap", () => {
 	const el = fragEl(
-		'<span data-error="boom" data-short="err" data-expanded="1">boom</span>',
+		'<button type="button" data-error="boom" data-short="err" data-expanded="1" aria-expanded="true" aria-controls="err-9">err</button><span id="err-9" data-error-region="true">boom</span>',
 		"frag-t9",
 	);
-	app.swapIn(el, { html: '<span data-error="boom" data-short="err" data-expanded="0">err</span>' });
+	app.swapIn(el, {
+		html: '<button type="button" data-error="boom" data-short="err" data-expanded="0" aria-expanded="false" aria-controls="err-9">err</button><span id="err-9" data-error-region="true" hidden>boom</span>',
+	});
 	const cell = el.querySelector("[data-error]");
 	eq(cell.getAttribute("data-expanded"), "1");
-	eq(cell.textContent, "boom");
+	const region = el.querySelector("[data-error-region]");
+	eq(region.hidden, false, "sibling region re-shown through the swap");
 	eq(cell.getAttribute("aria-expanded"), "true");
 });
 

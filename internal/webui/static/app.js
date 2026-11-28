@@ -111,9 +111,10 @@
     el.querySelectorAll("[data-error]").forEach(function (c) {
       var short = c.getAttribute("data-short") || "";
       if (st.expanded[short] && c.getAttribute("data-expanded") !== "1") {
-        c.textContent = c.getAttribute("data-error") || "";
+        var region = document.getElementById(c.getAttribute("aria-controls") || "");
         c.setAttribute("data-expanded", "1");
         c.setAttribute("aria-expanded", "true");
+        if (region) region.hidden = false;
       }
     });
     el.querySelectorAll("input, select, textarea").forEach(function (c) {
@@ -322,21 +323,16 @@
   setInterval(tickAges, 30000);
 
   /* Error cells expand on click (or Enter/Space when focused): the full
-     message lives in title=/data-error, the toggle swaps it into view.
-     aria-expanded tracks the state for assistive tech. */
+     message lives in the sibling region aria-controls names (2026-11-28
+     §b6/§f30 re-model: native button, no title= duplicate), and the
+     toggle just flips the region. aria-expanded tracks the state for
+     assistive tech. */
   function toggleErrorCell(cell) {
-    var full = cell.getAttribute("data-error") || "";
-    var short = cell.getAttribute("data-short") || cell.textContent;
     var expanded = cell.getAttribute("data-expanded") === "1";
-    if (expanded) {
-      cell.textContent = short;
-      cell.setAttribute("data-expanded", "0");
-      cell.setAttribute("aria-expanded", "false");
-    } else {
-      cell.textContent = full;
-      cell.setAttribute("data-expanded", "1");
-      cell.setAttribute("aria-expanded", "true");
-    }
+    var region = document.getElementById(cell.getAttribute("aria-controls") || "");
+    cell.setAttribute("data-expanded", expanded ? "0" : "1");
+    cell.setAttribute("aria-expanded", expanded ? "false" : "true");
+    if (region) region.hidden = expanded;
   }
 
   document.addEventListener("click", function (e) {
@@ -390,14 +386,6 @@
 
   document.addEventListener("DOMContentLoaded", applyFeedFilter);
   applyFeedFilter();
-
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Enter" && e.key !== " ") return;
-    var cell = e.target.closest ? e.target.closest("[data-error]") : null;
-    if (!cell) return;
-    e.preventDefault();
-    toggleErrorCell(cell);
-  });
 
   /* "?" toggles the keyboard-shortcut overlay. Surfaces come from
      theme.css (.tq-overlay / .tq-overlay-box) so both themes render it.

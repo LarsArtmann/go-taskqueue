@@ -477,16 +477,16 @@ templ dlqBackoffPanel(data DashboardData) {
 // expansion JS listens on from drifting between the tables.
 templ errorCell(t task.Task) {
 	<td class={ tdCellClass(false) }>
-		<span
+		<button
+			type="button"
 			class={ tqErrorCellClass }
-			title={ t.LastError }
 			data-error={ t.LastError }
 			data-short={ truncate(t.LastError, errorPreviewLen) }
 			data-focus-key={ "err-" + t.ID.String() }
-			tabindex="0"
-			role="button"
 			aria-expanded="false"
-		>{ truncate(t.LastError, errorPreviewLen) }</span>
+			aria-controls={ "err-full-" + t.ID.String() }
+		>{ truncate(t.LastError, errorPreviewLen) }</button>
+		<span id={ "err-full-" + t.ID.String() } class="tq-error-region" data-error-region="true" hidden>{ t.LastError }</span>
 	</td>
 }
 
