@@ -89,7 +89,7 @@ TTL + expiry reclaim. Vocabulary: docs/DOMAIN_LANGUAGE.md.
 | `internal/watermark` | Durable journal cursor shared by the sweepers |
 | `internal/consumer` | Journal dispatcher, per-subscriber cursors (ADR-0009) |
 | `internal/runactor` | run.Group actors, LIFO shutdown, InterruptOn |
-| `internal/webui` | Live dashboard (`tq serve`): tailer→hub→SSE (ADR-0003) |
+| `internal/webui` | Live dashboard (`tq serve`): tailer→hub→SSE (ADR-0003); bounded surfaces = DLQ window (newest 25 + "showing N of M" ledger link) + active strip |
 | `internal/httpapi`+`httpauth`/`lockout` | Machine API (`tq api`): token-mandatory, nosniff, lockout, 3-strikes |
 | `internal/incident` | Error reports → fix tasks (ADR-0021) |
 
