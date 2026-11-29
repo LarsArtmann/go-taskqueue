@@ -137,9 +137,26 @@ var libraryToneTable = []struct {
 	{display.ScrollbackToneDanger, "task.dead-lettered", "text-red-600 dark:text-red-400", "red-600", "red-400"},
 }
 
-// scrollbackTagClassRe extracts a rendered Scrollback tag span's class by
-// the tag text.
-var scrollbackTagClassRe = regexp.MustCompile(`class="me-2 inline-block min-w-12 font-medium ([^"]+)">([a-z.-]+)</span>`)
+// scrollbackTagClass extracts a rendered Scrollback tag span's class list
+// by the tag text: the library sorts class tokens, so the drift pin
+// compares token SETS, not ordered strings.
+func scrollbackTagClass(t *testing.T, html, tag string) string {
+	t.Helper()
+
+	re := regexp.MustCompile(`class="([^"]+)">` + regexp.QuoteMeta(tag) + `</span>`)
+	m := re.FindStringSubmatch(html)
+	if m == nil {
+		t.Fatalf("rendered Scrollback has no tag span for %s — component shape changed, re-pin the drift regex", tag)
+	}
+
+	return m[1]
+}
+
+// scrollbackShapeTokens are the fixed voice tokens the library puts on
+// every tag span regardless of tone.
+var scrollbackShapeTokens = map[string]bool{
+	"font-medium": true, "inline-block": true, "me-2": true, "min-w-12": true,
+}
 
 // renderScrollbackTones renders the library Scrollback exactly as the
 // detail pane mounts it (fragments.templ taskDetailTimeline) with one
@@ -171,28 +188,45 @@ func renderScrollbackTones(t *testing.T) string {
 	return buf.String()
 }
 
-// TestLibraryScrollbackToneDrift pins the exact tag classes the pinned
-// templ-components emits per tone: a dependency bump that changes any
-// tone fails here, forcing the pane-color audit (the contrast test
-// below) to be re-run before the sub-AA class ships unmeasured.
-func TestLibraryScrollbackToneDrift(t *testing.T) {
-	html := renderScrollbackTones(t)
-	rendered := map[string]string{} // tag text -> class list
-
-	for _, m := range scrollbackTagClassRe.FindAllStringSubmatch(html, -1) {
-		rendered[m[2]] = m[1]
+// classTokens splits a class attribute into its token set.
+func classTokens(classes string) map[string]bool {
+	tokens := make(map[string]bool)
+	for c := range strings.FieldsSeq(classes) {
+		tokens[c] = true
 	}
 
-	for _, tt := range libraryToneTable {
-		got, ok := rendered[tt.tag]
-		if !ok {
-			t.Errorf("rendered Scrollback has no tag span for %s — component shape changed, re-pin scrollbackTagClassRe", tt.tag)
+	return tokens
+}
 
-			continue
+// TestLibraryScrollbackToneDrift pins the exact tag color tokens the
+// pinned templ-components emits per tone: a dependency bump that changes
+// any tone fails here, forcing the pane-color audit (the contrast test
+// below) to be re-run before a changed class ships unmeasured.
+func TestLibraryScrollbackToneDrift(t *testing.T) {
+	html := renderScrollbackTones(t)
+
+	for _, tt := range libraryToneTable {
+		got := classTokens(scrollbackTagClass(t, html, tt.tag))
+
+		want := make(map[string]bool, len(scrollbackShapeTokens)+1)
+		for c := range scrollbackShapeTokens {
+			want[c] = true
 		}
 
-		if got != tt.classes {
-			t.Errorf("library tone %s now emits %q, want %q — templ-components changed scrollbackToneLookup: re-measure the tone on the detail pane (TestLibraryScrollbackToneContrast) and update libraryToneTable", tt.tone, got, tt.classes)
+		for c := range strings.FieldsSeq(tt.classes) {
+			want[c] = true
+		}
+
+		for c := range want {
+			if !got[c] {
+				t.Errorf("library tone %s lost class token %q (emitted %v) — templ-components changed scrollbackToneLookup: re-measure the tone on the detail pane (TestLibraryScrollbackToneContrast) and update libraryToneTable", tt.tone, c, got)
+			}
+		}
+
+		for c := range got {
+			if !want[c] {
+				t.Errorf("library tone %s grew unexpected class token %q (want %v) — same re-audit as a lost token", tt.tone, c, want)
+			}
 		}
 	}
 }
