@@ -23,7 +23,9 @@ import (
 
 // layoutBudgets pins the document height ceiling per viewport. Measured
 // 2026-11-28 on the seeded fixture journal (537 dead / 220 pending,
-// chromium 158 headless): dashboard 4283/4204/3645 and board
+// chromium 158 headless; +1 completed / +1 requeued tone seed since
+// 2026-11-29 — both bounded tables already saturate, so the measured
+// heights do not move): dashboard 4283/4204/3645 and board
 // 3197/3158/3335 px at 390/768/1440 — the ceiling is 2× the measured
 // height, a regression wall against the 26,927-px incident page, not a
 // pixel-perfect snapshot.

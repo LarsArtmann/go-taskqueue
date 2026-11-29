@@ -7,10 +7,15 @@ package webui
 // browser_test.go pins what a real browser actually lays out (document
 // height, horizontal overflow). The journal is seeded at incident scale:
 // 537 dead tasks with long error messages, 220 pending tasks, and a fact
-// journal well past one feed window.
+// journal well past one feed window. One completed and one requeued seed
+// ride on top (2026-11-29): the retuned success/warning fact tones only
+// render for those fact types, and this is the journal the axe a11y gate
+// scans — without them axe's color-contrast rule never sees those tones
+// (the tone arithmetic itself is pinned in facttone_test.go).
 
 import (
 	"context"
+	"encoding/json/jsontext"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -71,6 +76,46 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
 		}); err != nil {
 			t.Fatalf("Enqueue pending %d: %v", i, err)
 		}
+	}
+
+	// The tone seeds go LAST so their facts are the newest and land in
+	// the feed window the axe gate scans: task.completed renders the
+	// success tone, task.requeued the warning one — the two retuned
+	// classes no other seeded fact type exercises.
+	tk, err := s.Enqueue(ctx, task.New{
+		Type:    "sh",
+		Project: "demo",
+		Payload: []byte(`"true"`),
+	})
+	if err != nil {
+		t.Fatalf("Enqueue completed seed: %v", err)
+	}
+
+	_, claim, err := s.ClaimDue(ctx, "budget-seed", time.Minute)
+	if err != nil {
+		t.Fatalf("ClaimDue completed seed: %v", err)
+	}
+
+	if err := s.Complete(ctx, tk.ID, claim, jsontext.Value(`"seed ok"`)); err != nil {
+		t.Fatalf("Complete completed seed: %v", err)
+	}
+
+	tk, err = s.Enqueue(ctx, task.New{
+		Type:    "sh",
+		Project: "demo",
+		Payload: []byte(`"true"`),
+	})
+	if err != nil {
+		t.Fatalf("Enqueue requeue seed: %v", err)
+	}
+
+	_, claim, err = s.ClaimDue(ctx, "budget-seed", time.Minute)
+	if err != nil {
+		t.Fatalf("ClaimDue requeue seed: %v", err)
+	}
+
+	if err := s.Requeue(ctx, tk.ID, claim, "seed: transient requeue for tone coverage", time.Minute, false, "", ""); err != nil {
+		t.Fatalf("Requeue requeue seed: %v", err)
 	}
 }
 
@@ -193,6 +238,16 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 	// too small would pass an unbounded renderer too).
 	if len(dlq) != deadTableLimit {
 		t.Errorf("seed must saturate the DLQ window to make the bound meaningful: got %d rows, want %d", len(dlq), deadTableLimit)
+	}
+
+	// The tone seeds must actually reach the rendered feed window — that
+	// is the fixture the axe a11y gate measures the retuned success/
+	// warning fact tones on, and this is the server-side proof (browser
+	// gates skip where no chromium runs).
+	for _, factType := range []string{"task.completed", "task.requeued"} {
+		if !strings.Contains(body, `data-fact-type="`+factType+`"`) {
+			t.Errorf("rendered feed missing the %s tone seed — axe never sees that fact type", factType)
+		}
 	}
 
 	// Board and detail pages must render too (they ride the same journal).
