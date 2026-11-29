@@ -125,7 +125,7 @@ type domRowCounts struct {
 func TestRenderBudgetLayout(t *testing.T) {
 	bin := chromeBinary(t)
 
-	ts, deadID := seededFixtureServer(t)
+	ts, deadID, _ := seededFixtureServer(t)
 
 	for _, b := range layoutBudgets {
 		t.Run(strconv.Itoa(b.width)+"x"+strconv.Itoa(b.height), func(t *testing.T) {

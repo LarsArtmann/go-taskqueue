@@ -41,8 +41,10 @@ const (
 const seedLongError = "boom: permanent failure while reconciling the ledger after a very long data-less window — this message is deliberately far longer than the clamp"
 
 // seedBudgetJournal fills the store with 537 dead and 220 pending tasks,
-// each enqueue/fail appending facts so the feed window overflows too.
-func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
+// each enqueue/fail appending facts so the feed window overflows too. It
+// returns the completed tone seed's id so a caller can open its detail
+// page (the one surface that paints the library Scrollback success tone).
+func seedBudgetJournal(t *testing.T, s *sqlite.Store) string {
 	t.Helper()
 
 	ctx := context.Background()
@@ -93,6 +95,8 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
 		t.Fatalf("Enqueue completed seed: %v", err)
 	}
 
+	completedID := string(tk.ID)
+
 	_, claim, err := s.ClaimDueTypes(ctx, "budget-seed", time.Minute, []string{"seed-complete"})
 	if err != nil {
 		t.Fatalf("ClaimDue completed seed: %v", err)
@@ -119,15 +123,18 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
 	if err := s.Requeue(ctx, tk.ID, claim, "seed: transient requeue for tone coverage", time.Minute, false, "", ""); err != nil {
 		t.Fatalf("Requeue requeue seed: %v", err)
 	}
+
+	return completedID
 }
 
-// seededFixtureServer starts a full webui server over a seeded journal and
-// returns it plus one dead task id (for the detail page).
-func seededFixtureServer(t *testing.T) (*httptest.Server, string) {
+// seededFixtureServer starts a full webui server over a seeded journal
+// and returns it plus one dead task id (the danger/warning detail pane)
+// and one completed task id (the library-success-tone detail pane).
+func seededFixtureServer(t *testing.T) (*httptest.Server, string, string) {
 	t.Helper()
 
 	srv, s := newTestServer(t)
-	seedBudgetJournal(t, s)
+	completedID := seedBudgetJournal(t, s)
 
 	ts := httptest.NewServer(srv.Handler())
 	t.Cleanup(ts.Close)
@@ -137,7 +144,7 @@ func seededFixtureServer(t *testing.T) (*httptest.Server, string) {
 
 	id := firstTaskHref(t, rec.Body.String(), `id="frag-dlq"`, `id="sec-metrics"`)
 
-	return ts, id
+	return ts, id, completedID
 }
 
 var taskHrefRe = regexp.MustCompile(`/task/([0-9a-f]+)`)
@@ -210,7 +217,7 @@ func countFeedLines(body string) int {
 // one row renders one link, headers render none.
 func TestRenderBudgetSeededCounts(t *testing.T) {
 	srv, s := newTestServer(t)
-	seedBudgetJournal(t, s)
+	_ = seedBudgetJournal(t, s)
 
 	rec := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))

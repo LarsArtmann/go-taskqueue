@@ -69,8 +69,12 @@ func axeScanJS(axe string) string {
 }
 
 // a11yPages are the operator surfaces scanned: the dashboard (table, DLQ,
-// feed), the board, and one dead task's detail page.
-var a11yPages = []string{"/", "/?view=board", "/task/%TASK%"}
+// feed), the board, and two detail pages — the dead task's (danger/warning
+// tones) and the completed seed's, the only page that paints the LIBRARY
+// Scrollback success tone (taskDetailTimeline is the one library mount),
+// so axe measures in a real layout engine what
+// TestLibraryScrollbackToneContrast pins arithmetically.
+var a11yPages = []string{"/", "/?view=board", "/task/%TASK%", "/task/%COMPLETED%"}
 
 // settleJS waits out the first SSE burst, then finishes every running
 // animation (the library's 0.36s tc-log-in entrance fade re-runs on each
@@ -125,7 +129,7 @@ type darkModeProbe struct {
 func TestA11yAxeSeededPages(t *testing.T) {
 	bin := chromeBinary(t)
 
-	ts, deadID := seededFixtureServer(t)
+	ts, deadID, completedID := seededFixtureServer(t)
 
 	ctx, cancel, viewport := browserCtx(t, bin, 1440, 1200)
 	defer cancel()
@@ -140,7 +144,7 @@ func TestA11yAxeSeededPages(t *testing.T) {
 		}
 
 		for _, pathTmpl := range a11yPages {
-			route := strings.ReplaceAll(pathTmpl, "%TASK%", deadID)
+			route := strings.ReplaceAll(strings.ReplaceAll(pathTmpl, "%TASK%", deadID), "%COMPLETED%", completedID)
 			path := mode.name + " " + route
 
 			if _, err := chromedp.Run(ctx, chromedp.Steps(chromedp.Navigate(ts.URL+route), viewport)); err != nil {
