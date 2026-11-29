@@ -297,6 +297,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   default-probe body batteries (failure → gate FAILS rc=1; happy →
   verified) via the `TQ_PROXY_PROBE_BODY_CMD` self-test-only hook, per
   the countable-gate negative-path convention.
+- **Synced `scripts/check-webui-js.sh`'s summary pins to the live harness
+  (2026-11-29 review finding)**: the `?`-overlay dialog commit grew
+  `app_test.mjs` from 22 to 23 tests and later commits took it to 29
+  while the gate's `--self-test` pins stayed at 21/22, so every
+  `--self-test` run failed both `must_mention` checks and aborted the
+  ci-local pre-push gate at that step (the raw harness stayed green —
+  only the pinned gate surface detects the drift, by design). Pins now
+  read 29 ok / 0 failed positive and 28 ok / 1 forced-failure negative
+  (de839fc4). No operator-visible behavior change.
 
 ## [v0.4.2] 
 - **Browser QA gates for `tq serve`** (2026-11-28/29 webui batch): a chromium axe-core accessibility gate (AA contrast fixes included), a seeded-journal render-budget test (DLQ rows / table rows / feed lines / page height under pinned ceilings), and `scripts/webui-shot.sh` as the canonical capture harness — all wired behind `TQ_CHROME_BIN` so hermetic environments skip them; plus the dashboard UX wave it gated (per-project DLQ jump links, board lanes flexing in a min/max band, error cell as a native button, agent pane announcing coalesced counts).
