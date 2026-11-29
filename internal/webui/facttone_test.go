@@ -42,7 +42,6 @@ import (
 	"testing"
 
 	"github.com/larsartmann/templ-components/display"
-	"github.com/larsartmann/templ-components/utils"
 )
 
 // factToneTable pins every factToneClass branch with the exact class pair
@@ -67,6 +66,8 @@ var factToneTable = []struct {
 // (4.5:1) on the feed pane in both color schemes, and that the class
 // pairs in factToneClass match this table exactly.
 func TestFactToneContrast(t *testing.T) {
+	t.Parallel()
+
 	raw, err := os.ReadFile(themeCSSPath)
 	if err != nil {
 		t.Fatalf("read %s: %v", themeCSSPath, err)
@@ -94,20 +95,41 @@ func TestFactToneContrast(t *testing.T) {
 
 		lightHex := tokens[tt.lightToken]
 		darkHex := tokens[tt.darkToken]
+
 		if lightHex == "" || darkHex == "" {
-			t.Errorf("tone %s: token %s/%s not pinned as hex in %s @theme", tt.tone, tt.lightToken, tt.darkToken, themeCSSPath)
+			t.Errorf(
+				"tone %s: token %s/%s not pinned as hex in %s @theme",
+				tt.tone,
+				tt.lightToken,
+				tt.darkToken,
+				themeCSSPath,
+			)
 
 			continue
 		}
 
 		light := wcagContrast(t, lightHex, lightGround)
 		if light < threshold {
-			t.Errorf("tone %s light: %s on %s = %.2f:1, below WCAG AA %.1f:1", tt.tone, lightHex, lightGround, light, threshold)
+			t.Errorf(
+				"tone %s light: %s on %s = %.2f:1, below WCAG AA %.1f:1",
+				tt.tone,
+				lightHex,
+				lightGround,
+				light,
+				threshold,
+			)
 		}
 
 		dark := wcagContrast(t, darkHex, darkGround)
 		if dark < threshold {
-			t.Errorf("tone %s dark: %s on %s = %.2f:1, below WCAG AA %.1f:1", tt.tone, darkHex, darkGround, dark, threshold)
+			t.Errorf(
+				"tone %s dark: %s on %s = %.2f:1, below WCAG AA %.1f:1",
+				tt.tone,
+				darkHex,
+				darkGround,
+				dark,
+				threshold,
+			)
 		}
 
 		if light >= threshold && dark >= threshold {
@@ -145,6 +167,7 @@ func scrollbackTagClass(t *testing.T, html, tag string) string {
 
 	re := regexp.MustCompile(`class="([^"]+)">` + regexp.QuoteMeta(tag) + `</span>`)
 	m := re.FindStringSubmatch(html)
+
 	if m == nil {
 		t.Fatalf("rendered Scrollback has no tag span for %s — component shape changed, re-pin the drift regex", tag)
 	}
@@ -178,9 +201,7 @@ func renderScrollbackTones(t *testing.T) string {
 	if err := display.Scrollback(display.ScrollbackProps{
 		Stagger: false,
 		Lines:   lines,
-		BaseProps: utils.BaseProps{
-			Class: "border-y-0",
-		},
+		Class:   "border-y-0",
 	}).Render(context.Background(), &buf); err != nil {
 		t.Fatalf("render Scrollback: %v", err)
 	}
@@ -203,6 +224,8 @@ func classTokens(classes string) map[string]bool {
 // any tone fails here, forcing the pane-color audit (the contrast test
 // below) to be re-run before a changed class ships unmeasured.
 func TestLibraryScrollbackToneDrift(t *testing.T) {
+	t.Parallel()
+
 	html := renderScrollbackTones(t)
 
 	for _, tt := range libraryToneTable {
@@ -219,13 +242,23 @@ func TestLibraryScrollbackToneDrift(t *testing.T) {
 
 		for c := range want {
 			if !got[c] {
-				t.Errorf("library tone %s lost class token %q (emitted %v) — templ-components changed scrollbackToneLookup: re-measure the tone on the detail pane (TestLibraryScrollbackToneContrast) and update libraryToneTable", tt.tone, c, got)
+				t.Errorf(
+					"library tone %s lost class token %q (emitted %v) — templ-components changed scrollbackToneLookup: re-measure the tone on the detail pane (TestLibraryScrollbackToneContrast) and update libraryToneTable",
+					tt.tone,
+					c,
+					got,
+				)
 			}
 		}
 
 		for c := range got {
 			if !want[c] {
-				t.Errorf("library tone %s grew unexpected class token %q (want %v) — same re-audit as a lost token", tt.tone, c, want)
+				t.Errorf(
+					"library tone %s grew unexpected class token %q (want %v) — same re-audit as a lost token",
+					tt.tone,
+					c,
+					want,
+				)
 			}
 		}
 	}
@@ -239,6 +272,8 @@ func TestLibraryScrollbackToneDrift(t *testing.T) {
 // the theme.css .tc-log .text-blue-600 override is live, which this test
 // also pins.
 func TestLibraryScrollbackToneContrast(t *testing.T) {
+	t.Parallel()
+
 	raw, err := os.ReadFile(themeCSSPath)
 	if err != nil {
 		t.Fatalf("read %s: %v", themeCSSPath, err)
@@ -264,31 +299,61 @@ func TestLibraryScrollbackToneContrast(t *testing.T) {
 		{"info dark restore", ".dark .tc-log .text-blue-600"},
 	} {
 		if !strings.Contains(css, retune.rule) {
-			t.Errorf("theme.css lost the %s rule (%q) — the info tone falls back to sub-AA blue-600 on the detail pane", retune.name, retune.rule)
+			t.Errorf(
+				"theme.css lost the %s rule (%q) — the info tone falls back to sub-AA blue-600 on the detail pane",
+				retune.name,
+				retune.rule,
+			)
 		}
 	}
 
 	for _, tt := range libraryToneTable {
 		lightHex := tokens[tt.lightToken]
 		darkHex := tokens[tt.darkToken]
+
 		if lightHex == "" || darkHex == "" {
-			t.Errorf("tone %s: effective token %s/%s not pinned as hex in %s @theme", tt.tone, tt.lightToken, tt.darkToken, themeCSSPath)
+			t.Errorf(
+				"tone %s: effective token %s/%s not pinned as hex in %s @theme",
+				tt.tone,
+				tt.lightToken,
+				tt.darkToken,
+				themeCSSPath,
+			)
 
 			continue
 		}
 
 		light := wcagContrast(t, lightHex, lightGround)
 		if light < threshold {
-			t.Errorf("tone %s light (effective %s): %.2f:1 on white, below WCAG AA %.1f:1 — retune like the info tone", tt.tone, lightHex, light, threshold)
+			t.Errorf(
+				"tone %s light (effective %s): %.2f:1 on white, below WCAG AA %.1f:1 — retune like the info tone",
+				tt.tone,
+				lightHex,
+				light,
+				threshold,
+			)
 		}
 
 		dark := wcagContrast(t, darkHex, darkGround)
 		if dark < threshold {
-			t.Errorf("tone %s dark (effective %s): %.2f:1 on gray-900, below WCAG AA %.1f:1 — extend the theme.css retune", tt.tone, darkHex, dark, threshold)
+			t.Errorf(
+				"tone %s dark (effective %s): %.2f:1 on gray-900, below WCAG AA %.1f:1 — extend the theme.css retune",
+				tt.tone,
+				darkHex,
+				dark,
+				threshold,
+			)
 		}
 
 		if light >= threshold && dark >= threshold {
-			t.Logf("library tone %s: light %s %.2f:1, dark %s %.2f:1 — both AA on the detail pane", tt.tone, lightHex, light, darkHex, dark)
+			t.Logf(
+				"library tone %s: light %s %.2f:1, dark %s %.2f:1 — both AA on the detail pane",
+				tt.tone,
+				lightHex,
+				light,
+				darkHex,
+				dark,
+			)
 		}
 	}
 }
