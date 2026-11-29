@@ -149,21 +149,35 @@ func seededFixtureServer(t *testing.T) (*httptest.Server, string, string) {
 
 var taskHrefRe = regexp.MustCompile(`/task/([0-9a-f]+)`)
 
+// bodySlice returns body between two markers: the slice starts at
+// startMarker and ends at the first endMarker after it (the whole tail
+// when endMarker is empty). Fragment-scoped assertions slice against
+// this so a marker OUTSIDE the fragment can never pass for content.
+func bodySlice(body, startMarker, endMarker string) string {
+	start := strings.Index(body, startMarker)
+	if start < 0 {
+		return ""
+	}
+
+	rest := body[start:]
+	if endMarker != "" {
+		if end := strings.Index(rest, endMarker); end >= 0 {
+			rest = rest[:end]
+		}
+	}
+
+	return rest
+}
+
 // firstTaskHref returns the first /task/ href inside a body slice.
 func firstTaskHref(t *testing.T, body, startMarker, endMarker string) string {
 	t.Helper()
 
-	start := strings.Index(body, startMarker)
-	if start < 0 {
+	if !strings.Contains(body, startMarker) {
 		t.Fatalf("marker %q not found in page", startMarker)
 	}
 
-	rest := body[start:]
-	if end := strings.Index(rest, endMarker); end >= 0 {
-		rest = rest[:end]
-	}
-
-	m := taskHrefRe.FindStringSubmatch(rest)
+	m := taskHrefRe.FindStringSubmatch(bodySlice(body, startMarker, endMarker))
 	if m == nil {
 		t.Fatalf("no /task/ href inside %q slice", startMarker)
 	}
@@ -174,14 +188,9 @@ func firstTaskHref(t *testing.T, body, startMarker, endMarker string) string {
 // taskHrefs returns the DISTINCT task ids linked inside a body slice. One
 // row renders exactly one /task/ link, so distinct hrefs == rendered rows.
 func taskHrefs(body, startMarker, endMarker string) []string {
-	start := strings.Index(body, startMarker)
-	if start < 0 {
+	rest := bodySlice(body, startMarker, endMarker)
+	if rest == "" {
 		return nil
-	}
-
-	rest := body[start:]
-	if end := strings.Index(rest, endMarker); end >= 0 {
-		rest = rest[:end]
 	}
 
 	seen := make(map[string]struct{})
@@ -252,9 +261,18 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 	// The tone seeds must actually reach the rendered feed window — that
 	// is the fixture the axe a11y gate measures the retuned success/
 	// warning fact tones on, and this is the server-side proof (browser
-	// gates skip where no chromium runs).
+	// gates skip where no chromium runs). The greps are SLICE-SCOPED to
+	// the frag-feed fragment: the attribute renders only in FactFeed
+	// today, and slicing keeps a future second data-fact-type consumer
+	// from silently loosening the pin. agent-pane is the first layout
+	// element after sec-feed in BOTH layout variants.
+	feed := bodySlice(body, `id="frag-feed"`, `id="agent-pane"`)
+	if len(feed) == 0 {
+		t.Fatal("frag-feed slice empty — layout lost the feed or the agent-pane end marker moved")
+	}
+
 	for _, factType := range []string{"task.completed", "task.requeued"} {
-		if !strings.Contains(body, `data-fact-type="`+factType+`"`) {
+		if !strings.Contains(feed, `data-fact-type="`+factType+`"`) {
 			t.Errorf("rendered feed missing the %s tone seed — axe never sees that fact type", factType)
 		}
 	}
