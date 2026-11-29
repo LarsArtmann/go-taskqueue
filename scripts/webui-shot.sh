@@ -90,7 +90,7 @@ fi
 
 BROWSER="${CHROME_BIN:-}"
 if [ -z "$BROWSER" ]; then
-	for candidate in chromium chromium-browser google-chrome google-chrome-stable; do
+	for candidate in chromium chromium-browser google-chrome google-chrome-stable chrome-headless-shell; do
 		if command -v "$candidate" >/dev/null 2>&1; then
 			BROWSER="$candidate"
 			break
