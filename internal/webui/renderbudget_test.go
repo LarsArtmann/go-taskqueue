@@ -81,9 +81,11 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
 	// The tone seeds go LAST so their facts are the newest and land in
 	// the feed window the axe gate scans: task.completed renders the
 	// success tone, task.requeued the warning one — the two retuned
-	// classes no other seeded fact type exercises.
+	// classes no other seeded fact type exercises. Each claim filters on
+	// a unique type: ClaimDue would otherwise take the oldest pending
+	// seed, and the lease would not match the task being finalized.
 	tk, err := s.Enqueue(ctx, task.New{
-		Type:    "sh",
+		Type:    "seed-complete",
 		Project: "demo",
 		Payload: []byte(`"true"`),
 	})
@@ -91,7 +93,7 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
 		t.Fatalf("Enqueue completed seed: %v", err)
 	}
 
-	_, claim, err := s.ClaimDue(ctx, "budget-seed", time.Minute)
+	_, claim, err := s.ClaimDueTypes(ctx, "budget-seed", time.Minute, []string{"seed-complete"})
 	if err != nil {
 		t.Fatalf("ClaimDue completed seed: %v", err)
 	}
@@ -101,7 +103,7 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
 	}
 
 	tk, err = s.Enqueue(ctx, task.New{
-		Type:    "sh",
+		Type:    "seed-requeue",
 		Project: "demo",
 		Payload: []byte(`"true"`),
 	})
@@ -109,7 +111,7 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) {
 		t.Fatalf("Enqueue requeue seed: %v", err)
 	}
 
-	_, claim, err = s.ClaimDue(ctx, "budget-seed", time.Minute)
+	_, claim, err = s.ClaimDueTypes(ctx, "budget-seed", time.Minute, []string{"seed-requeue"})
 	if err != nil {
 		t.Fatalf("ClaimDue requeue seed: %v", err)
 	}
