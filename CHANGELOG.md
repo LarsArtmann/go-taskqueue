@@ -190,6 +190,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **`tq serve` dark-mode + fact-tone contrast**: the detail page's journal
+  browser tag rendered the LIGHT info tone in dark mode (blue-700 at
+  3.1:1 on the gray-900 pane — an unlayered light-only retune in
+  theme.css outranked the tone's own `dark:` utility); dark mode now
+  restores blue-400 (9.3:1). The fact feed's warning/success tag tones
+  sat at 3.19–3.30:1 on the white pane (never axe-measured: the seeded
+  journal exercises neither fact type) and moved one ramp step darker
+  (amber-700/green-700, 5.0:1). The axe a11y gate gained a
+  dark-emulated pass over the same pages (same serious/critical bar) and
+  now reports 0 violations on every scanned page in BOTH color schemes;
+  the DLQ table's region label was renamed "Dead-letter queue window"
+  (the domain term) so it stops duplicating the enclosing section
+  region's accessible name (axe landmark-unique advisory cured).
+
 ### Internal
 
 - **Fixed the consumer-store-impl smoke's HEAD-truth leg (2026-11-23
