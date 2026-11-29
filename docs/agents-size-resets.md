@@ -121,3 +121,8 @@ the budget in the same change — the line IS that convention; AGENTS.md
 facade-rename session (9f8fdb42's dead facade-Open phrasing rewrites +
 the sync-pins convention line folding through sweep 7660e292; AGENTS.md
 28_154 at reset, foreign growth, pruned nothing).
+2026-11-28 (webui batch closeout, commit 791d1405): conscious reset
+28_250 → 28_560 for the §Commands browser-gates note (the TQ_CHROME_BIN
+wiring line; AGENTS.md 28_243 at reset, own growth, pruned nothing;
+twin scripts/check-agents-size.sh derives its budget from the const,
+so the same-commit bump re-synced it).
