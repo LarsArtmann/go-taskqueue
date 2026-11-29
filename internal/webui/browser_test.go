@@ -40,8 +40,11 @@ var layoutBudgets = []layoutBudget{
 }
 
 // chromeBinary resolves the browser for the browser-gated gates: explicit
-// env wins (TQ_CHROME_BIN, then CHROME_BIN), then PATH. Skip — never
-// fail — when absent, so hermetic environments stay green.
+// env wins (TQ_CHROME_BIN, then CHROME_BIN), then PATH, then the canonical
+// host cache /tmp/tq-chromium-shot (nix build nixpkgs#chromium -o
+// /tmp/tq-chromium-shot — the one cached build shared with
+// scripts/webui-shot.sh and scripts/ci-local.sh). Skip — never fail —
+// when absent, so hermetic environments stay green.
 func chromeBinary(t *testing.T) string {
 	t.Helper()
 
@@ -61,7 +64,12 @@ func chromeBinary(t *testing.T) string {
 		}
 	}
 
-	t.Skip("no chromium-family browser (set CHROME_BIN, e.g. nix build nixpkgs#chromium); browser gates skipped")
+	const cacheBin = "/tmp/tq-chromium-shot/bin/chromium"
+	if _, err := os.Stat(cacheBin); err == nil {
+		return cacheBin
+	}
+
+	t.Skip("no chromium-family browser (set CHROME_BIN, or nix build nixpkgs#chromium -o /tmp/tq-chromium-shot); browser gates skipped")
 
 	return ""
 }

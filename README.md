@@ -110,8 +110,9 @@ history. Press `/` to search, `1`–`4` to jump between sections.
 (Screenshots in `docs/screenshots/` are rendered by
 `scripts/webui-screenshots.sh` — headless chromium over a scratch
 database — and pinned by their `SHA256SUMS` file; regenerate with
-`nix build nixpkgs#chromium -o /tmp/chromium-shot &&
-CHROME_BIN=/tmp/chromium-shot/bin/chromium scripts/webui-screenshots.sh`.)
+`nix build nixpkgs#chromium -o /tmp/tq-chromium-shot &&
+scripts/webui-screenshots.sh` — the canonical cache that also feeds
+ci-local's browser gates; `CHROME_BIN` overrides.)
 
 The dashboard is a pure projection of the journal: it cannot mutate the
 queue, and the worst failure is a stale page. Opt into operator actions —

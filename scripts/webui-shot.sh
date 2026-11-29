@@ -9,8 +9,9 @@
 #
 # Outputs: $OUT_DIR (default: a fresh mktemp dir, printed on success) —
 # pass OUT_DIR=docs/screenshots for the docs set.
-# Browser: CHROME_BIN > PATH > /tmp/chromium-shot (a cached
-# `nix build nixpkgs#chromium`), else the recipe with a clear error.
+# Browser: CHROME_BIN > PATH > /tmp/tq-chromium-shot (the canonical
+# cached `nix build nixpkgs#chromium`, shared with ci-local's browser
+# gates and the webui Go gates), else the recipe with a clear error.
 # Ports: a concurrent agent's dashboard can hold any pinned port, so the
 # default derives one from the script's PID; tq only prints "dashboard on
 # <url>" after ITS socket is bound, so the URL line's presence is the
@@ -96,18 +97,18 @@ if [ -z "$BROWSER" ]; then
 		fi
 	done
 fi
-if [ -z "$BROWSER" ] && [ -x /tmp/chromium-shot/bin/chromium ]; then
-	BROWSER=/tmp/chromium-shot/bin/chromium
+if [ -z "$BROWSER" ] && [ -x /tmp/tq-chromium-shot/bin/chromium ]; then
+	BROWSER=/tmp/tq-chromium-shot/bin/chromium
 fi
 if [ -z "$BROWSER" ] && command -v nix >/dev/null 2>&1; then
-	echo "no browser found; realizing the pinned recipe: nix build nixpkgs#chromium -o /tmp/chromium-shot" >&2
-	if nix build nixpkgs#chromium -o /tmp/chromium-shot >/dev/null 2>&1; then
-		BROWSER=/tmp/chromium-shot/bin/chromium
+	echo "no browser found; realizing the pinned recipe: nix build nixpkgs#chromium -o /tmp/tq-chromium-shot" >&2
+	if nix build nixpkgs#chromium -o /tmp/tq-chromium-shot >/dev/null 2>&1; then
+		BROWSER=/tmp/tq-chromium-shot/bin/chromium
 	fi
 fi
 if [ -z "$BROWSER" ]; then
 	echo "error: no chromium-family browser found (set CHROME_BIN); captures need a real renderer" >&2
-	echo "  fix (reproducible recipe, 2026-09-16 instrument-shot spike §a8): nix build nixpkgs#chromium -o /tmp/chromium-shot && $0" >&2
+	echo "  fix (reproducible recipe, 2026-09-16 instrument-shot spike §a8): nix build nixpkgs#chromium -o /tmp/tq-chromium-shot && $0" >&2
 	exit 1
 fi
 

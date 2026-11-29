@@ -206,6 +206,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Internal
 
+- **One canonical chromium cache path (2026-11-29 webui batch §e6)**:
+  `scripts/webui-shot.sh` realized its cached browser at
+  `/tmp/chromium-shot` while `scripts/ci-local.sh` and the webui browser
+  gates consume `/tmp/tq-chromium-shot` — two conventions, so a single
+  `nix build nixpkgs#chromium` never served both surfaces and a capture
+  run could pay a fresh ~GB build beside an existing cache. The capture
+  harness now realizes the canonical `/tmp/tq-chromium-shot` (and the
+  webui Go gates fall back to it after env/PATH, before skipping), so
+  one `nix build nixpkgs#chromium -o /tmp/tq-chromium-shot` wires the
+  captures AND the axe/render-budget gates. (BEHAVIOR CHANGE for
+  `webui-shot.sh`/`webui-screenshots.sh` users: re-run the recipe with
+  the `-o /tmp/tq-chromium-shot` target; `CHROME_BIN` still overrides.)
+  No operator-visible behavior change beyond the documented recipe.
 - **Fixed the consumer-store-impl smoke's HEAD-truth leg (2026-11-23
   review finding)**: the script derived its repo root one level up
   (resolving to `scripts/`, not the repo), so the live replace-block
