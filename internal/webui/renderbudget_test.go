@@ -151,19 +151,26 @@ var taskHrefRe = regexp.MustCompile(`/task/([0-9a-f]+)`)
 
 // bodySlice returns body between two markers: the slice starts at
 // startMarker and ends at the first endMarker after it (the whole tail
-// when endMarker is empty). Fragment-scoped assertions slice against
-// this so a marker OUTSIDE the fragment can never pass for content.
-func bodySlice(body, startMarker, endMarker string) string {
+// when endMarker is empty). Either marker absent from its expected side
+// Fatals: a drifted marker must never silently widen the slice to an
+// unbounded tail. Fragment-scoped assertions slice against this so a
+// marker OUTSIDE the fragment can never pass for content.
+func bodySlice(t *testing.T, body, startMarker, endMarker string) string {
+	t.Helper()
+
 	start := strings.Index(body, startMarker)
 	if start < 0 {
-		return ""
+		t.Fatalf("start marker %q not found in page", startMarker)
 	}
 
 	rest := body[start:]
 	if endMarker != "" {
-		if end := strings.Index(rest, endMarker); end >= 0 {
-			rest = rest[:end]
+		end := strings.Index(rest, endMarker)
+		if end < 0 {
+			t.Fatalf("end marker %q not found after %q — slice silently widens", endMarker, startMarker)
 		}
+
+		rest = rest[:end]
 	}
 
 	return rest
@@ -173,11 +180,7 @@ func bodySlice(body, startMarker, endMarker string) string {
 func firstTaskHref(t *testing.T, body, startMarker, endMarker string) string {
 	t.Helper()
 
-	if !strings.Contains(body, startMarker) {
-		t.Fatalf("marker %q not found in page", startMarker)
-	}
-
-	m := taskHrefRe.FindStringSubmatch(bodySlice(body, startMarker, endMarker))
+	m := taskHrefRe.FindStringSubmatch(bodySlice(t, body, startMarker, endMarker))
 	if m == nil {
 		t.Fatalf("no /task/ href inside %q slice", startMarker)
 	}
@@ -187,8 +190,10 @@ func firstTaskHref(t *testing.T, body, startMarker, endMarker string) string {
 
 // taskHrefs returns the DISTINCT task ids linked inside a body slice. One
 // row renders exactly one /task/ link, so distinct hrefs == rendered rows.
-func taskHrefs(body, startMarker, endMarker string) []string {
-	rest := bodySlice(body, startMarker, endMarker)
+func taskHrefs(t *testing.T, body, startMarker, endMarker string) []string {
+	t.Helper()
+
+	rest := bodySlice(t, body, startMarker, endMarker)
 	if rest == "" {
 		return nil
 	}
@@ -236,14 +241,14 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 
 	body := rec.Body.String()
 
-	table := taskHrefs(body, `id="frag-table"`, `id="sec-dlq"`)
+	table := taskHrefs(t, body, `id="frag-table"`, `id="sec-dlq"`)
 	boundTable := taskTableLimit + activeStripLimit
 	if len(table) > boundTable {
 		t.Errorf("task table rendered %d rows, bound is %d (paged page %d + active strip %d)",
 			len(table), boundTable, taskTableLimit, activeStripLimit)
 	}
 
-	dlq := taskHrefs(body, `id="frag-dlq"`, `id="sec-metrics"`)
+	dlq := taskHrefs(t, body, `id="frag-dlq"`, `id="sec-metrics"`)
 	if len(dlq) > deadTableLimit {
 		t.Errorf("DLQ rendered %d rows, bound is deadTableLimit=%d", len(dlq), deadTableLimit)
 	}
@@ -265,10 +270,12 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 	// the frag-feed fragment: the attribute renders only in FactFeed
 	// today, and slicing keeps a future second data-fact-type consumer
 	// from silently loosening the pin. agent-pane is the first layout
-	// element after sec-feed in BOTH layout variants.
-	feed := bodySlice(body, `id="frag-feed"`, `id="agent-pane"`)
+	// element after sec-feed in BOTH layout variants; a missing marker
+	// Fatals inside bodySlice, so the scoping cannot loosen silently
+	// in either direction.
+	feed := bodySlice(t, body, `id="frag-feed"`, `id="agent-pane"`)
 	if len(feed) == 0 {
-		t.Fatal("frag-feed slice empty — layout lost the feed or the agent-pane end marker moved")
+		t.Fatal("frag-feed slice empty — layout lost the feed")
 	}
 
 	for _, factType := range []string{"task.completed", "task.requeued"} {
