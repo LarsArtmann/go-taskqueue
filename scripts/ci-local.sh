@@ -584,7 +584,7 @@ if [ -z "$TQ_BROWSER_BIN" ]; then
 else
 	export TQ_CHROME_BIN="$TQ_BROWSER_BIN"
 fi
-go test ./internal/webui/ -run 'TestA11yAxeSeededPages|TestRenderBudgetLayout|TestTokenContrast' -count=1
+go test ./internal/webui/ -run 'TestA11yAxeSeededPages|TestRenderBudgetLayout|TestTokenContrast|TestFactToneContrast' -count=1
 unset TQ_CHROME_BIN
 
 step "fixture-attribution meta-gate (every check-* fixture heredoc names its pinned branch)"

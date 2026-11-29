@@ -785,15 +785,21 @@ func shortIDTail(s string) string {
 const shortIDLen = 8
 
 // factToneClass mirrors the library Scrollback's tag colors (its
-// scrollbackToneClass is unexported) for the linked fact feed variant.
+// scrollbackToneClass is unexported) for the linked fact feed variant,
+// with the light tones retuned where the library default misses WCAG AA
+// on the feed's white pane (facttone_test.go pins the arithmetic):
+// green-600 and amber-600 measured 3.30:1 / 3.19:1 on white, so light
+// success/warning sit one step darker on the ramp — the seeded a11y
+// journal never exercises those fact types, which is why axe alone
+// cannot see them.
 func factToneClass(tone display.ScrollbackTone) string {
 	switch tone {
 	case display.ScrollbackToneInfo:
 		return "text-blue-700 dark:text-blue-400"
 	case display.ScrollbackToneSuccess:
-		return "text-green-600 dark:text-green-400"
+		return "text-green-700 dark:text-green-400"
 	case display.ScrollbackToneWarning:
-		return "text-amber-600 dark:text-amber-400"
+		return "text-amber-700 dark:text-amber-400"
 	case display.ScrollbackToneDanger:
 		return "text-red-600 dark:text-red-400"
 	default:

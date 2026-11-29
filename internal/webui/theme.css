@@ -51,6 +51,19 @@
   --color-red-600: #e7000b;
   --color-red-700: #c10007;
 
+  /* Fact-tone ramp pins: the remaining factToneClass colors as hex, same
+     rationale as the red ramp — facttone_test.go parses them and the
+     warning/success fact types never render in the seeded a11y journal,
+     so axe cannot measure them (green-600/amber-600 measured 3.30:1 /
+     3.19:1 on the feed's white pane; the light tones retuned one ramp
+     step darker, both ~5.0:1; the dark 400s pass AA on the gray-900
+     pane as shipped). */
+  --color-green-400: #4ade80;
+  --color-green-700: #15803d;
+  --color-amber-400: #fbbf24;
+  --color-amber-700: #b45309;
+  --color-red-400: #f87171;
+
   /* Signal cyan (library "primary blue" → conduit cyan). */
   --color-blue-50: #ecfeff;
   --color-blue-100: #cffafe;
