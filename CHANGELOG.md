@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`tq answer`**: answer an open owner question from the CLI (`tq answer --task <id> [--ref <qref>] "<ruling>"` — the ref is derived when exactly one question is open, required when several are) and a copyable `tq answer` command rendered in the read-only question pane — the pane's hint previously named a nonexistent `tq answers` command and survived a release. The AnswerPoller/store path is unchanged; this is the operator-facing entry.
 - **`tq mcp`**: a stdio MCP (Model Context Protocol) server over the
   queue's reads — JSON-RPC 2.0 tools `task_list`, `task_show`,
   `queue_stats`, `dlq_list` so agent sessions query the journal through
@@ -283,7 +284,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   verified) via the `TQ_PROXY_PROBE_BODY_CMD` self-test-only hook, per
   the countable-gate negative-path convention.
 
-## [v0.4.2] - 2026-11-07
+## [v0.4.2] 
+- **Browser QA gates for `tq serve`** (2026-11-28/29 webui batch): a chromium axe-core accessibility gate (AA contrast fixes included), a seeded-journal render-budget test (DLQ rows / table rows / feed lines / page height under pinned ceilings), and `scripts/webui-shot.sh` as the canonical capture harness — all wired behind `TQ_CHROME_BIN` so hermetic environments skip them; plus the dashboard UX wave it gated (per-project DLQ jump links, board lanes flexing in a min/max band, error cell as a native button, agent pane announcing coalesced counts).
+- 2026-11-07
 
 ### Added
 
