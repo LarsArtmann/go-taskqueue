@@ -290,7 +290,10 @@ in the repo, and I did not add one (see §c/§f).
 8. Run `scripts/ci-local.sh` (rc to a file, not PIPESTATUS) and record the receipt; then
    `nix build` and `nix run .#test`.
 9. Re-run `check-doc-refs.sh`, `check-status-index.sh` and `check-docs-gates.sh` after this
-   report's index row lands.
+   report's index row lands. — DONE 2026-11-29 by the copy-answer closeout window (task
+   000001a224876ae65da4ab58589f00000000, docs/status/tasks/2026-11-29_01-09_…): all three
+   gates ran green over the batch HEAD (doc refs ok, status index ok, docs-gates 8 PASS;
+   freshness re-flagged THIS report's own unharvested §f residue, cured same window).
 10. Re-measure the table's horizontal scroll at 1280 px (the `3fr/1fr` grid was tuned at 1440).
 
 **Task and DLQ surfaces**
@@ -374,7 +377,10 @@ in the repo, and I did not add one (see §c/§f).
     the verdict JSON for this window; `tq verdict` writes the paid-run rail and this was an
     interactive session. <!-- fresh:skip: session-closeout action, not backlog -->
 46. Add a screenshot-based before/after to the next UX report (the one I produced here was enough
-    to justify the work; the next one should show it).
+    to justify the work; the next one should show it). <!-- fresh:skip: superseded by the
+    capture-harness rows — scripts/webui-shot.sh landed 05d30ca1 (batch §f3) and the
+    2026-11-29 closeout harvested the 1440px post-lane-flex shot row; a before/after is
+    the shot harness's job now, not a per-report reminder -->
 47. Re-verify the empty fact-rate state with a truly idle journal (my fixture had facts from the
     last hour after a few seconds, so the state was exercised briefly).
 48. Check the board view on a narrow tablet (768) — only 390 and 1440 were captured.
