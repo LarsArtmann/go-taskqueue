@@ -242,6 +242,10 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 	body := rec.Body.String()
 
 	table := taskHrefs(t, body, `id="frag-table"`, `id="sec-dlq"`)
+	if len(table) == 0 {
+		t.Fatal("table slice empty — the seeded paged task table rendered no rows")
+	}
+
 	boundTable := taskTableLimit + activeStripLimit
 	if len(table) > boundTable {
 		t.Errorf("task table rendered %d rows, bound is %d (paged page %d + active strip %d)",
@@ -249,6 +253,10 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 	}
 
 	dlq := taskHrefs(t, body, `id="frag-dlq"`, `id="sec-metrics"`)
+	if len(dlq) == 0 {
+		t.Fatal("dlq slice empty — the seeded dead-letter window rendered no rows")
+	}
+
 	if len(dlq) > deadTableLimit {
 		t.Errorf("DLQ rendered %d rows, bound is deadTableLimit=%d", len(dlq), deadTableLimit)
 	}
