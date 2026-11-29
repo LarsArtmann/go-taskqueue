@@ -430,7 +430,11 @@ templ QuestionsPane(data DashboardData) {
 }
 
 // DeadLetterTable renders the dead-letter queue (inner content of
-// #frag-dlq).
+// #frag-dlq). The table's caption reads "window" so the table region's
+// accessible name stays distinct from the enclosing #sec-dlq section
+// region ("dead-letter queue") — same-name regions trip axe's
+// landmark-unique advisory — and matches the domain term (DLQ window,
+// DOMAIN_LANGUAGE.md).
 templ DeadLetterTable(data DashboardData) {
 	if len(data.DLQBackoff) > 0 {
 		@dlqBackoffPanel(data)
@@ -452,7 +456,7 @@ templ DeadLetterTable(data DashboardData) {
 	} else {
 		<div class="tq-panel">
 			@display.Table(display.TableProps{
-				Caption:     "Dead-letter queue",
+				Caption:     "Dead-letter queue window",
 				Headers:     []string{labelID, labelProject, labelType, labelAttempts, labelError},
 				Flush:       true,
 				Hover:       true,
