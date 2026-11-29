@@ -1097,8 +1097,8 @@ func TestProjectChipDeadJump(t *testing.T) {
 	if !strings.Contains(jumpTag, "project=graveyard") || !strings.Contains(jumpTag, "status=dead") {
 		t.Errorf("dead-jump link does not target the project-filtered DLQ: %.200s", jumpTag)
 	}
-	if !strings.Contains(jumpTag, `aria-label="open the dead-letter queue filtered to project graveyard"`) {
-		t.Errorf("dead-jump link missing the project-scoped aria-label")
+	if !strings.Contains(jumpTag, `aria-label="1 dead → open the dead-letter queue filtered to project graveyard"`) {
+		t.Errorf("dead-jump link missing the count-leading aria-label (axe label-content-name-mismatch: the visible text must lead the accessible name)")
 	}
 	if !strings.Contains(body, "1 dead") {
 		t.Errorf("dead-jump link missing the dead count")

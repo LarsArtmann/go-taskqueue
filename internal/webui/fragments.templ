@@ -106,7 +106,7 @@ templ StatusCards(data DashboardData) {
 				     one click from the project view that produced it into the
 				     DLQ filtered to this project (UX review 2026-11-28 §f17). -->
 				if p.Dead > 0 {
-					<a class="tq-dead-jump" href={ templ.URL(filterHref(FilterState{Status: task.Dead, Project: p.Name})) } aria-label={ "open the dead-letter queue filtered to project " + p.Name }>{ formatInt(p.Dead) } dead →</a>
+					<a class="tq-dead-jump" href={ templ.URL(filterHref(FilterState{Status: task.Dead, Project: p.Name})) } aria-label={ formatInt(p.Dead) + " dead → open the dead-letter queue filtered to project " + p.Name }>{ formatInt(p.Dead) } dead →</a>
 				}
 			}
 		}
