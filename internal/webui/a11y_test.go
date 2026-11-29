@@ -17,6 +17,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/chromedp/cdproto/emulation"
 	"github.com/chromedp/chromedp"
 )
 
@@ -86,8 +87,41 @@ const settleJS = `new Promise((resolve) => setTimeout(() => {
   setTimeout(resolve, 50);
 }, 600))`
 
+// a11yMode is one color scheme the gate scans. Dark emulates
+// prefers-color-scheme: dark over CDP (the library's ThemeScript reads
+// matchMedia at parse time and adds the .dark class itself, exercising the
+// real bootstrap path); the class is also forced idempotently so a
+// bootstrap change can never silently downgrade the pass to light colors.
+type a11yMode struct {
+	name string
+	dark bool
+}
+
+var a11yModes = []a11yMode{{name: "light"}, {name: "dark", dark: true}}
+
+// darkBodyRGB is the computed body background of a dark page: the
+// BodyClass bg-gray-950 token (#0a0f1a). Asserting it proves the .dark
+// variant cascade actually applied before axe measures contrast.
+const darkBodyRGB = "rgb(10, 15, 26)"
+
+// darkModeProbeJS forces the .dark class (idempotent — ThemeScript usually
+// got there first via the emulated media query) and reports whether dark
+// styling is live: the class flag plus the computed body background.
+const darkModeProbeJS = `(() => {
+  const d = document.documentElement;
+  d.classList.add("dark");
+  d.style.colorScheme = "dark";
+  return {dark: d.classList.contains("dark"), bg: getComputedStyle(document.body).backgroundColor};
+})()`
+
+type darkModeProbe struct {
+	Dark bool   `json:"dark"`
+	BG   string `json:"bg"`
+}
+
 // TestA11yAxeSeededPages runs axe-core over the seeded fixture journal
-// pages in headless chromium and fails on serious/critical violations.
+// pages in headless chromium — in BOTH color schemes — and fails on
+// serious/critical violations.
 func TestA11yAxeSeededPages(t *testing.T) {
 	bin := chromeBinary(t)
 
@@ -96,42 +130,64 @@ func TestA11yAxeSeededPages(t *testing.T) {
 	ctx, cancel, viewport := browserCtx(t, bin, 1440, 1200)
 	defer cancel()
 
-	for _, pathTmpl := range a11yPages {
-		path := strings.ReplaceAll(pathTmpl, "%TASK%", deadID)
-
-		if _, err := chromedp.Run(ctx, chromedp.Steps(chromedp.Navigate(ts.URL+path), viewport)); err != nil {
-			t.Fatalf("navigate %s: %v", path, err)
-		}
-
-		if _, err := chromedp.Run(ctx, chromedp.Evaluate[any](settleJS, chromedp.EvalAwaitPromise)); err != nil {
-			t.Fatalf("settle %s: %v", path, err)
-		}
-
-		res, err := chromedp.Run(ctx,
-			chromedp.Evaluate[axeResult](axeScanJS(axeCoreJS), chromedp.EvalAwaitPromise),
-		)
-		if err != nil {
-			t.Fatalf("axe.run %s: %v", path, err)
-		}
-
-		blocked := 0
-		for _, v := range res.Violations {
-			if v.Impact != "serious" && v.Impact != "critical" {
-				t.Logf("%s: %s [%s/%s] x%d (advisory)", path, v.ID, v.Impact, v.Help, v.Nodes)
-
-				continue
-			}
-
-			blocked++
-			t.Errorf("%s: axe %s violation %s (%s) on %d node(s)", path, v.Impact, v.ID, v.Help, v.Nodes)
-
-			for _, p := range v.Pairs {
-				t.Errorf("  %s e.g. %v", p.Colors, p.Targets)
+	for _, mode := range a11yModes {
+		if mode.dark {
+			if _, err := chromedp.Call(ctx, emulation.SetEmulatedMedia, emulation.SetEmulatedMediaParams{
+				Features: []*emulation.MediaFeature{{Name: "prefers-color-scheme", Value: "dark"}},
+			}); err != nil {
+				t.Fatalf("emulate dark media: %v", err)
 			}
 		}
 
-		if blocked == 0 {
-			t.Logf("%s: %d violation(s), none serious/critical", path, len(res.Violations))
+		for _, pathTmpl := range a11yPages {
+			route := strings.ReplaceAll(pathTmpl, "%TASK%", deadID)
+			path := mode.name + " " + route
+
+			if _, err := chromedp.Run(ctx, chromedp.Steps(chromedp.Navigate(ts.URL+route), viewport)); err != nil {
+				t.Fatalf("navigate %s: %v", path, err)
+			}
+
+			if mode.dark {
+				probe, err := chromedp.Run(ctx, chromedp.Evaluate[darkModeProbe](darkModeProbeJS))
+				if err != nil {
+					t.Fatalf("dark probe %s: %v", path, err)
+				}
+
+				if !probe.Dark || probe.BG != darkBodyRGB {
+					t.Fatalf("dark mode not applied on %s: class=%v body=%s want %s", path, probe.Dark, probe.BG, darkBodyRGB)
+				}
+			}
+
+			if _, err := chromedp.Run(ctx, chromedp.Evaluate[any](settleJS, chromedp.EvalAwaitPromise)); err != nil {
+				t.Fatalf("settle %s: %v", path, err)
+			}
+
+			res, err := chromedp.Run(ctx,
+				chromedp.Evaluate[axeResult](axeScanJS(axeCoreJS), chromedp.EvalAwaitPromise),
+			)
+			if err != nil {
+				t.Fatalf("axe.run %s: %v", path, err)
+			}
+
+			blocked := 0
+			for _, v := range res.Violations {
+				if v.Impact != "serious" && v.Impact != "critical" {
+					t.Logf("%s: %s [%s/%s] x%d (advisory)", path, v.ID, v.Impact, v.Help, v.Nodes)
+
+					continue
+				}
+
+				blocked++
+				t.Errorf("%s: axe %s violation %s (%s) on %d node(s)", path, v.Impact, v.ID, v.Help, v.Nodes)
+
+				for _, p := range v.Pairs {
+					t.Errorf("  %s e.g. %v", p.Colors, p.Targets)
+				}
+			}
+
+			if blocked == 0 {
+				t.Logf("%s: %d violation(s), none serious/critical", path, len(res.Violations))
+			}
 		}
 	}
 }

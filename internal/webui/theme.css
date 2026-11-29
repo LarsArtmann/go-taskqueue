@@ -1522,7 +1522,14 @@ dialog.tq-overlay-box::backdrop {
    the tone map is unexported and pins text-blue-600, 3.7:1 on white —
    retune to blue-700 inside the tq journal panes. tq's own feed links
    already carry blue-700 from the templates. Unlayered beats the
-   utility. */
+   utility — including the tone's own dark:text-blue-400, which is why
+   the dark override below restores it (blue-700 on the gray-900 pane
+   measured 3.1:1, axe color-contrast serious under the dark a11y
+   pass). */
 .tc-log .text-blue-600 {
   color: var(--color-blue-700);
+}
+
+.dark .tc-log .text-blue-600 {
+  color: var(--color-blue-400);
 }
