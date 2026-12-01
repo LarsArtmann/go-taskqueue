@@ -378,7 +378,7 @@ in the repo, and I did not add one (see §c/§f).
     interactive session. <!-- fresh:skip: session-closeout action, not backlog -->
 46. Add a screenshot-based before/after to the next UX report (the one I produced here was enough
     to justify the work; the next one should show it). <!-- fresh:skip: superseded by the
-    capture-harness rows — scripts/webui-shot.sh landed 05d30ca1 (batch §f3) and the
+    capture-harness rows — scripts/webui-shot.sh landed 05d30ca1→c8bd39ea (batch §f3) and the
     2026-11-29 closeout harvested the 1440px post-lane-flex shot row; a before/after is
     the shot harness's job now, not a per-report reminder -->
 47. Re-verify the empty fact-rate state with a truly idle journal (my fixture had facts from the
