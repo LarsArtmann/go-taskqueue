@@ -519,9 +519,13 @@ test("shortcut overlay: native dialog opens on ?, close button closes, focus res
 	eq(doc.focusLog.includes(opener), true, "close event restores focus to the opener");
 
 	/* toggling: ? while open closes again */
-	keydowns.forEach(([, fn]) => fn({ key: "?", target: opener, ctrlKey: false, metaKey: false, altKey: false }));
+	keydowns.forEach(([, fn]) =>
+		fn({ key: "?", target: opener, ctrlKey: false, metaKey: false, altKey: false }),
+	);
 	eq(dlg.open, true, "? re-opens");
-	keydowns.forEach(([, fn]) => fn({ key: "?", target: opener, ctrlKey: false, metaKey: false, altKey: false }));
+	keydowns.forEach(([, fn]) =>
+		fn({ key: "?", target: opener, ctrlKey: false, metaKey: false, altKey: false }),
+	);
 	eq(dlg.open, false, "? while open closes the dialog");
 
 	doc.body.childNodes = doc.body.childNodes.filter((c) => c !== holder && c !== opener);
@@ -779,7 +783,11 @@ test("agent pane: cap trim flips the announced suffix to the bound", () => {
 	for (let i = 0; i < 201; i++) src.emitAgent(agentEvent("ws-a", "line " + i));
 	eq(feed.children.length, 200, "DOM capped at 200 lines");
 	app.flushAgentPaneStatus();
-	eq(status.textContent, "201 new agent lines (keeping the last 200)", "cap suffix announces the dropped lines");
+	eq(
+		status.textContent,
+		"201 new agent lines (keeping the last 200)",
+		"cap suffix announces the dropped lines",
+	);
 	agentPaneTeardown(pane);
 });
 
