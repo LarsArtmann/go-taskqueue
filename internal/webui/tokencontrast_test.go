@@ -58,6 +58,7 @@ func selectorTargetsClass(sel, class string) bool {
 		}
 
 		end := i + len(class)
+
 		afterOK := end >= len(sel)
 		if !afterOK {
 			switch sel[end] {
@@ -67,6 +68,7 @@ func selectorTargetsClass(sel, class string) bool {
 		}
 
 		beforeOK := true
+
 		if i > 0 {
 			switch sel[i-1] {
 			case ' ', '\n', '\t', ',', '(', '>':
@@ -244,6 +246,7 @@ func TestTokenContrastAccentDanger(t *testing.T) {
 	tokens := themeTokens(t, css)
 
 	fg := themeClassColor(t, css, tokens, ".tq-label.accent-danger", false)
+
 	ratio := wcagContrast(t, fg, tokens["gray-50"])
 	if ratio < 4.5 {
 		t.Errorf("accent-danger %s on gray-50 = %.2f:1 — below AA 4.5:1", fg, ratio)

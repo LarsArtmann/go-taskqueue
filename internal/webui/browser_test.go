@@ -69,12 +69,18 @@ func chromeBinary(t *testing.T) string {
 		return cacheBin
 	}
 
-	t.Skip("no chromium-family browser (set CHROME_BIN, or nix build nixpkgs#chromium -o /tmp/tq-chromium-shot); browser gates skipped")
+	t.Skip(
+		"no chromium-family browser (set CHROME_BIN, or nix build nixpkgs#chromium -o /tmp/tq-chromium-shot); browser gates skipped",
+	)
 
 	return ""
 }
 
-func browserCtx(t *testing.T, bin string, w, h int) (context.Context, context.CancelFunc, chromedp.Action[chromedp.Void]) {
+func browserCtx(
+	t *testing.T,
+	bin string,
+	w, h int,
+) (context.Context, context.CancelFunc, chromedp.Action[chromedp.Void]) {
 	t.Helper()
 
 	opts := append(chromedp.DefaultExecAllocatorOptions[:],

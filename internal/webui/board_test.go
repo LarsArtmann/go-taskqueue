@@ -2,8 +2,8 @@ package webui
 
 import (
 	"context"
-	"encoding/json"
 	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -328,7 +328,7 @@ func TestBoardRendersBandLabelsWhenMixed(t *testing.T) {
 	for _, pri := range []int{10, 120} {
 		if _, err := s.Enqueue(
 			ctx,
-			task.New{Type: "sh", Project: "alpha", Payload: json.RawMessage(`"echo hi"`), Priority: pri},
+			task.New{Type: "sh", Project: "alpha", Payload: jsontext.Value(`"echo hi"`), Priority: pri},
 		); err != nil {
 			t.Fatalf("Enqueue: %v", err)
 		}

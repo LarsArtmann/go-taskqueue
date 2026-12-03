@@ -120,7 +120,16 @@ func seedBudgetJournal(t *testing.T, s *sqlite.Store) string {
 		t.Fatalf("ClaimDue requeue seed: %v", err)
 	}
 
-	if err := s.Requeue(ctx, tk.ID, claim, "seed: transient requeue for tone coverage", time.Minute, false, "", ""); err != nil {
+	if err := s.Requeue(
+		ctx,
+		tk.ID,
+		claim,
+		"seed: transient requeue for tone coverage",
+		time.Minute,
+		false,
+		"",
+		"",
+	); err != nil {
 		t.Fatalf("Requeue requeue seed: %v", err)
 	}
 
@@ -235,6 +244,7 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 
 	rec := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET /: rc=%d", rec.Code)
 	}
@@ -268,7 +278,11 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 	// The seeded journal is incident-scale: the bounds must BIND (a seed
 	// too small would pass an unbounded renderer too).
 	if len(dlq) != deadTableLimit {
-		t.Errorf("seed must saturate the DLQ window to make the bound meaningful: got %d rows, want %d", len(dlq), deadTableLimit)
+		t.Errorf(
+			"seed must saturate the DLQ window to make the bound meaningful: got %d rows, want %d",
+			len(dlq),
+			deadTableLimit,
+		)
 	}
 
 	// The tone seeds must actually reach the rendered feed window — that
@@ -296,6 +310,7 @@ func TestRenderBudgetSeededCounts(t *testing.T) {
 	for _, path := range []string{"/?view=board", "/task/" + dlq[0]} {
 		rec := httptest.NewRecorder()
 		srv.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+
 		if rec.Code != http.StatusOK {
 			t.Errorf("GET %s: rc=%d", path, rec.Code)
 		}

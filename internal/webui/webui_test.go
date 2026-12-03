@@ -1078,6 +1078,7 @@ func TestProjectChipDeadJump(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ClaimDue: %v", err)
 	}
+
 	if err := s.FailPermanent(ctx, dk.ID, claim, "boom: permanent failure", nil); err != nil {
 		t.Fatalf("FailPermanent: %v", err)
 	}
@@ -1092,14 +1093,20 @@ func TestProjectChipDeadJump(t *testing.T) {
 	if got := strings.Count(body, "tq-dead-jump"); got != 1 {
 		t.Fatalf("dead-jump link count = %d, want exactly 1 (graveyard only)", got)
 	}
+
 	jumpStart := strings.Index(body, `class="tq-dead-jump"`)
+
 	jumpTag := body[jumpStart:]
 	if !strings.Contains(jumpTag, "project=graveyard") || !strings.Contains(jumpTag, "status=dead") {
 		t.Errorf("dead-jump link does not target the project-filtered DLQ: %.200s", jumpTag)
 	}
+
 	if !strings.Contains(jumpTag, `aria-label="1 dead → open the dead-letter queue filtered to project graveyard"`) {
-		t.Errorf("dead-jump link missing the count-leading aria-label (axe label-content-name-mismatch: the visible text must lead the accessible name)")
+		t.Errorf(
+			"dead-jump link missing the count-leading aria-label (axe label-content-name-mismatch: the visible text must lead the accessible name)",
+		)
 	}
+
 	if !strings.Contains(body, "1 dead") {
 		t.Errorf("dead-jump link missing the dead count")
 	}
@@ -2035,18 +2042,25 @@ func TestAgentPaneA11y(t *testing.T) {
 	srv.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 
 	body := rec.Body.String()
+
 	feedStart := strings.Index(body, `<ul id="agent-feed"`)
 	if feedStart < 0 {
 		t.Fatal("page missing the agent feed list")
 	}
+
 	feedTag := body[feedStart : strings.IndexByte(body[feedStart:], '>')+feedStart+1]
 	if !strings.Contains(feedTag, `aria-hidden="true"`) {
 		t.Errorf("agent feed list not aria-hidden: %s", feedTag)
 	}
+
 	if strings.Contains(feedTag, "aria-live") {
 		t.Errorf("agent feed list is still a live region: %s", feedTag)
 	}
-	if !strings.Contains(body, `<p id="agent-pane-status" class="mt-3 font-mono text-xs text-gray-500 dark:text-gray-400" role="status" aria-live="polite">`) {
+
+	if !strings.Contains(
+		body,
+		`<p id="agent-pane-status" class="mt-3 font-mono text-xs text-gray-500 dark:text-gray-400" role="status" aria-live="polite">`,
+	) {
 		t.Error("page missing the agent pane summary status region")
 	}
 }

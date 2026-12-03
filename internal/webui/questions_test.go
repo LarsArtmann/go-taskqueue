@@ -2,7 +2,7 @@ package webui
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -30,7 +30,7 @@ func parkOnQuestionWebui(t *testing.T, s *sqlite.Store, ref, question string) ta
 	tk, err := s.Enqueue(ctx, task.New{
 		Type:    "agent",
 		Project: "demo",
-		Payload: json.RawMessage(`{"prompt":"do the thing"}`),
+		Payload: jsontext.Value(`{"prompt":"do the thing"}`),
 	})
 	if err != nil {
 		t.Fatalf("Enqueue: %v", err)

@@ -158,7 +158,13 @@ func TestA11yAxeSeededPages(t *testing.T) {
 				}
 
 				if !probe.Dark || probe.BG != darkBodyRGB {
-					t.Fatalf("dark mode not applied on %s: class=%v body=%s want %s", path, probe.Dark, probe.BG, darkBodyRGB)
+					t.Fatalf(
+						"dark mode not applied on %s: class=%v body=%s want %s",
+						path,
+						probe.Dark,
+						probe.BG,
+						darkBodyRGB,
+					)
 				}
 			}
 
@@ -174,6 +180,7 @@ func TestA11yAxeSeededPages(t *testing.T) {
 			}
 
 			blocked := 0
+
 			for _, v := range res.Violations {
 				if v.Impact != "serious" && v.Impact != "critical" {
 					t.Logf("%s: %s [%s/%s] x%d (advisory)", path, v.ID, v.Impact, v.Help, v.Nodes)
@@ -182,6 +189,7 @@ func TestA11yAxeSeededPages(t *testing.T) {
 				}
 
 				blocked++
+
 				t.Errorf("%s: axe %s violation %s (%s) on %d node(s)", path, v.Impact, v.ID, v.Help, v.Nodes)
 
 				for _, p := range v.Pairs {

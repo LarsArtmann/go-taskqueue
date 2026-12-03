@@ -2,7 +2,7 @@ package webui
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"fmt"
 	"slices"
 	"sort"
@@ -1183,8 +1183,9 @@ func budgetMeterTitle(b BudgetView) string {
 
 	var titleSb1068 strings.Builder
 	for _, name := range names {
-		titleSb1068.WriteString(fmt.Sprintf(" · %s %d", name, b.ByProject[name]))
+		fmt.Fprintf(&titleSb1068, " · %s %d", name, b.ByProject[name])
 	}
+
 	title += titleSb1068.String()
 
 	return title

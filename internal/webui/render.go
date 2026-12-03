@@ -1082,7 +1082,6 @@ func (s *Server) loadActive(ctx context.Context, filter FilterState) ([]task.Tas
 	active := make([]task.Task, 0, activeStripLimit)
 
 	for _, status := range statuses {
-
 		queueFilter.Status = &status
 		queueFilter.Limit = activeStripLimit - len(active)
 

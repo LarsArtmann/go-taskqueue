@@ -36,7 +36,11 @@ func TestShortcutOverlayDialogMarkup(t *testing.T) {
 			"<td>Esc</td><td>close</td>",
 		} {
 			if !strings.Contains(body, want) {
-				t.Errorf("GET %s: dialog markup missing %q — app.js showModal/close expects the static dialog", path, want)
+				t.Errorf(
+					"GET %s: dialog markup missing %q — app.js showModal/close expects the static dialog",
+					path,
+					want,
+				)
 			}
 		}
 
