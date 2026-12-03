@@ -3,8 +3,9 @@
 **Date**: 2026-12-03 07:34 CET (filename stamp from `date '+%Y-%m-%d_%H-%M'` at 07:34:34).
 **Head at composition**: `e5822e34` (`git rev-parse --short HEAD`; tree clean at 07:3x). No manual
 commit was or will be made (harness contract: never commit without an explicit owner request);
-the auto-commit daemon owns the sweeps. It swept this report and its index row together as
-`28c6048e` (footer-less, expected for an owner session) while the gates below were running.
+the auto-commit daemon owns the sweeps. It swept this report and its index row as `28c6048e` and the
+count/receipt edits as `06078e65` (both footer-less, expected for an owner session); this receipts
+section lands in a later sweep.
 **Trigger**: owner question "What does taskwarrior do better then us? How could we leveradge
 it?" — answered in chat at ≈07:20 CET — followed by the status-report directive (this file).
 **Scope of this report**: this session's run only (the Taskwarrior comparison) plus what was
@@ -380,7 +381,35 @@ Category per item.
 
 ## Gate receipts
 
-(run after this file and its index row landed; rc captured to files under `/tmp`)
+Run twice after the report and its index row landed (the second time after the count and index
+edits), each script's output and rc captured to `/tmp/tq-gate-*.out`, never read through a pipe.
+Both runs printed the same summaries:
+
+```
+$ ./scripts/check-status-index.sh --mine                    rc=0
+INDEX BLOAT WARNING: 436 live rows in docs/status/README.md (threshold 400) — …
+status index ok (--mine: owned reports only)
+status index ok
+
+$ ./scripts/check-cite-drift.sh docs/status/<this report>    rc=0
+cite-drift summary: 0 new, 0 baselined, 1 file(s) scanned
+cite refs ok
+
+$ ./scripts/check-dead-sha-refs.sh                           rc=0
+dead-sha refs ok (2070 baselined, 0 new)
+
+$ ./scripts/check-doc-refs.sh                                rc=0
+doc refs ok
+
+$ ./scripts/check-docs-gates.sh                              rc=0
+docs-gates gate: 10 gate(s), 9 PASS / 1 SKIP / 0 FAIL
+```
+
+The bloat warning is pre-existing (435 live rows before this report's row; §f item 40). The one
+SKIPped docs-gate is `audit-all` per `.docs-gates.json` `skip_gates` — read from the config, not
+from the gate's own output. Not run: `scripts/ci-local.sh`, `scripts/root-gate.sh`, `nix build`
+(no code changed). This receipts section was checked by one more run of the status-index,
+cite-drift and docs-gates scripts; that result lives in the session transcript, not in this file.
 
 ## Verification receipts (verbatim lines, this session)
 
