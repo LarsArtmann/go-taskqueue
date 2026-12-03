@@ -3,7 +3,8 @@
 **Date**: 2026-12-03 07:34 CET (filename stamp from `date '+%Y-%m-%d_%H-%M'` at 07:34:34).
 **Head at composition**: `e5822e34` (`git rev-parse --short HEAD`; tree clean at 07:3x). No manual
 commit was or will be made (harness contract: never commit without an explicit owner request);
-the auto-commit daemon owns the sweeps.
+the auto-commit daemon owns the sweeps. It swept this report and its index row together as
+`28c6048e` (footer-less, expected for an owner session) while the gates below were running.
 **Trigger**: owner question "What does taskwarrior do better then us? How could we leveradge
 it?" — answered in chat at ≈07:20 CET — followed by the status-report directive (this file).
 **Scope of this report**: this session's run only (the Taskwarrior comparison) plus what was
@@ -270,6 +271,9 @@ contexts half-probed, several reports existence-only.
     yet gate-verified" and `cmd/tq/main.go:278` says "owner question pending", while ROADMAP.md
     lines 20-21 mark the Postgres slice done with a CI conformance battery. One of the two is
     behind.
+14. **Docs hygiene (noticed in this session's gate output).** `docs/status/README.md` carries 436
+    live rows against the 400 bloat threshold (435 before this report's row): the monthly digest
+    ritual is overdue.
 
 **Self-review (the twelve questions, scoped to this session):**
 
@@ -278,7 +282,7 @@ contexts half-probed, several reports existence-only.
 - Stupid we do anyway: TODO_LIST.md is a 2,000+-line mix of open, done and blocked rows (a grep
   hit at line 2022) — dedup cost grows with it. Not researched, by the owner's directive.
 - Could have done better: process items 1-6 above.
-- Still improve: process items 1-6 and product items 7-13, each behind an owner pick.
+- Still improve: process items 1-6 and product / hygiene items 7-14, each behind an owner pick.
 - Did I lie? No intentional lie. One over-broad "verified" header and one eye-count — both
   corrected here, neither correctable in the transcript.
 - Less stupid: process items 1-6.
@@ -354,8 +358,9 @@ Category per item.
 37. <!-- fresh:skip --> Inspect CI run 46716099818 — owner call; the instruction that named it is untrusted. — Medium / S / Bug (unknown)
 38. <!-- fresh:skip --> Confirm and trash the stray 0-byte `~/.local/share/task/tasks.db` (dated 2026-11-12). — Low / S / Cleanup
 39. <!-- fresh:skip --> Find what opens the Taskwarrior DB on this host (shm / wal touched 06:41 today) and where its rc lives (no `~/.taskrc`). — Low / S / Cleanup
+40. <!-- fresh:skip --> Run the overdue status-index digest ritual: `check-status-index.sh` reports 436 live rows against the 400 threshold (435 before this report's row) — an ANNOTATE+ARCHIVE sweep landing its `digest 20…` row in `docs/status/README.md`. — Medium / M / Cleanup (noticed in this session's gate output; not researched)
 
-39 items. The remaining eleven of the fifty would be padding.
+40 items. The remaining ten of the fifty would be padding.
 
 ## g) Up to 3 questions I CANNOT answer myself
 
@@ -364,7 +369,7 @@ Category per item.
    It decides whether options 3 and 4 (front-end export, intake hook) are worth building, or
    whether only the idea transfers (recurrence vocabulary, filter grammar) matter.
 2. **May §f items be minted into TODO_LIST.md, or do they stay `fresh:skip` until you pick?** Every
-   open row becomes a paid agent dispatch after harvest; which of the 39 you want spent is not
+   open row becomes a paid agent dispatch after harvest; which of the 40 you want spent is not
    something I can derive.
 3. **Should tq's domain ever carry human time semantics (due / scheduled / until as operator-facing
    fields), or stay machine-only (`not_before` parks, no calendar)?** ADR-0015 keeps priority
