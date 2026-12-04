@@ -1348,7 +1348,11 @@ input[type="search"]::-webkit-search-cancel-button {
   font-size: 0.72rem;
   color: var(--color-red-700);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--color-red-700) 40%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-red-700) 40%,
+    transparent
+  );
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
@@ -1359,7 +1363,11 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .dark .tq-dead-jump {
   color: var(--color-red-300);
-  text-decoration-color: color-mix(in srgb, var(--color-red-300) 40%, transparent);
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--color-red-300) 40%,
+    transparent
+  );
 }
 
 /* Fact-feed type-filter chips (design-pass §f24): the terminal-label
