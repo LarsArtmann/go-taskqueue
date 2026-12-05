@@ -3,7 +3,7 @@ module github.com/larsartmann/go-taskqueue/internal/executor
 go 1.27
 
 require (
-	github.com/LarsArtmann/go-crush-data v0.6.0
+	github.com/LarsArtmann/go-crush-data v0.7.0
 	github.com/larsartmann/go-codec v0.3.4
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-retry v0.9.0
@@ -12,7 +12,7 @@ require (
 	github.com/larsartmann/go-taskqueue/internal/retryx v0.4.3
 	github.com/larsartmann/go-taskqueue/internal/task v0.4.3
 	github.com/larsartmann/go-taskqueue/internal/testastguard v0.4.3
-	modernc.org/sqlite v1.61.1
+	modernc.org/sqlite v1.64.0
 )
 
 require (
