@@ -311,14 +311,21 @@ var serve429Row = mergeRow(serveDashboardRow, matrixHeaders{
 })
 
 // serveFaviconRow is the `/health/favicon.svg` row: the health set with a
-// cacheable Cache-Control (static asset like the SDK bundle, not no-cache).
+// cacheable Cache-Control (static asset like the SDK bundle, not no-cache)
+// and the favicon's content ETag. go-health-dashboard v0.14.0+ serves the
+// favicon through its embedded staticAsset handler, which sets a strong
+// ETag and answers a matching If-None-Match with 304. The validator is a
+// quoted FULL-length SHA-256 digest, not the SDK bundle's truncated one,
+// so it pins its own shape (quotedFullETag).
 var serveFaviconRow = mergeRow(serveHealthRow, matrixHeaders{
 	"cache-control": eq("public, max-age=86400"),
+	"etag":          quotedFullETag,
 })
 
 // serveSDKRow is the `/health/datastar.js` row: the favicon's cacheable
-// static-asset set plus the bundle's content ETag (datastar.ScriptHandler
-// serves conditional GETs off it).
+// static-asset set with the bundle's own content ETag swapped in for the
+// favicon's (the truncated digest datastar.ScriptHandler serves
+// conditional GETs off).
 var serveSDKRow = mergeRow(serveFaviconRow, matrixHeaders{
 	"etag": quotedETag,
 })
@@ -332,6 +339,18 @@ func quotedETag(t testing.TB, got string) {
 
 	if !etagRe.MatchString(got) {
 		t.Errorf("ETag = %q, want a quoted 32-hex digest", got)
+	}
+}
+
+// fullETagRe pins the shape go-health-dashboard's staticAsset computes for
+// the favicon: a quoted, full-length SHA-256 digest (all 32 bytes, hex).
+var fullETagRe = regexp.MustCompile(`^"[0-9a-f]{64}"$`)
+
+func quotedFullETag(t testing.TB, got string) {
+	t.Helper()
+
+	if !fullETagRe.MatchString(got) {
+		t.Errorf("ETag = %q, want a quoted 64-hex digest", got)
 	}
 }
 
@@ -537,7 +556,7 @@ func TestServeHeaderMatrixHealthProbes(t *testing.T) {
 
 		// The bare probes (healthz/readyz/startupz) carry no
 		// Cache-Control — only /health HTML and the SDK assets do;
-		// the favicon pins its own cacheable value.
+		// the favicon pins its own cacheable value and full-digest ETag.
 		row := serveHealthRow.surface("cache-control").withContentType("application/json")
 		if path == "/health/favicon.svg" {
 			row = serveFaviconRow.surface().withContentType("image/svg+xml")
