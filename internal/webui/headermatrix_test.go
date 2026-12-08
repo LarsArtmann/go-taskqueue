@@ -346,11 +346,13 @@ func quotedETag(t testing.TB, got string) {
 // the favicon: a quoted, full-length SHA-256 digest (all 32 bytes, hex).
 var fullETagRe = regexp.MustCompile(`^"[0-9a-f]{64}"$`)
 
-func quotedFullETag(t testing.TB, got string) {
-	t.Helper()
+// quotedFullETag names its testing.TB parameter tb (thelper's contract)
+// rather than the older helpers' t, so it adds no new lint finding.
+func quotedFullETag(tb testing.TB, got string) {
+	tb.Helper()
 
 	if !fullETagRe.MatchString(got) {
-		t.Errorf("ETag = %q, want a quoted 64-hex digest", got)
+		tb.Errorf("ETag = %q, want a quoted 64-hex digest", got)
 	}
 }
 
