@@ -10,6 +10,13 @@
 # commit younger than TQ_PUSH_MIN_AGE seconds (default 600 = 10 minutes —
 # longer than a sweep-to-heal window, shorter than a session).
 #
+# Age is the AUTHOR date, never the committer date: `git rebase` (every
+# git-town sync over divergence) resets committer dates to "now", so a
+# committer-date check reads every rebased sweep as 1s old and blocks the
+# push for 10 minutes (2026-12-10 diverged-sync failure); the sweep's
+# real age — when the daemon made it — rides the author date, which
+# rebase preserves.
+#
 # --self-test pins the summary format and runs a negative/positive battery
 # over a fixture repo with backdated commit timestamps (fleet convention:
 # countable gate summaries are PINNED).
@@ -36,7 +43,7 @@ check_commit() {
 	if printf '%s\n' "$trailers" | grep -qi '^Task-Queue-ID:'; then
 		return 0
 	fi
-	commit_time="$(git log -1 --format=%ct "$sha")"
+	commit_time="$(git log -1 --format=%at "$sha")"
 	age=$((now - commit_time))
 	if [ "$age" -lt "$min_age" ]; then
 		printf 'PUSH-TIMING REFUSAL: %s (%s) is %ss old, younger than TQ_PUSH_MIN_AGE=%ss\n' "$sha" "$subject" "$age" "$min_age" >&2
@@ -113,8 +120,16 @@ if [ "${1:-}" = "--self-test" ]; then
 
 Task-Queue-ID: 000001a175f4de403dc14ed9579100000000'
 	healed_sha="$(git -C "$tmp" rev-parse HEAD)"
-	non_daemon_sha="$(git -C "$tmp" rev-parse HEAD~3)"
-	seed_sha="$(git -C "$tmp" rev-parse HEAD~3)"
+	# Rebase class (2026-12-10 diverged-sync fix): author date past the heal
+	# window, committer date fresh — `git rebase` resets committer dates, so
+	# a committer-age check would refuse every rebased sweep for 10 minutes.
+	printf r >"$tmp/f"
+	git -C "$tmp" add -A
+	GIT_AUTHOR_DATE="@$base +0000" GIT_COMMITTER_DATE="@$((base + 700)) +0000" \
+		git -C "$tmp" commit -qm 'chore: auto-commit 1 changed file(s) (heuristic)'
+	rebased_sha="$(git -C "$tmp" rev-parse HEAD)"
+	non_daemon_sha="$(git -C "$tmp" rev-parse HEAD~4)"
+	seed_sha="$(git -C "$tmp" rev-parse HEAD~4)"
 	# Two-commit fixture (row 1236): non-daemon TIP over old backdated chore
 	# + FRESH chore MID-HISTORY — the range walk must refuse the fresh commit
 	# even though the pushed tip itself is allowed.
@@ -132,6 +147,10 @@ Task-Queue-ID: 000001a175f4de403dc14ed9579100000000'
 	[ "$rc" -eq 0 ] || echo "FAIL: attributed (healed) daemon commit should be allowed"
 	check_commit "$non_daemon_sha" "$now" || {
 		echo "FAIL: non-daemon commit should be allowed regardless of age"
+		rc=1
+	}
+	check_commit "$rebased_sha" "$now" || {
+		echo "FAIL: rebased daemon commit (past-window author, fresh committer) should be allowed"
 		rc=1
 	}
 	# Canary (expect-branch contract): the refusal must print the REFUSAL
@@ -162,7 +181,7 @@ Task-Queue-ID: 000001a175f4de403dc14ed9579100000000'
 		rc=1
 	}
 	case "$out" in
-	*"PUSH-TIMING REFUSAL:"*"push-timing summary: 4 commits checked, 1 refused"*) ;;
+	*"PUSH-TIMING REFUSAL:"*"push-timing summary: 5 commits checked, 1 refused"*) ;;
 	*)
 		echo "FAIL: mid-history refusal canary or summary pin mismatch:"
 		printf '%s\n' "$out"
@@ -226,7 +245,7 @@ Task-Queue-ID: 000001a175f4de403dc14ed9579100000000'
 		rc=1
 	}
 	[ "$rc" -eq 0 ] || exit 1
-	echo "push-timing self-test ok (summary format pin + range-walk battery: backdated allowed, fresh refused, healed allowed, mid-history fresh under allowed tip refused, new-branch zero-remote refused; --check dry-run: refused with age+heal, allowed pin, unknown sha exit 2)"
+	echo "push-timing self-test ok (summary format pin + range-walk battery: backdated allowed, fresh refused, healed allowed, rebased old-author/fresh-committer allowed, mid-history fresh under allowed tip refused, new-branch zero-remote refused; --check dry-run: refused with age+heal, allowed pin, unknown sha exit 2)"
 	exit 0
 fi
 
@@ -245,7 +264,7 @@ if [ "${1:-}" = "--check" ]; then
 		exit 2
 	fi
 	now="${TQ_PUSH_TIMING_NOW:-$(date +%s)}"
-	age="$((now - $(git log -1 --format=%ct "$sha")))"
+	age="$((now - $(git log -1 --format=%at "$sha")))"
 	subject="$(git log -1 --format=%s "$sha")"
 	if check_commit "$sha" "$now"; then
 		printf 'push-timing --check: %s ALLOWED (age=%ss, subject: %s)\n' "$sha" "$age" "$subject"

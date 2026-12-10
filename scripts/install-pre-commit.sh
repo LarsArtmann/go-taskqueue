@@ -169,7 +169,9 @@ EOF
 chmod +x "$commit_msg"
 
 # Pre-push push-timing guard (push-timing contract, pinned by check-push-timing.sh --self-test): refuse pushing footer-less
-# `chore:` daemon commits younger than TQ_PUSH_MIN_AGE (default 600s) —
+# `chore:` daemon commits with an AUTHOR date younger than TQ_PUSH_MIN_AGE
+# (default 600s; committer dates are rebase-reset, so they cannot measure
+# sweep age) —
 # an in-flight task can still heal them (scripts/heal-daemon-sweep.sh);
 # pushing mid-fold unattributes the sweep's substance permanently
 # (c7e95833 class, 2026-10-15 00-44 report d1/g1). The bytes are pinned

@@ -206,6 +206,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Internal
 
+- **Push-timing guard measures sweep age by author date, not committer
+  date** (`scripts/check-push-timing.sh`, 2026-12-10): `git rebase` —
+  which every `git sync` over a diverged remote runs — resets committer
+  dates to "now", so the guard read every rebased footer-less daemon
+  sweep as 1s old and blocked the push for the full 10-minute window;
+  a diverged sync with unpushed daemon history could never push on the
+  first try. Author dates survive rebase and carry the sweep's real age,
+  so the heal-window semantics are unchanged (a genuinely fresh sweep is
+  still refused). Self-test pins the rebase class (past-window author +
+  fresh committer → allowed).
+
 - **One canonical chromium cache path (2026-11-29 webui batch §e6)**:
   `scripts/webui-shot.sh` realized its cached browser at
   `/tmp/chromium-shot` while `scripts/ci-local.sh` and the webui browser
