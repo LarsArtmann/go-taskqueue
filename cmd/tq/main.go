@@ -3712,8 +3712,9 @@ func cmdCancel(args []string) error {
 // journal.Fact, but Detail stays embedded JSON (jsontext.Value) — the
 // domain fact's Detail is plain bytes since the S2 alias flip, and the
 // command's pre-existing base64-free wire format is preserved here.
-type factJSONView struct { //cqrs-lint:ignore(C013) render-only JSON view (`tq facts --json`), never stored; Time marshals RFC3339 with offset from unix-milli UTC journal stamps
+type factJSONView struct {
 	Seq     int64            `json:"seq"`
+	//cqrs-lint:ignore(C013) render-only JSON view (`tq facts --json`), never stored; Time marshals RFC3339 with offset from unix-milli UTC journal stamps
 	Time    time.Time        `json:"time"`
 	TaskID  string           `json:"taskId"`
 	Type    journal.FactType `json:"type"`
@@ -4478,8 +4479,7 @@ func cmdServe(args []string) error {
 	if *opts.readModel {
 		rt, rtErr := composition.NewProjectionRuntime(context.Background(), store, deployment)
 		if rtErr != nil {
-			//cqrs-lint:ignore(C023) failed-open cleanup; the runtime error below is the outcome
-			_ = store.Close()
+			_ = store.Close() //cqrs-lint:ignore(C023) failed-open cleanup; the runtime error below is the outcome
 
 			return rtErr
 		}
@@ -4501,8 +4501,7 @@ func cmdServe(args []string) error {
 	}
 
 	if err := cfg.Validate(); err != nil {
-		//cqrs-lint:ignore(C023) failed-open cleanup; the validation error below is the outcome
-		_ = store.Close()
+		_ = store.Close() //cqrs-lint:ignore(C023) failed-open cleanup; the validation error below is the outcome
 
 		return err
 	}
