@@ -690,6 +690,7 @@ func cappedProviderList(providers map[string]bool) string {
 		names = append(names, p)
 	}
 
+	//cqrs-lint:ignore(F022) sorts provider display names for a one-line summary, not table rows
 	slices.Sort(names)
 
 	if len(names) <= maxNamedProviders {

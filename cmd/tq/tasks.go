@@ -148,6 +148,7 @@ func cmdTasks(args []string) error {
 		classTotal = len(tasks)
 
 		if *limit > 0 && len(tasks) > *limit {
+			//cqrs-lint:ignore(F024) caps an in-memory slice from the tq Store read (bounded Reads), not a metaengine scan; keyset pagination lives in readmodel.TasksPage
 			tasks = tasks[:*limit]
 		}
 	}
