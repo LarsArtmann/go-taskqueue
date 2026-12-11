@@ -259,12 +259,14 @@ func Open(ctx context.Context, path string, src queue.Store, opts ...Option) (*M
 
 	store, err := metaengine.Plan([]metaengine.Engine{m.eng}, tasksQuery, statusCountsQuery, projectStatusCountsQuery)
 	if err != nil {
+		//cqrs-lint:ignore(C023) failed-Plan cleanup; the wrapped Plan error below is the outcome
 		_ = m.eng.Close()
 
 		return nil, fmt.Errorf("readmodel: plan collections: %w", err)
 	}
 
 	m.store = store
+	//cqrs-lint:ignore(F026) point-Get reader only (transitionContext): PrefetchCache has no eviction — an attached cache grows unbounded on the long-lived server, and the embedded sqlite engine has no per-page round-trips to batch
 	m.rowReader = metaengine.NewReader[TaskRow](m.store, tasksCollection)
 
 	if m.durable {
@@ -552,6 +554,7 @@ func (m *Model) Tasks(ctx context.Context, filter TaskFilter) ([]TaskRow, error)
 		opts = append(opts, metaengine.WithFilter("project", metaengine.FilterEq, *filter.Project))
 	}
 
+	//cqrs-lint:ignore(F031) WithLimit(0) is set above on purpose: Tasks IS the unbounded export path; row-rich views page through TasksPage (WithLimit(limit))
 	rows, err := metaengine.NewReader[TaskRow](m.store, tasksCollection).Scan(ctx, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("readmodel: task scan: %w", err)
