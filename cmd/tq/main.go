@@ -4130,6 +4130,12 @@ func cmdAPI(args []string) error {
 	s := mustOpenStore(deployment)
 	defer s.Close()
 
+	shutdownTracing, err := setupTracing("tq-api")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = flushTracing(shutdownTracing) }()
+
 	server, err := httpapi.New(s, *authToken, nil)
 	if err != nil {
 		return err
@@ -4472,6 +4478,13 @@ func cmdServe(args []string) error {
 
 	store := mustOpenStore(deployment)
 
+	shutdownTracing, err := setupTracing("tq-serve")
+	if err != nil {
+		_ = store.Close() //cqrs-lint:ignore(C023) failed-open cleanup; the knob error below is the outcome
+
+		return err
+	}
+
 	var demoted bool
 
 	cfg := opts.config(version)
@@ -4527,11 +4540,12 @@ func cmdServe(args []string) error {
 	g := runactor.New(context.Background())
 	g.InterruptOn(os.Interrupt, syscall.SIGTERM)
 	g.OnShutdown(func() error {
+		flushErr := flushTracing(shutdownTracing)
 		if sys != nil {
-			return errors.Join(store.Close(), sys.GracefulClose(context.Background()))
+			return errors.Join(flushErr, store.Close(), sys.GracefulClose(context.Background()))
 		}
 
-		return store.Close()
+		return errors.Join(flushErr, store.Close())
 	})
 
 	server := webui.New(store, cfg)
