@@ -298,6 +298,7 @@ func NewProjectionHost(src queue.Store, m *Model, opts ProjectionHostOptions) (*
 		hostOpts = append(hostOpts, projectionhost.WithDeadLetterStore(opts.DeadLetterStore, threshold))
 	}
 
+	//cqrs-lint:ignore(P008) the WithBatchSize knob exists (ProjectionHostOptions.BatchSize) and stays at the platform default on purpose: tq journals are per-repo sqlite homes measured at the 5 MB class (2026-11-17) — no measured ingest bottleneck justifies picking a number
 	host, err := projectionhost.New(journal, WatermarkCheckpoints{Src: src}, hostOpts...)
 	if err != nil {
 		return nil, fmt.Errorf("readmodel: build projection host: %w", err)
