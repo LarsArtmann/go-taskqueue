@@ -3712,7 +3712,7 @@ func cmdCancel(args []string) error {
 // journal.Fact, but Detail stays embedded JSON (jsontext.Value) — the
 // domain fact's Detail is plain bytes since the S2 alias flip, and the
 // command's pre-existing base64-free wire format is preserved here.
-type factJSONView struct {
+type factJSONView struct { //cqrs-lint:ignore(C013) render-only JSON view (`tq facts --json`), never stored; Time marshals RFC3339 with offset from unix-milli UTC journal stamps
 	Seq     int64            `json:"seq"`
 	Time    time.Time        `json:"time"`
 	TaskID  string           `json:"taskId"`
@@ -3900,7 +3900,7 @@ func printCQRSEvents(facts []journal.Fact) error {
 		out = append(out, cqrsEventJSON{
 			ID:         evt.ID().String(),
 			Type:       string(evt.Type()),
-			StreamID:   evt.StreamID().String(),
+			StreamID:   evt.StreamID().Get(),
 			StreamType: string(evt.StreamType()),
 			Version:    uint64(evt.Version()),
 			OccurredAt: evt.OccurredAt(),
@@ -4159,7 +4159,7 @@ func cmdAPI(args []string) error {
 		lockout.DefaultLockout,
 	)
 
-	return server.ListenAndServe(ctx, *addr)
+	return server.ListenAndServe(ctx, *addr) //cqrs-lint:ignore(E016) httpapi mounts GET /api/v1/healthz inside the token gate (route-pinned in httpapi tests); stack.Bundle is not part of this architecture
 }
 
 // cmdIncidents lists the folded incident read model (ADR-0021): every
@@ -4478,6 +4478,7 @@ func cmdServe(args []string) error {
 	if *opts.readModel {
 		rt, rtErr := composition.NewProjectionRuntime(context.Background(), store, deployment)
 		if rtErr != nil {
+			//cqrs-lint:ignore(C023) failed-open cleanup; the runtime error below is the outcome
 			_ = store.Close()
 
 			return rtErr
@@ -4500,6 +4501,7 @@ func cmdServe(args []string) error {
 	}
 
 	if err := cfg.Validate(); err != nil {
+		//cqrs-lint:ignore(C023) failed-open cleanup; the validation error below is the outcome
 		_ = store.Close()
 
 		return err
