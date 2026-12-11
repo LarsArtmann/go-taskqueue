@@ -42,7 +42,92 @@
       // library surface (public facades, ADR-0016; no write path): there is
       // no domain catalog to derive, and importing go-cqrs-lite/event/v4 is
       // type adoption, not app adoption. Same ruling family as A009.
-      "F032"
+      "F032",
+
+      // D006 + C025: tq classifies failures in its own layers — task
+      // sentinels (internal/task/errors.go) plus the executor failure
+      // classes (rate-limit, network, budget, preflight). Every flagged
+      // site is a CLI arg-validation or operator-facing terminal error with
+      // no underlying error to wrap (C025's sites verified one by one,
+      // 2026-12-11) and no errors.Is consumer; grafting the errorfamily
+      // taxonomy onto them duplicates tq's classification instead of
+      // strengthening it. Engine-tier adoption per ADR-0019.
+      "D006",
+      "C025",
+
+      // E014: the read model is an async fold by design — watermark
+      // checkpoints + fold-lock election + SSE snapshot re-render.
+      // Consumers read store-backed state; read-your-writes is not a tq
+      // contract anywhere.
+      "E014",
+
+      // E023: the rule's own engine-tier exemption applies. sqlitev4/
+      // postgresv4 are tq Store adapters over go-cqrs-lite queue engines
+      // whose companion tables are tq's queue domain itself (ADR-0022: one
+      // shared *sql.DB per sqlite home, pragma literals only in config);
+      // readmodel opens the projection home and the projectionhost DLQ
+      // sidecar; doctor is read-only diagnostics. The ledger read model
+      // itself already folds through metaengine planned tables.
+      "E023",
+
+      // F021: the eight map folds mirror tq's journal fact vocabulary
+      // one-to-one (one fold per fact type that mutates the ledger row);
+      // merging them would hide fact semantics behind type switches.
+      // Ingest amplification is bounded by the journal volume: per-repo
+      // sqlite homes measured at the 5 MB class (2026-11-17).
+      "F021",
+
+      // F028: tq stdout is machine-parsed by scripts and smokes; slog
+      // lines are pool-internal diagnostics that intentionally ride the
+      // plain stderr default. A JSON-to-stdout default would poison parsed
+      // output.
+      "F028",
+
+      // F003/F004/F005 are LOCKED (ADR-0170): disabling them requires the
+      // policy.owner-waivers entries below plus disable-reasons. Same
+      // engine-tier rationale as A009/F032 — see the waiver reasons.
+      "F003",
+      "F004",
+      "F005"
+    ],
+
+    // Mandatory for the locked F-rules (ADR-0170 policy check). The other
+    // disables carry their reasons as comments beside their rule IDs.
+    "disable-reasons": {
+      "F003": "tq rides go-cqrs-lite at the engine tier (queue engines + projectionhost, ADR-0019): there is no bus, dispatcher or decider chain for the otel middleware bundles to attach to. Tracing adoption over the store/projection surfaces is tracked in TODO_LIST and re-litigated on the waiver date.",
+      "F004": "Prometheus series already ship behind `tq serve --health-metrics` (go-health-dashboard /health/metrics, inside the auth gate). CQRS-path histograms would instrument a bus/dispatcher tq does not have under the engine-tier adoption (ADR-0019); tracked in TODO_LIST.",
+      "F005": "tq journal schema evolution is the additive-growth contract: optional detail fields documenting their absence meaning, legacy fallback reads, conform-suite pinned. internal/journal/cqrs is the proprietary read-only adapter AGENTS.md bars from extending."
+    },
+
+    // Observability cost fields, not money: CostUSD mirrors the
+    // go-crush-data session-usage shape; dailyCostCap is the --daily-cost-cap
+    // budget ceiling. Budget comparisons are tolerance-tolerant order-of-cents
+    // checks, not accounting.
+    "c008-ignore-fields": [
+      "CostUSD",
+      "dailyCostCap"
+    ]
+  },
+
+  // Owner waivers for the LOCKED rules above (ADR-0170). Expired waivers
+  // are policy violations, so the fallback gets re-litigated on the date.
+  "policy": {
+    "owner-waivers": [
+      {
+        "rule": "F003",
+        "reason": "tq rides go-cqrs-lite at the engine tier (queue engines + projectionhost, ADR-0019): there is no bus, dispatcher or decider chain for the otel middleware bundles to attach to. Tracing adoption over the store/projection surfaces is tracked in TODO_LIST and re-litigated on the waiver date.",
+        "until": "2027-06-01"
+      },
+      {
+        "rule": "F004",
+        "reason": "Prometheus series already ship behind `tq serve --health-metrics` (go-health-dashboard /health/metrics, inside the auth gate). CQRS-path histograms would instrument a bus/dispatcher tq does not have under the engine-tier adoption (ADR-0019); tracked in TODO_LIST.",
+        "until": "2027-06-01"
+      },
+      {
+        "rule": "F005",
+        "reason": "tq journal schema evolution is the additive-growth contract: optional detail fields documenting their absence meaning, legacy fallback reads, conform-suite pinned. internal/journal/cqrs is the proprietary read-only adapter AGENTS.md bars from extending.",
+        "until": "2027-06-01"
+      }
     ]
   },
 
