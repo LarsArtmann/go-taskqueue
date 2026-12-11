@@ -813,6 +813,7 @@ func (d *deadPoolDetector) observe(res harvest.Result) {
 
 	example := ""
 
+	//cqrs-lint:ignore(F025) counts scan-failures in the in-memory harvest result, not SQL rows
 	for _, skip := range res.Skipped {
 		if class, _, _ := strings.Cut(skip.Reason, ":"); class == harvest.ReasonScanFailed {
 			scanFailed++
@@ -1004,6 +1005,7 @@ func (d *frozenSweepersDetector) observe(ctx context.Context, store queue.Store)
 
 	maxStreak := 0
 
+	//cqrs-lint:ignore(F023) watermark probe over the watch list, not a table scan
 	for _, consumer := range d.watch {
 		seq, exists, err := store.Watermark(ctx, consumer)
 		if err != nil || !exists {
@@ -1059,10 +1061,17 @@ func registerAgentExecutors(reg *executor.Registry, agentExec *executor.AgentExe
 	// instrument, not work).
 	secondOpinion := agentExec.WithoutCloseout()
 
-	reg.Register(executor.TaskTypeReview, &executor.ReviewExecutor{Agent: secondOpinion})
-	reg.Register(executor.TaskTypeStatus, &executor.StatusExecutor{Agent: secondOpinion})
-	reg.Register(executor.TaskTypeDLQFix, &executor.DLQFixExecutor{Agent: secondOpinion})
-	reg.Register(executor.TaskTypePrioritize, &executor.PrioritizeExecutor{Agent: secondOpinion})
+	for _, r := range []struct {
+		taskType string
+		exec     executor.Executor
+	}{
+		{executor.TaskTypeReview, &executor.ReviewExecutor{Agent: secondOpinion}},
+		{executor.TaskTypeStatus, &executor.StatusExecutor{Agent: secondOpinion}},
+		{executor.TaskTypeDLQFix, &executor.DLQFixExecutor{Agent: secondOpinion}},
+		{executor.TaskTypePrioritize, &executor.PrioritizeExecutor{Agent: secondOpinion}},
+	} {
+		reg.Register(r.taskType, r.exec)
+	}
 }
 
 // printAgentPoolBanner prints the startup summary: pool shape, the yolo
@@ -1249,6 +1258,7 @@ func runCrushServerActor(ctx context.Context, bin, socket string) error {
 		<-keeperDone
 	}()
 
+	//cqrs-lint:ignore(B008) keeper supervisor ladder — restart-on-death with backoff for a child process, not a retry-wrapped call; AGENTS.md exempts supervisor loops from the go-retry mandate
 	for attempt := 0; ; attempt++ {
 		cmd := exec.CommandContext(ctx, bin, "server", "--host", host)
 		// Idle-shutdown disarm (v0.102.0, upstream 2923a2f0): idle = zero
@@ -1286,6 +1296,7 @@ func runCrushServerActor(ctx context.Context, bin, socket string) error {
 		wait := crushServerRestartBackoff[min(attempt, len(crushServerRestartBackoff)-1)]
 		fmt.Fprintf(os.Stderr, "tq: agent-pool: crush server exited unexpectedly (%v); restarting in %s\n", err, wait)
 
+		//cqrs-lint:ignore(F009) process-local supervisor backoff wait; durable scheduling already lives in the queue (not_before) — the scheduling module adds nothing crash-safe here
 		select {
 		case <-ctx.Done():
 			return nil
@@ -1345,6 +1356,7 @@ func crushKeeper(
 			resp, err := client.Do(req)
 			if err == nil {
 				_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<20))
+				//cqrs-lint:ignore(C015,C023) health-probe body, drained above; the probe outcome is the status code and a close error has no consumer
 				_ = resp.Body.Close()
 
 				pid := serverPID.Load()
