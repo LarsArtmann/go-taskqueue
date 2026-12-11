@@ -2,8 +2,6 @@ package main
 
 import (
 	"context"
-	"os"
-	"strings"
 	"testing"
 
 	"go.opentelemetry.io/otel"
@@ -63,14 +61,16 @@ func TestSetupTracingOffKeepsNoopGlobal(t *testing.T) {
 	if err != nil {
 		t.Fatalf("setupTracing off: %v", err)
 	}
+	if err := shutdown(context.Background()); err != nil {
+		t.Fatalf("shutdown() error: %v", err)
+	}
 
-	if got := otel.GetTracerProvider(); got != noop.NewTracerProvider() && !isNoopTracer(got) {
+	if _, isNoop := otel.GetTracerProvider().(*noop.TracerProvider); !isNoop {
 		t.Fatal("off mode registered a global tracer provider")
 	}
-	_ = shutdown
 }
 
-func TestSetupTracingRegistersGlobal(t *testing.T) {
+func TestSetupTracingConsoleRegistersGlobal(t *testing.T) {
 	t.Setenv("TQ_OTEL", "console")
 
 	shutdown, err := setupTracing("tq-test")
@@ -79,21 +79,7 @@ func TestSetupTracingRegistersGlobal(t *testing.T) {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	if isNoopTracer(otel.GetTracerProvider()) {
+	if _, isNoop := otel.GetTracerProvider().(*noop.TracerProvider); isNoop {
 		t.Fatal("console mode did not register a recording global tracer provider")
 	}
-
-	if !strings.Contains(version, "") && version == "" {
-		t.Log("version unset; resource attributes carry the dev placeholder")
-	}
-}
-
-func isNoopTracer(p interface{ IsRecording() bool }) bool {
-	tracer := p.(interface {
-		Tracer(string, ...interface{}) interface{ Start(context.Context, string, ...interface{}) (context.Context, interface{}) }
-	})
-
-	_ = tracer
-
-	return !p.IsRecording()
 }
