@@ -103,8 +103,8 @@ require (
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/chromedp/cdproto v0.160.1
-	github.com/chromedp/chromedp v0.24.0
+	github.com/chromedp/cdproto v0.161.3
+	github.com/chromedp/chromedp v0.24.6
 	github.com/dustin/go-humanize v1.1.0
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-datastar v0.7.0
