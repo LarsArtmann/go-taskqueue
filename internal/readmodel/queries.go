@@ -131,6 +131,7 @@ var tasksQuery = metaengine.Query[TaskList, TaskRow]( //nolint:gochecknoglobals 
 	metaengine.FilterOnField[TaskRow]("project", metaengine.FilterEq),
 	metaengine.SortOnField[TaskRow]("created_at", true),
 	metaengine.WithColumnarLayout(),
+	metaengine.Volume(volumeTaskLedger),
 )
 
 // statusCountsQuery folds the global per-status counters. Every
@@ -162,6 +163,7 @@ var statusCountsQuery = metaengine.Query[statusCountsInput, map[string]int64]( /
 	counterFold(string(journal.Requeued), evtRequeued{}, func(e evtRequeued) metaengine.Delta {
 		return transitionDelta(statusPending, string(e.From))
 	}),
+	metaengine.Volume(volumeStatusCounts),
 )
 
 // projectStatusCountsQuery folds the project|status counters — the same
@@ -190,6 +192,17 @@ var projectStatusCountsQuery = metaengine.Query[projectStatusCountsInput, map[st
 	counterFold(string(journal.Requeued), evtRequeued{}, func(e evtRequeued) metaengine.Delta {
 		return projectTransitionDelta(string(e.Project), statusPending, string(e.From))
 	}),
+	metaengine.Volume(volumeProjectStatusCounts),
+)
+
+// volumeTaskLedger and friends feed metaengine.Volume, the cost-based
+// planner's expected-magnitude hint (not a cap): the ledger grows with
+// the repo's task history, the counters stay per-status and
+// per-project-status sized.
+const (
+	volumeTaskLedger          = int64(10_000)
+	volumeStatusCounts        = int64(100)
+	volumeProjectStatusCounts = int64(1_000)
 )
 
 // counterFold is OnRecordTyped narrowed to the Delta handler shape — the
