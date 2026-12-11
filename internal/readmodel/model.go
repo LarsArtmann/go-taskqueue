@@ -271,6 +271,7 @@ func Open(ctx context.Context, path string, src queue.Store, opts ...Option) (*M
 
 	if m.durable {
 		if err := m.loadCursor(ctx); err != nil {
+			//cqrs-lint:ignore(C023) failed-cursor-load cleanup; the wrapped error below is the outcome
 			_ = m.store.Close()
 
 			return nil, fmt.Errorf("readmodel: load cursor: %w", err)
