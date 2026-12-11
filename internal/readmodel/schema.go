@@ -71,6 +71,7 @@ func ConvergeProjectionHome(ctx context.Context, path string) error {
 // TaskRow columns the planned table lacks (empty = converged). A missing
 // table means the engine will create it fresh.
 func probeMissingColumns(ctx context.Context, path string) (missing []string, err error) {
+	//cqrs-lint:ignore(P012) mode=ro probe: WAL is a persistent writer-set property of the db file and busy_timeout is in the DSN; a reader cannot (and need not) set journal_mode
 	db, err := sql.Open("sqlite", "file:"+path+"?mode=ro&_pragma=busy_timeout(5000)")
 	if err != nil {
 		return nil, fmt.Errorf("readmodel: probe projection home: %w", err)
