@@ -1,4 +1,4 @@
-# Status Report — git-sync push failure cured + push-timing guard rebase fix
+# Status Report — 2026-12-11 — git-sync push failure cured + push-timing guard rebase fix
 
 **Scope line.** This session VERIFIED: the failed `git sync` diagnosis chain (live `git
 rev-list`/`git cat-file`/`rev-parse` reproduction of the `Invalid revision range` error), the
