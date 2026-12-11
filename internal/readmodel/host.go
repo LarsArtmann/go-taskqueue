@@ -20,6 +20,7 @@ import (
 	"github.com/larsartmann/go-taskqueue/internal/journal"
 	cqrs "github.com/larsartmann/go-taskqueue/internal/journal/cqrs"
 	"github.com/larsartmann/go-taskqueue/internal/queue"
+	"github.com/larsartmann/go-taskqueue/internal/task"
 	"github.com/oklog/ulid/v2"
 )
 
@@ -147,7 +148,7 @@ func (w WatermarkCheckpoints) Save(ctx context.Context, name string, cp event.Ch
 // and tags must match exactly; TestFoldProjectionParity proves the
 // round-trip through the real journal.
 type foldPayload struct {
-	TaskID  string           `json:"taskId"`
+	TaskID  task.ID          `json:"taskId"`
 	Type    journal.FactType `json:"type"`
 	Owner   string           `json:"owner,omitempty"`
 	Attempt int              `json:"attempt,omitempty"`
@@ -213,7 +214,7 @@ func (p FoldProjection) Handle(ctx context.Context, evt event.Event) error {
 
 	return p.m.apply(ctx, journal.Fact{
 		Seq:     seq,
-		TaskID:  payload.TaskID,
+		TaskID:  string(payload.TaskID),
 		Type:    payload.Type,
 		Owner:   payload.Owner,
 		Attempt: payload.Attempt,
