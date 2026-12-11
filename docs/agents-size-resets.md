@@ -126,3 +126,8 @@ the sync-pins convention line folding through sweep 7660e292; AGENTS.md
 wiring line; AGENTS.md 28_243 at reset, own growth, pruned nothing;
 twin scripts/check-agents-size.sh derives its budget from the const,
 so the same-commit bump re-synced it).
+2026-12-11 (cqrs-lint policy note): conscious reset 28_560 → 29_000 for
+the §Commands buildflow cqrs-lint line (the ad-hoc lint entry point +
+.cqrs-lint.json policy pointer, incl. the locked-rule waiver dates;
+AGENTS.md 28_584 at reset, own growth, pruned nothing; twin
+scripts/check-agents-size.sh re-synced in the same change).
