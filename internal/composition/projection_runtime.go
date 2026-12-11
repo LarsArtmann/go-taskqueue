@@ -110,6 +110,7 @@ func NewProjectionRuntime(
 
 	m, err := readmodel.Open(ctx, modelPath, src, modelOpts...)
 	if err != nil {
+		//cqrs-lint:ignore(C023) failed-open cleanup; the wrapped Open error below is the outcome
 		_ = eng.Close()
 		_ = lock.Release()
 
@@ -127,6 +128,7 @@ func NewProjectionRuntime(
 		return runtime, nil
 	}
 
+	//cqrs-lint:ignore(C023) error-path teardown after ownership failed to hand off; the wrapped construction error below is the outcome
 	cleanup := func() { _ = m.Close() }
 	defer func() {
 		if cleanup != nil {
@@ -149,6 +151,7 @@ func NewProjectionRuntime(
 	host, err := readmodel.NewProjectionHost(src, m, hostOpts)
 	if err != nil {
 		if runtime.dlq != nil {
+			//cqrs-lint:ignore(C015,C023) failed-construction cleanup; the wrapped host error below is the outcome
 			_ = runtime.dlq.Close()
 		}
 
@@ -169,8 +172,13 @@ func (r *ProjectionRuntime) Close() error {
 	var errs []error
 
 	if r.Host != nil {
-		_ = r.Host.Stop()
-		_ = r.Host.Close()
+		if err := r.Host.Stop(); err != nil {
+			errs = append(errs, fmt.Errorf("composition: stop projection host: %w", err))
+		}
+
+		if err := r.Host.Close(); err != nil {
+			errs = append(errs, fmt.Errorf("composition: close projection host: %w", err))
+		}
 
 		r.Host = nil
 	}
