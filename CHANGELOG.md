@@ -106,6 +106,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- **`tq facts --json` streamId drops the stream-type prefix** (BEHAVIOR
+  CHANGE for consumers of the facts JSON): the `streamId` field rendered
+  the branded display form (`task:0000…`) while every other id field
+  (`taskId`, `id`) carries the raw value — feeding `streamId` back into
+  `tq show <id>` failed on the prefix. It now renders the unprefixed
+  stream value; the stream type stays in its own `streamType` field.
 - **Dashboard ergonomics overhaul** (`tq serve`): the dead-letter table is
   now a bounded triage window (25 newest-created rows plus an honest
   "showing the 25 newest of N dead tasks — open the full list in the task
@@ -206,6 +212,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Internal
 
+- **cqrs-lint policy brought current** (`.cqrs-lint.json`, 2026-12-11):
+  the go-cqrs-lite usage lint ran clean-of-suppressions for the first time
+  since the config shipped — 148 findings triaged to 24 code/directive
+  fixes (branded task id at the fold-payload wire boundary, unprefixed
+  `streamId`, table-driven executor registration, projection-host stop/
+  close errors joined into Close's error, metaengine Volume hints) plus
+  recorded dismissals for the doctrine-mismatched classes (errorfamily
+  D006/C025, satellite-SQL E023, engine-tier F-series owner-waived until
+  2027-06-01 with TODO_LIST re-litigation rows).
 - **Push-timing guard measures sweep age by author date, not committer
   date** (`scripts/check-push-timing.sh`, 2026-12-10): `git rebase` —
   which every `git sync` over a diverged remote runs — resets committer
