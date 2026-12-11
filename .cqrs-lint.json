@@ -115,6 +115,11 @@
   "policy": {
     "owner-waivers": [
       {
+        "rule": "F032",
+        "reason": "Catalog-driven docs ask a CQRS SERVICE to declare commands, events and queries; ADR-0014 pins this adapter as a READ-ONLY library surface (public facades, no write path) — there is no domain catalog to derive. App-shape coaching contradicts a recorded ADR rather than coaching anything.",
+        "until": "2027-06-01"
+      },
+      {
         "rule": "F003",
         "reason": "tq rides go-cqrs-lite at the engine tier (queue engines + projectionhost, ADR-0019): there is no bus, dispatcher or decider chain for the otel middleware bundles to attach to. Tracing adoption over the store/projection surfaces is tracked in TODO_LIST and re-litigated on the waiver date.",
         "until": "2027-06-01"
