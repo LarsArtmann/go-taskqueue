@@ -87,6 +87,7 @@ func tryFoldLock(home string) (*FoldLock, error) {
 		return &FoldLock{f: f}, nil
 	}
 
+	//cqrs-lint:ignore(C015,C023) probe cleanup after a lost flock round: busy returns ErrFoldLocked, the primary outcome; a close error here has no consumer
 	_ = f.Close()
 
 	if busy {

@@ -79,6 +79,7 @@ func OpenDeadLetters(ctx context.Context, d config.Deployment) (*DeadLetters, er
 
 	store, err := projectionhost.NewSQLiteDeadLetterStore(openCtx, db)
 	if err != nil {
+		//cqrs-lint:ignore(C023) failed-bootstrap cleanup; the wrapped error below is the outcome
 		_ = db.Close()
 
 		return nil, fmt.Errorf("readmodel: bootstrap dlq sidecar: %w", err)
