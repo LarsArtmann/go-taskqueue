@@ -27,6 +27,7 @@ per-package maps: doc comments.
 nix build # nix run .#test; .#webui-css
 ./scripts/fuzz/nightly.sh
 TQ_CHROME_BIN wires browser gates: axe a11y + render budget (Go) + scripts/webui-shot.sh
+buildflow -s cqrs-lint --format finding # ad-hoc go-cqrs-lite usage lint (BuildFlow NOT adopted otherwise); policy: .cqrs-lint.json — locked F003/F004/F005 owner-waived until 2027-06-01, line-level false positives carry inline cqrs-lint:ignore cites
 ```
 
 - **Multi-module repo (ADR-0011)**: `internal/{task,journal,queue,
