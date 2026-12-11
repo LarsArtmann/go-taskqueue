@@ -162,7 +162,7 @@ type FieldCoverage struct {
 }
 
 // DriftReport is the journal-vs-store divergence result.
-type DriftReport struct {
+type DriftReport struct { //cqrs-lint:ignore(D002) the snake_case secret_evidence key is the pinned wire shape (scripts/smoke/journal-drift.sh + journalaudit_secret_json_test) — renaming breaks consumers for zero gain
 	// TaskID is set when the audit was scoped to one task (tq audit
 	// --journal --task-id): every count below covers that task alone.
 	TaskID        string        `json:"taskId,omitempty"`
