@@ -94,6 +94,7 @@
     // Mandatory for the locked F-rules (ADR-0170 policy check). The other
     // disables carry their reasons as comments beside their rule IDs.
     "disable-reasons": {
+      "F032": "Catalog-driven docs ask a CQRS SERVICE to declare commands, events and queries; ADR-0014 pins this adapter as a READ-ONLY library surface (public facades, no write path) — there is no domain catalog to derive. App-shape coaching contradicts a recorded ADR rather than coaching anything.",
       "F003": "tq rides go-cqrs-lite at the engine tier (queue engines + projectionhost, ADR-0019): there is no bus, dispatcher or decider chain for the otel middleware bundles to attach to. Tracing adoption over the store/projection surfaces is tracked in TODO_LIST and re-litigated on the waiver date.",
       "F004": "Prometheus series already ship behind `tq serve --health-metrics` (go-health-dashboard /health/metrics, inside the auth gate). CQRS-path histograms would instrument a bus/dispatcher tq does not have under the engine-tier adoption (ADR-0019); tracked in TODO_LIST.",
       "F005": "tq journal schema evolution is the additive-growth contract: optional detail fields documenting their absence meaning, legacy fallback reads, conform-suite pinned. internal/journal/cqrs is the proprietary read-only adapter AGENTS.md bars from extending."
