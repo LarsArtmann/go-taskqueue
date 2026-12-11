@@ -104,6 +104,7 @@ func openSharedDB(d config.Deployment) (*sql.DB, error) {
 		parts[i] = "_pragma=" + pragma
 	}
 
+	//cqrs-lint:ignore(P012,P013) pragmas ride config.Deployment.QueuePragmas — journal_mode(WAL) + busy_timeout(5000) land in the DSN parts above (ADR-0022: pragma literals live only in config)
 	db, err := sql.Open("sqlite", fmt.Sprintf("file:%s?%s", d.DBPath, strings.Join(parts, "&")))
 	if err != nil {
 		return nil, fmt.Errorf("sqlitev4: open db: %w", err)
@@ -151,6 +152,7 @@ func OpenWithDeployment(d config.Deployment, opts ...StoreOption) (*Store, error
 
 	engine, err := usqlite.OpenDB[[]byte](db, usqlite.WithCodec(companion.IdentityCodec()))
 	if err != nil {
+		//cqrs-lint:ignore(C023) failed-open cleanup; the wrapped engine error below is the outcome
 		_ = db.Close()
 
 		return nil, fmt.Errorf("sqlitev4: open engine: %w", err)
@@ -165,6 +167,7 @@ func OpenWithDeployment(d config.Deployment, opts ...StoreOption) (*Store, error
 	}
 
 	if err := companion.Migrate(context.Background(), store.cr); err != nil {
+		//cqrs-lint:ignore(C023) failed-migration cleanup; the migration error below is the outcome
 		_ = store.Close()
 
 		return nil, err

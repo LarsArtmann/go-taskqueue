@@ -103,7 +103,9 @@ func finishOpen(
 	}
 
 	if err := companion.Migrate(ctx, store.cr); err != nil {
+		//cqrs-lint:ignore(C023) failed-migration cleanup; the migration error below is the outcome
 		_ = db.Close()
+		//cqrs-lint:ignore(C023) failed-migration cleanup; the migration error below is the outcome
 		_ = engine.Close()
 
 		return nil, err
@@ -124,6 +126,7 @@ func Open(ctx context.Context, dsn string, opts ...StoreOption) (*Store, error) 
 
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
+		//cqrs-lint:ignore(C023) failed-open cleanup; the wrapped open error below is the outcome
 		_ = engine.Close()
 
 		return nil, fmt.Errorf("postgresv4: open companion db: %w", err)
@@ -151,6 +154,7 @@ func OpenWithPool(ctx context.Context, pool *pgxpool.Pool, opts ...StoreOption) 
 
 	db, err := sql.Open("pgx", pool.Config().ConnString())
 	if err != nil {
+		//cqrs-lint:ignore(C023) failed-open cleanup; the wrapped open error below is the outcome
 		_ = engine.Close()
 
 		return nil, fmt.Errorf("postgresv4: open companion db from pool: %w", err)
