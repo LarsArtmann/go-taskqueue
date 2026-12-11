@@ -5,12 +5,13 @@ import (
 	"testing"
 
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/noop"
+	"go.opentelemetry.io/otel/metric/noop"
+	trace_noop "go.opentelemetry.io/otel/trace/noop"
 )
 
 func TestSetupTracing(t *testing.T) {
 	t.Cleanup(func() {
-		otel.SetTracerProvider(noop.NewTracerProvider())
+		otel.SetTracerProvider(trace_noop.NewTracerProvider())
 		otel.SetMeterProvider(noop.NewMeterProvider())
 	})
 
@@ -65,7 +66,7 @@ func TestSetupTracingOffKeepsNoopGlobal(t *testing.T) {
 		t.Fatalf("shutdown() error: %v", err)
 	}
 
-	if _, isNoop := otel.GetTracerProvider().(*noop.TracerProvider); !isNoop {
+	if _, isNoop := otel.GetTracerProvider().(*trace_noop.TracerProvider); !isNoop {
 		t.Fatal("off mode registered a global tracer provider")
 	}
 }
@@ -79,7 +80,7 @@ func TestSetupTracingConsoleRegistersGlobal(t *testing.T) {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	if _, isNoop := otel.GetTracerProvider().(*noop.TracerProvider); isNoop {
+	if _, isNoop := otel.GetTracerProvider().(*trace_noop.TracerProvider); isNoop {
 		t.Fatal("console mode did not register a recording global tracer provider")
 	}
 }
