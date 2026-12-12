@@ -220,6 +220,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Internal
 
+- **F004 owner-waiver re-litigated: stays dismissed** (`.cqrs-lint.json`,
+  2026-12-12): the verdict replaced the old reason in both the waiver and
+  the disable-reasons slot — cqrsprometheus is a bus-agnostic OTel bridge,
+  but the only bus-free CQRS instruments are otelobserver's rare
+  health-transition counters, so fold-latency/engine-rw histograms would
+  be tq-private hand-rolls over metaengine.Hooks (the engine-tier
+  instrumentation the waiver bars, ADR-0019); `/health/metrics` stays
+  go-health-dashboard's dependency-free hand-rolled exposition, and fold
+  health already ships tq-native (projectionhealth + wedged-fold alert
+  lane). Re-opens when go-cqrs-lite ships otel fold metrics (TODO_LIST
+  follow-up row).
 - **F003 owner-waiver retired** (`.cqrs-lint.json`, 2026-12-12): the
   re-litigation found go-cqrs-lite otel/v4 instruments the projectionhost
   fold (spans per folded fact) WITHOUT a bus/dispatcher, so tracing was
