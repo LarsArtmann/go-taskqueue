@@ -22,6 +22,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -4485,6 +4486,18 @@ func cmdServe(args []string) error {
 		return err
 	}
 
+	var flushOnce sync.Once
+
+	flushTracingOnce := func() error {
+		var err error
+
+		flushOnce.Do(func() { err = flushTracing(shutdownTracing) })
+
+		return err
+	}
+
+	defer func() { _ = flushTracingOnce() }()
+
 	var demoted bool
 
 	cfg := opts.config(version)
@@ -4540,7 +4553,7 @@ func cmdServe(args []string) error {
 	g := runactor.New(context.Background())
 	g.InterruptOn(os.Interrupt, syscall.SIGTERM)
 	g.OnShutdown(func() error {
-		flushErr := flushTracing(shutdownTracing)
+		flushErr := flushTracingOnce()
 		if sys != nil {
 			return errors.Join(flushErr, store.Close(), sys.GracefulClose(context.Background()))
 		}
