@@ -83,30 +83,29 @@
       // output.
       "F028",
 
-      // F004 is LOCKED (ADR-0170): disabling it requires the
-      // policy.owner-waivers entry below plus the disable-reasons entry.
-      // Same engine-tier rationale as A009/F032 — see the waiver reason.
+      // F004/F005 are LOCKED (ADR-0170): disabling them requires the
+      // policy.owner-waivers entries below plus disable-reasons. Same
+      // engine-tier rationale as A009/F032 — see the waiver reasons.
       // F003 retired 2026-12-12 (waiver re-litigation): tracing adopted —
       // TQ_OTEL exporter knob on serve/api bootstrap; live span smoke
       // 2026-12-12 captured projectionhost.handle_event + drain spans
       // (cqrs.projection.name=readmodel, task.enqueued) without a bus.
-      // F005 retired 2026-12-12 (waiver re-litigation): the additive-
-      // growth contract IS the version story — tq facts ride upstream
-      // facts.Fact with ONE SchemaVersion(1) stamp (internal/journal/cqrs
-      // journal.go), details cross the adapter as opaque bytes (pinned:
-      // unknown families + unknown keys byte-exact, only malformed JSON
-      // refused), and every tq detail addition documents absence meaning
-      // with a legacy fallback read (RequeueEvidence.Class →
-      // RequeueClassUnknown, no backfill). No fact type needs an
-      // upcaster; nothing to design with the go-cqrs-lite owner.
-      "F004"
+      // F005 kept 2026-12-12 (waiver re-litigation): the additive-growth
+      // contract IS the version story — no fact type needs an upcaster,
+      // and the rule's advice is unsatisfiable by design (registering a
+      // schema.NewUpcaster would extend the proprietary read-only adapter
+      // AGENTS.md/ADR-0014 bar), so retiring it would re-arm a permanent
+      // unacknowledged finding; see the waiver reason.
+      "F004",
+      "F005"
     ],
 
     // Mandatory for the locked F-rules (ADR-0170 policy check). The other
     // disables carry their reasons as comments beside their rule IDs.
     "disable-reasons": {
       "F032": "Catalog-driven docs ask a CQRS SERVICE to declare commands, events and queries; ADR-0014 pins this adapter as a READ-ONLY library surface (public facades, no write path) — there is no domain catalog to derive. App-shape coaching contradicts a recorded ADR rather than coaching anything.",
-      "F004": "Re-litigated 2026-12-12 (waiver valid to 2027-06-01): cqrsprometheus is a bus-agnostic OTel→Prometheus bridge, but the only CQRS instruments that exist without a bus are otelobserver's rare health-transition counters — fold-latency and engine-read/write histograms would be tq-private hand-rolls over metaengine.Hooks, exactly the engine-tier instrumentation the waiver bars (ADR-0019). /health/metrics itself is go-health-dashboard's deliberately dependency-free hand-rolled exposition; a client_golang registry on that endpoint contradicts the adopted module's design. Fold health already ships tq-native (projectionhealth + wedged-fold alert lane). Adoption becomes a wiring change when go-cqrs-lite ships otel fold metrics (upstream proposal tracked in TODO_LIST)."
+      "F004": "Re-litigated 2026-12-12 (waiver valid to 2027-06-01): cqrsprometheus is a bus-agnostic OTel→Prometheus bridge, but the only CQRS instruments that exist without a bus are otelobserver's rare health-transition counters — fold-latency and engine-read/write histograms would be tq-private hand-rolls over metaengine.Hooks, exactly the engine-tier instrumentation the waiver bars (ADR-0019). /health/metrics itself is go-health-dashboard's deliberately dependency-free hand-rolled exposition; a client_golang registry on that endpoint contradicts the adopted module's design. Fold health already ships tq-native (projectionhealth + wedged-fold alert lane). Adoption becomes a wiring change when go-cqrs-lite ships otel fold metrics (upstream proposal tracked in TODO_LIST).",
+      "F005": "Re-litigated 2026-12-12 (waiver valid to 2027-06-01): the rule's advice does not apply — tq's version story IS the additive-growth contract: facts ride upstream facts.Fact with ONE SchemaVersion(1) stamp (internal/journal/cqrs/journal.go, the repo's only WithSchemaVersion call), details cross the adapter as opaque bytes (forward-compat pinned: unknown families + unknown keys byte-exact, malformed JSON the sole refusal), and every tq detail addition documents absence meaning with a legacy fallback read (RequeueEvidence.Class normalizes to RequeueClassUnknown, no journal backfill; conform suite caps EnqueuedSnapshot=false per driver). No fact type needs version migration, so there is no upcaster path to design with the go-cqrs-lite owner (I/O rule B) — and the rule is UNSATISFIABLE by design: registering a schema.NewUpcaster would extend the proprietary read-only adapter AGENTS.md/ADR-0014 bar, so retirement un-suppresses a permanent finding at internal/journal/cqrs/doc.go:11 (verified 2026-12-12). Re-opens if a fact family ever needs migration beyond additive growth."
     },
 
     // Observability cost fields, not money: CostUSD mirrors the
@@ -131,6 +130,11 @@
       {
         "rule": "F004",
         "reason": "Re-litigated 2026-12-12 (waiver valid to 2027-06-01): cqrsprometheus is a bus-agnostic OTel→Prometheus bridge, but the only CQRS instruments that exist without a bus are otelobserver's rare health-transition counters — fold-latency and engine-read/write histograms would be tq-private hand-rolls over metaengine.Hooks, exactly the engine-tier instrumentation the waiver bars (ADR-0019). /health/metrics itself is go-health-dashboard's deliberately dependency-free hand-rolled exposition; a client_golang registry on that endpoint contradicts the adopted module's design. Fold health already ships tq-native (projectionhealth + wedged-fold alert lane). Adoption becomes a wiring change when go-cqrs-lite ships otel fold metrics (upstream proposal tracked in TODO_LIST).",
+        "until": "2027-06-01"
+      },
+      {
+        "rule": "F005",
+        "reason": "Re-litigated 2026-12-12 (waiver valid to 2027-06-01): the rule's advice does not apply — tq's version story IS the additive-growth contract: facts ride upstream facts.Fact with ONE SchemaVersion(1) stamp (internal/journal/cqrs/journal.go, the repo's only WithSchemaVersion call), details cross the adapter as opaque bytes (forward-compat pinned: unknown families + unknown keys byte-exact, malformed JSON the sole refusal), and every tq detail addition documents absence meaning with a legacy fallback read (RequeueEvidence.Class normalizes to RequeueClassUnknown, no journal backfill; conform suite caps EnqueuedSnapshot=false per driver). No fact type needs version migration, so there is no upcaster path to design with the go-cqrs-lite owner (I/O rule B) — and the rule is UNSATISFIABLE by design: registering a schema.NewUpcaster would extend the proprietary read-only adapter AGENTS.md/ADR-0014 bar, so retirement un-suppresses a permanent finding at internal/journal/cqrs/doc.go:11 (verified 2026-12-12). Re-opens if a fact family ever needs migration beyond additive growth.",
         "until": "2027-06-01"
       }
     ]

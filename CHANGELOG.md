@@ -220,17 +220,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Internal
 
-- **F005 owner-waiver retired** (`.cqrs-lint.json`, 2026-12-12): the
-  fact-family walk confirmed the additive-growth contract IS the version
-  story — tq facts ride upstream `facts.Fact` with ONE SchemaVersion(1)
-  stamp (the repo's only `WithSchemaVersion` call), details cross
-  internal/journal/cqrs as opaque bytes (pinned: unknown families +
-  unknown keys byte-exact, malformed JSON the sole refusal), and every
-  tq detail addition documents absence meaning with a legacy fallback
-  read (`RequeueEvidence.Class` → `RequeueClassUnknown`, no journal
-  backfill; conform suite caps `EnqueuedSnapshot=false`). No fact type
-  needs version migration, so no upcaster path is designed; F005 left
-  rules.disable, disable-reasons and policy.owner-waivers.
+- **F005 owner-waiver re-litigated: stays dismissed** (`.cqrs-lint.json`,
+  2026-12-12): the fact-family walk confirmed the additive-growth contract
+  IS the version story — tq facts ride upstream `facts.Fact` with ONE
+  SchemaVersion(1) stamp (the repo's only `WithSchemaVersion` call),
+  details cross internal/journal/cqrs as opaque bytes (pinned: unknown
+  families + unknown keys byte-exact, malformed JSON the sole refusal),
+  and every tq detail addition documents absence meaning with a legacy
+  fallback read (`RequeueEvidence.Class` → `RequeueClassUnknown`, no
+  journal backfill; conform suite caps `EnqueuedSnapshot=false`). No fact
+  type needs version migration, so no upcaster path is designed with the
+  go-cqrs-lite owner; the waiver STAYS in rules.disable, disable-reasons
+  and policy.owner-waivers with the reason upgraded to the re-litigation
+  verdict (valid to 2027-06-01) — retiring it re-arms a permanent
+  unacknowledged finding, because the rule cannot be satisfied by design:
+  registering a `schema.NewUpcaster` would extend the proprietary
+  read-only adapter AGENTS.md/ADR-0014 bar, and un-suppressed the rule
+  fires at internal/journal/cqrs/doc.go:11 (verified 2026-12-12).
 - **F004 owner-waiver re-litigated: stays dismissed** (`.cqrs-lint.json`,
   2026-12-12): the verdict replaced the old reason in both the waiver and
   the disable-reasons slot — cqrsprometheus is a bus-agnostic OTel bridge,
@@ -248,8 +254,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   adopted behind the `TQ_OTEL=console` exporter knob on serve/api (live
   span smoke 2026-12-12: `projectionhost.handle_event` + `drain` spans
   for a `task.enqueued` fact) and the F003 entries left rules.disable,
-  disable-reasons and policy.owner-waivers. F004/F005 waivers stay until
-  their own re-litigation rows land.
+  disable-reasons and policy.owner-waivers. F004/F005 waivers stay — both
+  re-litigated 2026-12-12, kept with upgraded reasons to 2027-06-01.
 - **cqrs-lint policy brought current** (`.cqrs-lint.json`, 2026-12-11):
   the go-cqrs-lite usage lint ran clean-of-suppressions for the first time
   since the config shipped — 148 findings triaged to 24 code/directive
