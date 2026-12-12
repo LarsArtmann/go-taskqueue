@@ -64,7 +64,7 @@ Backlog the window skipped; states re-verified at HEAD today:
 1. **check-toolchain-pins still red at HEAD** (8 FAIL: setup-go 1.27.4 ≠ go.mod floor 1.27 in ci.yml ×7 + fuzz.yml ×1) — row 19 (BLOCKED: owner directive wave) + the minted GOTOOLCHAIN minor-only-floor derivation guard row. The 02-20 closeout's owner question (bare `1.27` vs full `1.27.4` floors) is still unanswered.
 2. **check-script-syntax still red at HEAD** (SC2034 `newtip_sweep` unused, `scripts/heal-daemon-sweep.sh:542`, from footer-less daemon folds 80125e8b/4a142ed3) — row 2312, re-verified live today (rc=1, 151 ok / 1 failed).
 3. **v0.4.3 release wave** — still uncut (row 90 chain; predecessor §f item 3); every cmd/tq at-pins build stays broken by design until it lands.
-3b. **check-dead-sha-refs red at HEAD on 4 FOREIGN cites** in the 2026-12-11_00-39 owner-session report (`749c2d1b`, `9e3813b4`, `5f7c3864`, `e13a7798` — commit exists, unreachable from HEAD; re-verified live today, noticed in passing; foreign file, not cured by this session — minted below).
+3b. **check-dead-sha-refs red at HEAD on 4 FOREIGN cites** in the 2026-12-11_00-39 owner-session report (four bare SHA cites at :21/:48, each "commit exists, unreachable from HEAD"; re-verified live today, noticed in passing; foreign file, not cured by this session — minted below).
 4. **Monthly digest/archive sweep** — INDEX BLOAT now 439 live rows (>400 advisory); docs-gates cadence still green (240 unarchived < 280, oldest 72d < 75d) but both buffers are ~2 weeks from tripping. Row 82 + predecessor §f item 1 own it; not re-minted.
 5. **DLQ window rulings** (rows 2265/2266/2284: constant-vs-flag, dead-in-ledger, "newest" semantics, axe surface) — owner-first, untouched.
 6. **O7 index-exemption contradiction** (README header clause vs AGENTS convention vs the reviewer finding that spawned task 7) — rowed for ruling, untouched.
@@ -94,6 +94,7 @@ Backlog the window skipped; states re-verified at HEAD today:
 7. **Window-dedup at dispatch worked** — this dispatch's dedup grep correctly found no same-window report and avoided a full duplicate pass (the 17-task double-dispatch class stays cured).
 8. **Dispatch-payload ID hygiene**: task 11's id arrived with one extra trailing zero. Harmless for prefix greps, fatal for exact greps — the queue should validate the id shape it stamps into prompts.
 9. **Keep the wave's verification gains**: observe-first (capture the failing output before pinning) was credited by tasks 5, 6, 9, 10 independently; the two-tick and greps-with-receipts conventions held. The window's process debt is concentrated in ordering (§e1) — everything else held.
+10. **Citing an unresolved dead sha verbatim in a report or TODO row multiplies the dead-sha gate's findings** — this session did exactly that (4 foreign findings → 16, twelve self-inflicted, cured in the same session by describing the cites as file:line and letting a gate re-run produce the inventory). A report that DOCUMENTS a dead-cite finding must not itself become a new cite source: name the file+lines, or baseline through the gate's own mechanism.
 
 ## f) UP TO 50 NEXT THINGS
 
@@ -120,7 +121,7 @@ Existing open rows cited by number; new mints (★) carry dedup receipts and lan
 19. Task 4's minted set: reset-lineage consistency gate + tq-edit-advice agentsDocMaxBytes note.
 20. Rows 2248/2251: owner push + SystemNix deploy, then archive the green battery receipt and re-verify docs-gates without override.
 21. Standing: keep the renderbudget/axe gates green under TQ_CHROME_BIN as webui residue rows land; re-run `nix build .#checks…vendor-hash` after any go.mod move; the two foreign-red bystanders (§c1/§c2) are the natural first dispatches once the owner rules the floor format.
-22. ★ **Cure the 4 dead-sha cites in `docs/status/2026-12-11_00-39_git-sync-push-timing-guard-fix.md`** (`749c2d1b`, `9e3813b4`, `5f7c3864`, `e13a7798` at lines 21/48): re-resolve each to its reachable counterpart (arrow fork-record pairs) or baseline with a dated reason — live 2026-12-12, gate rc=1; the existing census row owns 11 SHAs in the 2026-11-19/20 reports, not this file. (dedup: 2026-12-11 report greps = 0 rows)
+22. ★ **Cure the 4 dead-sha cites in `docs/status/2026-12-11_00-39_git-sync-push-timing-guard-fix.md`** (two at :21, two at :48; run the gate for the SHA inventory): re-resolve each to its reachable counterpart (arrow fork-record pairs) or baseline with a dated reason — live 2026-12-12, gate rc=1; the existing census row owns 11 SHAs in the 2026-11-19/20 reports, not this file. (dedup: 2026-12-11 report greps = 0 rows)
 
 (No further mints — the remaining wave residue is exhaustively rowed by the closeouts; re-listing would mint paid duplicates.)
 
