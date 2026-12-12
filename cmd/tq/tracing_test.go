@@ -5,16 +5,9 @@ import (
 	"testing"
 
 	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/metric/noop"
-	trace_noop "go.opentelemetry.io/otel/trace/noop"
 )
 
 func TestSetupTracing(t *testing.T) {
-	t.Cleanup(func() {
-		otel.SetTracerProvider(trace_noop.NewTracerProvider())
-		otel.SetMeterProvider(noop.NewMeterProvider())
-	})
-
 	tests := []struct {
 		name    string
 		mode    string
@@ -55,8 +48,11 @@ func TestSetupTracing(t *testing.T) {
 	}
 }
 
-func TestSetupTracingOffKeepsNoopGlobal(t *testing.T) {
+func TestSetupTracingOffKeepsGlobalsUntouched(t *testing.T) {
 	t.Setenv("TQ_OTEL", "")
+
+	tracerBefore := otel.GetTracerProvider()
+	meterBefore := otel.GetMeterProvider()
 
 	shutdown, err := setupTracing("tq-test")
 	if err != nil {
@@ -66,13 +62,19 @@ func TestSetupTracingOffKeepsNoopGlobal(t *testing.T) {
 		t.Fatalf("shutdown() error: %v", err)
 	}
 
-	if _, isNoop := otel.GetTracerProvider().(*trace_noop.TracerProvider); !isNoop {
+	if otel.GetTracerProvider() != tracerBefore {
 		t.Fatal("off mode registered a global tracer provider")
+	}
+	if otel.GetMeterProvider() != meterBefore {
+		t.Fatal("off mode registered a global meter provider")
 	}
 }
 
-func TestSetupTracingConsoleRegistersGlobal(t *testing.T) {
+func TestSetupTracingConsoleRegistersGlobals(t *testing.T) {
 	t.Setenv("TQ_OTEL", "console")
+
+	tracerBefore := otel.GetTracerProvider()
+	meterBefore := otel.GetMeterProvider()
 
 	shutdown, err := setupTracing("tq-test")
 	if err != nil {
@@ -80,7 +82,10 @@ func TestSetupTracingConsoleRegistersGlobal(t *testing.T) {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 
-	if _, isNoop := otel.GetTracerProvider().(*trace_noop.TracerProvider); isNoop {
+	if otel.GetTracerProvider() == tracerBefore {
 		t.Fatal("console mode did not register a recording global tracer provider")
+	}
+	if otel.GetMeterProvider() == meterBefore {
+		t.Fatal("console mode did not register a recording global meter provider")
 	}
 }

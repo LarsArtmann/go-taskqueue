@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`TQ_OTEL` tracing knob** (`tq serve`/`tq api`): set `TQ_OTEL=console`
+  to register global OpenTelemetry providers at bootstrap and export the
+  readmodel fold's spans (pretty-printed JSON on stderr) — spans such as
+  `projectionhost.handle_event` per folded fact, with trace/span IDs,
+  projection and event-type attributes. Unset or `off` (default) leaves
+  the no-op globals in place; unknown values are refused with the valid
+  modes named. First cqrs-lint F003 re-litigation outcome: tracing works
+  over the engine-tier adoption without a bus or dispatcher.
 - **`tq answer`**: answer an open owner question from the CLI (`tq answer --task <id> [--ref <qref>] "<ruling>"` — the ref is derived when exactly one question is open, required when several are) and a copyable `tq answer` command rendered in the read-only question pane — the pane's hint previously named a nonexistent `tq answers` command and survived a release. The AnswerPoller/store path is unchanged; this is the operator-facing entry.
 - **`tq mcp`**: a stdio MCP (Model Context Protocol) server over the
   queue's reads — JSON-RPC 2.0 tools `task_list`, `task_show`,
@@ -212,6 +220,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Internal
 
+- **F003 owner-waiver retired** (`.cqrs-lint.json`, 2026-12-12): the
+  re-litigation found go-cqrs-lite otel/v4 instruments the projectionhost
+  fold (spans per folded fact) WITHOUT a bus/dispatcher, so tracing was
+  adopted behind the `TQ_OTEL=console` exporter knob on serve/api (live
+  span smoke 2026-12-12: `projectionhost.handle_event` + `drain` spans
+  for a `task.enqueued` fact) and the F003 entries left rules.disable,
+  disable-reasons and policy.owner-waivers. F004/F005 waivers stay until
+  their own re-litigation rows land.
 - **cqrs-lint policy brought current** (`.cqrs-lint.json`, 2026-12-11):
   the go-cqrs-lite usage lint ran clean-of-suppressions for the first time
   since the config shipped — 148 findings triaged to 24 code/directive
