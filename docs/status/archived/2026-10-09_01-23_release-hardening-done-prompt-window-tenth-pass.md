@@ -1,5 +1,7 @@
 # Done-Prompt Window — Release-Hardening Sweep, DONE-on-Arrival Re-Dispatch (Tenth Pass)
 
+> **DUPLICATE — ARCHIVED 2026-12-12** (2026-12 monthly digest sweep, task 000001a26a0bfe97b2329f217d0200000000): verify-only re-dispatch/no-op pass fully reported by the canonical `docs/status/2026-10-09_00-40_release-hardening-done-prompt-window.md`; zero unchecked boxes, no rows minted (re-judged from the 2026-11-09 evidence-bearing stay: every §a claim is re-verifiable from the canonical + the ticked rows). Whole-file disposition per the ratified archive-sweep convention.
+
 **Date:** 2026-10-09 01:23 CEST
 **Window:** the five release-hardening tasks of 2026-10-08 00:07 → 01:53
 **Task-Queue-ID:** `000001a11d8b7eeb8f33667e4ed600000000` — the SAME id already closed by passes six (`9d848da4` → `2026-10-09_00-40_release-hardening-done-prompt-window.md`, canonical), seven (`45073cb8`), eighth (`a064d73a`), and ninth (01-15 file). This is the short re-dispatch record per the DONE-on-arrival convention; the canonical full report is the sixth pass.

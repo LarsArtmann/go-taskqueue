@@ -1,5 +1,7 @@
 # Done-prompt status report — 2026-10-06 02:40 CEST (third pass)
 
+> **DUPLICATE — ARCHIVED 2026-12-12** (2026-12 monthly digest sweep, task 000001a26a0bfe97b2329f217d0200000000): verify-only re-dispatch/no-op pass fully reported by the canonical `docs/status/2026-10-06_02-02_done-prompt-five-task-window-negation-pin-backendtags-dependabot-receiptfix.md`; zero unchecked boxes, no rows minted. Whole-file disposition per the ratified archive-sweep convention.
+
 **Window:** the same five completed agent tasks as the 02-02 and 02-35 done-prompt passes (2026-10-05 ~04:10 → 2026-10-06 ~01:00): archive-evidence negation carve-out, check-verify in-situ flake-heal pin, backend-tag v0.2.0 verification, Dependabot full-tree coverage, review-fix receipt 17→16.
 **Method:** all five closeout reports read FIRST (00-44 recovered from commit `368a0249` after the on-disk file flapped mid-read — see §d3), then re-verified against live gate runs at HEAD (`24244ccf`) and the journal. This pass is a re-verification: it adds no new claims about the window's work beyond what the two prior passes established, and its value is (1) fresh HEAD receipts, (2) the concurrent-heal observation, (3) a strict dedup ruling on the backlog (zero new rows).
 

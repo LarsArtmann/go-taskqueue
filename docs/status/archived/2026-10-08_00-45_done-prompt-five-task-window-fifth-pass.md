@@ -1,5 +1,7 @@
 # Done-prompt — five-task window, fifth pass (2026-10-08 00-45)
 
+> **DUPLICATE — ARCHIVED 2026-12-12** (2026-12 monthly digest sweep, task 000001a26a0bfe97b2329f217d0200000000): verify-only re-dispatch/no-op pass fully reported by the canonical `docs/status/tasks/2026-10-07_01-47_task-000001a113973f383d2f30ec2b9500000000.md`; zero unchecked boxes, no rows minted (key carrier is the 01-47 per-task closeout; §f4 carried by the status-index ROW FORMAT contract row which cites this report). Whole-file disposition per the ratified archive-sweep convention.
+
 Date: 2026-10-08 00:43 CEST · Repo: go-taskqueue · Window: five completed
 tasks (2026-10-06 01-18 → 2026-10-08 00-32) · Verified against HEAD
 `a24472c5` (tree clean at report time).
