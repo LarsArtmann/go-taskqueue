@@ -3713,7 +3713,7 @@ func cmdCancel(args []string) error {
 // domain fact's Detail is plain bytes since the S2 alias flip, and the
 // command's pre-existing base64-free wire format is preserved here.
 type factJSONView struct {
-	Seq     int64            `json:"seq"`
+	Seq int64 `json:"seq"`
 	//cqrs-lint:ignore(C013) render-only JSON view (`tq facts --json`), never stored; Time marshals RFC3339 with offset from unix-milli UTC journal stamps
 	Time    time.Time        `json:"time"`
 	TaskID  string           `json:"taskId"`
