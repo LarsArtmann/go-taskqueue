@@ -1,6 +1,6 @@
 # Done-Prompt Window (reported 2026-12-12) — webui a11y wave (span 2026-11-29 01:09→04:35) + F003 tracing re-litigation
 
-**Created:** 2026-12-12 12:46 · done-prompt agent (task 000001a269f9b0bdce240097494000000000) · backlog basis: 11 window tasks + their closeout reports + journal probes + TODO_LIST/HEAD @ 2e951088
+**Created:** 2026-12-12 12:46 · done-prompt agent (task 000001a269f9b0bdce240097494000000000) · backlog basis: 11 window tasks + their closeout reports + journal probes + TODO_LIST/HEAD @ 2e951088→6a73a215
 **Dispatch dedup:** full pass — no earlier window report names this task set. The nearest window report (`2026-11-29_01-39_done-prompt-window-facade-webui-design-reviewer-fixes.md`) covers a window ENDING 11-29 00:36, before this window's earliest closeout (01:09); all eleven task ids grep to their own `tasks/` closeouts plus this report only.
 
 **Window inventory (11 tasks, all attributed via `tasks/` closeouts or footer commits):**
@@ -23,7 +23,7 @@ Note on #11's id: the dispatch payload carried one extra trailing zero (37 vs th
 
 ## a) FULLY DONE
 
-Every claim below was re-verified at today's HEAD (2e951088) — by direct code grep, live gate runs, or a fresh `go test` receipt — not just taken from the closeouts.
+Every claim below was re-verified at today's HEAD (2e951088→6a73a215, the skeleton amend's fork pair) — by direct code grep, live gate runs, or a fresh `go test` receipt — not just taken from the closeouts.
 
 **Webui a11y wave (tasks 1-10), all landed and green at HEAD:**
 
@@ -64,6 +64,7 @@ Backlog the window skipped; states re-verified at HEAD today:
 1. **check-toolchain-pins still red at HEAD** (8 FAIL: setup-go 1.27.4 ≠ go.mod floor 1.27 in ci.yml ×7 + fuzz.yml ×1) — row 19 (BLOCKED: owner directive wave) + the minted GOTOOLCHAIN minor-only-floor derivation guard row. The 02-20 closeout's owner question (bare `1.27` vs full `1.27.4` floors) is still unanswered.
 2. **check-script-syntax still red at HEAD** (SC2034 `newtip_sweep` unused, `scripts/heal-daemon-sweep.sh:542`, from footer-less daemon folds 80125e8b/4a142ed3) — row 2312, re-verified live today (rc=1, 151 ok / 1 failed).
 3. **v0.4.3 release wave** — still uncut (row 90 chain; predecessor §f item 3); every cmd/tq at-pins build stays broken by design until it lands.
+3b. **check-dead-sha-refs red at HEAD on 4 FOREIGN cites** in the 2026-12-11_00-39 owner-session report (`749c2d1b`, `9e3813b4`, `5f7c3864`, `e13a7798` — commit exists, unreachable from HEAD; re-verified live today, noticed in passing; foreign file, not cured by this session — minted below).
 4. **Monthly digest/archive sweep** — INDEX BLOAT now 439 live rows (>400 advisory); docs-gates cadence still green (240 unarchived < 280, oldest 72d < 75d) but both buffers are ~2 weeks from tripping. Row 82 + predecessor §f item 1 own it; not re-minted.
 5. **DLQ window rulings** (rows 2265/2266/2284: constant-vs-flag, dead-in-ledger, "newest" semantics, axe surface) — owner-first, untouched.
 6. **O7 index-exemption contradiction** (README header clause vs AGENTS convention vs the reviewer finding that spawned task 7) — rowed for ruling, untouched.
@@ -103,11 +104,11 @@ Existing open rows cited by number; new mints (★) carry dedup receipts and lan
 3. ★ **Heal 0eb5c14e**: fold/retitle the footer-less daemon commit carrying `cmd/tq/tracing.go` into task 000001a265ce9c67bef4's footer span while unpushed (`heal-daemon-sweep.sh` rails; verify contiguity first), else record the gap. (dedup: 0eb5c14e/tracing.go greps = 0 rows; class owned by rows 2235/2236, instance unowned)
 4. ★ **TQ_OTEL span smoke**: make the 2026-12-12 live span capture repeatable — a smoke (or `internal/webui`-style Go test) running `tq serve` with `TQ_OTEL=console` against a scratch journal and asserting `projectionhost.handle_event`/`drain` spans appear, so the F003 retirement's evidence stays reproducible after refactors. (dedup: otel smoke greps = 0 rows)
 5. ★ **Platform-divergence-ledger entry for the engine-tier span gap**: the F003 retirement's accepted boundary (queue engines emit zero spans; projectionhost-only) is recorded in `.cqrs-lint.json` comments but not in `docs/platform-divergence-ledger.md`, the file that owns every designed tq-vs-go-cqrs-lite divergence with a revisit date — BLOCKED on the §g1 ruling (permanent boundary vs revisit-dated).
-6. Row 19 + the GOTOOLCHAIN guard row: cure the toolchain red (owner floor ruling first) — the 13-day-unrunnable pre-push gate is the repo's largest standing risk (§d2).
+6. <!-- fresh:skip: rowed at TODO_LIST row 19 + the minted GOTOOLCHAIN minor-only-floor guard row; citation only, not re-minted --> Row 19 + the GOTOOLCHAIN guard row: cure the toolchain red (owner floor ruling first) — the 13-day-unrunnable pre-push gate is the repo's largest standing risk (§d2).
 7. Row 2312: cure the SC2034 `newtip_sweep` red at `heal-daemon-sweep.sh:542` (still live today).
 8. Row 90 chain: cut the v0.4.3 wave after the owner push (unblocks ci-local + cmd/tq at-pins).
 9. Rows 2265/2266/2284: the DLQ-window + axe-surface owner rulings, then implementation.
-10. Row 82 / predecessor §f item 1: the monthly digest+archive sweep before INDEX BLOAT (439) or cadence (240/280, 72d/75d) trips.
+10. <!-- fresh:skip: rowed at row 82 + the December digest-ritual row appended 2026-12-12; citation only, not re-minted --> Row 82 / predecessor §f item 1: the monthly digest+archive sweep before INDEX BLOAT (439) or cadence (240/280, 72d/75d) trips.
 11. Row 2297: dispatch-lag investigation — this window adds the 13-day worst-case instance (webui wave closed 11-29 04:35, done-prompt 12-12 12:46).
 12. Row 2284-adjacent: O7 contradiction ruling (row minted by task 7).
 13. Rows 2278-2282: the undispatched task-6 minted set (paint-check promotion, real-script receipt, renderbudget lint, a11y gocognit, agentfeed scannererr).
@@ -119,6 +120,7 @@ Existing open rows cited by number; new mints (★) carry dedup receipts and lan
 19. Task 4's minted set: reset-lineage consistency gate + tq-edit-advice agentsDocMaxBytes note.
 20. Rows 2248/2251: owner push + SystemNix deploy, then archive the green battery receipt and re-verify docs-gates without override.
 21. Standing: keep the renderbudget/axe gates green under TQ_CHROME_BIN as webui residue rows land; re-run `nix build .#checks…vendor-hash` after any go.mod move; the two foreign-red bystanders (§c1/§c2) are the natural first dispatches once the owner rules the floor format.
+22. ★ **Cure the 4 dead-sha cites in `docs/status/2026-12-11_00-39_git-sync-push-timing-guard-fix.md`** (`749c2d1b`, `9e3813b4`, `5f7c3864`, `e13a7798` at lines 21/48): re-resolve each to its reachable counterpart (arrow fork-record pairs) or baseline with a dated reason — live 2026-12-12, gate rc=1; the existing census row owns 11 SHAs in the 2026-11-19/20 reports, not this file. (dedup: 2026-12-11 report greps = 0 rows)
 
 (No further mints — the remaining wave residue is exhaustively rowed by the closeouts; re-listing would mint paid duplicates.)
 
@@ -140,4 +142,4 @@ Existing open rows cited by number; new mints (★) carry dedup receipts and lan
 - **CHANGELOG verified current**: the window's user-visible changes all carry `[Unreleased]` rows (Fixed: dark-mode + fact-tone contrast + dark-emulated axe + landmark-unique; Changed: board lanes; Added: `tq answer`, `TQ_OTEL`; Internal: chromium-cache BEHAVIOR CHANGE, jstest pins) — O14 policy held by the closeouts.
 - **AGENTS.md**: docs-gates agents gate PASS (within freshness bars); no window finding warrants an edit this session — the minted convention asks (slice-scoped-pins canon, minimal-span line, dep-premise line) are owner questions with rows, not settled doctrine.
 - **Archive decisions**: none this session — the two archivable candidates fail the bar honestly (01-39 predecessor keeps open §f mints; 12-03 taskwarrior report is owner-wait KEEP-OPEN); cadence gate is green and row 82 owns the next sweep.
-- **Index**: this report indexed in `docs/status/README.md` on creation (skeleton commit 2e951088).
+- **Index**: this report indexed in `docs/status/README.md` on creation (skeleton commit 2e951088→6a73a215, amended in place per the close contract).
