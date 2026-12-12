@@ -80,3 +80,33 @@ implement — <reason>`.
 - 2026-09-30_01-24_statix-w20-flake-fixes-and-nix-hash-heal.md → ARCHIVE: monthly digest sweep 2026-11-12 (point-in-time snapshot; open items in TODO_LIST)
 - 2026-09-30_04-32_log-path-xdg-state-session-status.md → ARCHIVE: monthly digest sweep 2026-11-12 (point-in-time snapshot; open items in TODO_LIST)
 - 2026-09-30_09-15_art-dupl-t3-suggest-generics-sweep.md → ARCHIVE: monthly digest sweep 2026-11-12 (point-in-time snapshot; open items in TODO_LIST)
+## 2026-12-12 monthly digest sweep (26 files; task 000001a26a0bfe97b2329f217d0200000000)
+
+25 whole-file DUPLICATE dispositions (verify-only re-dispatch/no-op pass; zero rows minted by the pass; zero artifacts; novel proposals carried or harvested) + 1 fully-resolved superseded interim. Banners in-file name the canonical; receipts below.
+
+- 2026-10-09_00-56_task-000001a11d8b7eb8024a1866afb300000000.md → DUPLICATE: DONE-on-arrival re-dispatch pass 2 (canonical 00-47 same-ID; §a5 Zero TODO appends)
+- 2026-10-09_01-02_task-000001a11d8b7eb8024a1866afb300000000.md → DUPLICATE: second DONE-on-arrival re-dispatch pass 3 (canonical 00-56/00-47; §a4 Zero TODO appends)
+- 2026-10-09_01-13_task-000001a11d8b7eb8024a1866afb300000000.md → DUPLICATE: DONE-ON-ARRIVAL NO-OP pass 4 (canonical 00-47; only unique content a mint-timing observation, no rows)
+- 2026-10-09_00-13_task-000001a11d8b7eae14cf1f4d445300000000.md → DUPLICATE: RE-DISPATCH NO-OP re-verifying the 00-07 RELEASE.md proxy-timeout rewrite (canonical 00-07; §a4 No TODO appends)
+- 2026-10-09_00-22_task-000001a11d8b7eae14cf1f4d445300000000.md → DUPLICATE: third dispatch no-op over the 00-07 window (canonical 00-07; no code/doc/TODO changes)
+- 2026-10-06_01-48_task-000001a10e49405bef56b19e5ff500000000.md → DUPLICATE: no-op re-verification of the 4e42dbad review fix (canonical 01-37; footer-join dedup since landed internal/harvest/redispatch.go; anchor protocol rowed)
+- 2026-10-06_01-55_task-000001a10e49405bef56b19e5ff500000000.md → DUPLICATE: DONE-ON-ARRIVAL third closure (canonical 01-37; anchor-dedup proposal = the finding-envelope + mint-side footer-probe rows)
+- 2026-10-06_02-21_task-000001a10e49405bef56b19e5ff500000000.md → DUPLICATE: fourth no-op pass (canonical 01-37; §f folds into the 02-56 grounded restatement; §f13 lint idea harvested to TODO_LIST this sweep)
+- 2026-10-07_02-56_task-000001a10e49405bef56b19e5ff500000000.md → DUPLICATE: fifth pass, fourth consecutive no-op (canonical 01-37; dedup + fixture landed in internal/harvest; §f6 lint idea harvested this sweep)
+- 2026-10-05_02-06_task-000001a1093141c714732bc7478d00000000.md → DUPLICATE: third-turn re-verification after transient gate death (canonical 01-52; verify-retry proposal landed as scripts/lib/verify-retry.sh + ci-local 45sx3)
+- 2026-10-11_03-11_task-000001a12876062b536707d3e42300000000.md → DUPLICATE: REPEAT CLOSEOUT no-op (canonical 03-00; dead-sha wave healed its NEW sweep; zero-cost verify stub + per-ID mint dedup landed)
+- 2026-10-10_06-38_task-000001a12409809846dec087009600000000.md → DUPLICATE: second re-dispatch no-op closeout (canonical 06-32; minted 0; contract proposals carried by the canonical's §e harvest)
+- 2026-10-04_01-34_task-000001a1040cc47766093ba7230000000000.md → DUPLICATE: DONE-ON-ARRIVAL re-dispatch (canonical 01-25; §f routes to the canonical's forward list)
+- 2026-10-04_01-29_task-000001a1040cc4256c810bd6d46d00000000.md → DUPLICATE: DONE-ON-ARRIVAL re-dispatch (canonical 01-17; No new TODO_LIST rows; all items map to the canonical)
+- 2026-10-04_01-12_task-000001a104039be310eaf8fcb79700000000.md → DUPLICATE: NO-OP, item already complete (canonical 01-06; re-dispatch guard carried by the mint-time refuse + verify-stub rows; resolves the 2026-11-20 sweep's ambiguous-deferral)
+- 2026-10-03_00-25_task-000001a0fea1c926c6bcc3ddeffb00000000.md → DUPLICATE: RE-DISPATCH adjudication, zero repo changes (canonical 00-08; GOCACHE hazard landed in AGENTS Known Issues; ci-local host-env probe in kind)
+- 2026-10-07_01-35_task-000001a10e9ba6313abc0d9a3d1200000000.md → DUPLICATE: O7 report-placement third pass, DONE ON ARRIVAL (canonical 00-31; Items appended: None) [unindexed file — never rowed]
+- 2026-10-07_01-37_task-000001a10e9ba6313abc0d9a3d1200000000.md → DUPLICATE: fourth pass verify-only, next_items 0 (canonical 00-31; all §f carried by rowed ground) [unindexed file — never rowed]
+- 2026-10-07_01-13_task-000001a10e9ba6313abc0d9a3d1200000000.md → DUPLICATE: verify-only re-verification, zero edits (canonical 00-31; gate-death narrative carried by the 01-16 keeper + the deadline row) [unindexed file — never rowed]
+- 2026-10-06_02-40_done-prompt-five-task-window-third-pass.md → DUPLICATE: third pass, adds no new claims (canonical 02-02; zero items appended/reworded/deleted/ticked)
+- 2026-10-08_00-45_done-prompt-five-task-window-fifth-pass.md → DUPLICATE: fifth pass, verify-only (canonical carrier 01-47 per-task closeout; §f4 carried by the ROW FORMAT contract row citing this report)
+- 2026-10-09_01-23_release-hardening-done-prompt-window-tenth-pass.md → DUPLICATE: tenth pass, 0 TODO appends (canonical sixth pass 00-40; 2026-11-09 evidence-bearing stay re-judged: all claims re-verifiable from canonical + rows)
+- 2026-10-09_01-29_release-hardening-done-prompt-window-eleventh-pass.md → DUPLICATE: eleventh pass, 0 TODO appends (canonical 00-40; delta sharpens the carried prompt-hash-provenance proposal)
+- 2026-10-08_00-32_task-000001a11493e81a577bde2bfdfa00000000.md → DUPLICATE: RE-DISPATCH DONE-on-arrival cqrs-lint A014/D013 (canonical 00-23; §f carried by the mint-side probe row + advisory gate/flip rows) [unindexed file — never rowed]
+- 2026-10-07_05-03_task-000001a113fcda34986217541cd000000000.md → DUPLICATE: lint-budget re-verification (canonical 04-28; §f11 owner-harvested e68b2979 same-day; §f12 harvested to TODO_LIST this sweep) [unindexed file — never rowed]
+- 2026-10-07_03-25_task-000001a113e5f4f4cd460540688600000000.md → ARCHIVE: fully-resolved interim work-turn report, superseded — canonical same-session closeout 03-27 (self-declared there); every item struck (mechanical bar passes) [unindexed file — never rowed]
