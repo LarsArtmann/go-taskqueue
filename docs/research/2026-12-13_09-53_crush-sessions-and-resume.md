@@ -1,6 +1,8 @@
 # Crush sessions: how they work and how to resume them (headless)
 
-**Date:** 2026-12-13 (source read and live experiments the same day, 05:10-06:50 CET).
+**Date:** 2026-12-13 (source read and live experiments the same day: first pass
+05:10-06:50 CET on v0.105.0, then the v1.0.0 re-runs, the server-mode rows and
+L1 until 11:54 CET).
 **Source:** `charmbracelet/crush` (<https://github.com/charmbracelet/crush>) @ `v1.0.0`
 (`4ffa23c99ecc5d125c5770605bbe2999f10dd9f0`, the host binary from S4 on) and `v0.105.0`
 (`b4d24ca9f82ed347d2cb09c00ccc68e078b7d928`, the host binary for S1-S3) (Go,
