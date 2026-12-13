@@ -155,17 +155,23 @@ P0 — session lineage as a fact (owner-ruled):
 2. Executor passes the pinned/extracted session into the worker's
    rate-limit requeue (and network/question/crush-server parks — same
    evidence struct).
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 3. `retrySession` reads the journal first (latest requeue evidence for
    the task), sidecar second, none → fresh.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 4. Mirror the field onto `task.dead-lettered` evidence so DLQ autopsies
    see lineage.
 5. Conform-suite pin for the new evidence field (pattern:
    `Caps.EnqueuedSnapshot=false`).
 6. Regression: sidecar write fails / log dir absent → session still
    recovers via journal (kills the silent-downgrade class).
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 7. Regression: pool restart mid-window → re-claim resumes the session.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 8. `tq show` retry trail renders the session lineage per hop.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 9. `tq tasks --parked` shows the resume session per parked row.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 10. ADR: "session lineage is journal state" (cross-link glossary
     Session resume row + owner ruling 2026-12-12 verbatim).
 
@@ -173,10 +179,13 @@ Closeout durability:
 
 11. Extend requeue evidence with the owed closeout's session so
     `resumePendingCloseout` reads it from facts, not `sync.Map`.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 12. Keep the in-process map as a hot cache only (write-through from
     facts); restart = cold cache, no behavior change.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 13. Test: closeout 429 → restart → re-claim resumes the close-out turn,
     never the work turn.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 
 Fact-derived gate:
 
@@ -198,6 +207,7 @@ Session ladder:
     precedence in DOMAIN_LANGUAGE.md Session resume row.
 19. Decide and pin: second BURNED retry after parks goes fresh (existing
     intent) — add the table-driven test that was never written.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Resume a parked task's session only when the dead attempt made progress" row**
 
 Detection & parsing:
 
@@ -207,6 +217,7 @@ Detection & parsing:
 21. Fuzz corpus growth from real incidents (FuzzDetectRateLimit seeds).
 22. Calibration rows: add reset-parse outcome column
     (parsed/unparsed/capped) so wait-cap rules tune from data.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Rate-limit observability from the audit" row**
 23. Provider-TZ: verify what TZ Z.ai's reset string is actually in
     (agent-host-local is today's assumption) and pin it in a test;
     consider parsing with the provider's zone when discoverable.
@@ -219,8 +230,10 @@ Observability:
 
 26. pool-health lane: rate-limit parks per repo per window (counts from
     facts once #1 lands).
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Rate-limit observability from the audit" row**
 27. `tq show` failure section: class + reset instant + lineage session.
 28. `tq calibration` filter by `requeue_class=rate-limit`.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Rate-limit observability from the audit" row**
 29. Alert relay: repo parked > N hours emits a detector event (existing
     dead-pool path).
 30. Dashboard: parked strip shows "until <reset instant>" not raw
@@ -229,9 +242,12 @@ Observability:
 Tests (beyond the regressions above):
 
 31. Table-driven: attempts=1 burn + park → resume (not fresh).
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Resume a parked task's session only when the dead attempt made progress" row**
 32. Table-driven: attempts=2 burns → fresh (pin current intent).
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Resume a parked task's session only when the dead attempt made progress" row**
 33. Windows-gated redaction test stays green for sidecars with session
     trailers.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "prefers the first `session:` line of the whole body" row**
 34. Test fast-refuse siblings carry `Provider` tag when the output
     carried one (16-00 f35 path).
 35. Restart-amnesia suite: one test per in-process state (gate,
@@ -244,6 +260,7 @@ Docs:
 37. AGENTS.md payload-contracts: update the session-resume bullet
     (journal-first, sidecar fallback).
 38. README operator note: what survives a pool restart mid-window.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 39. platform-divergence-ledger entry if the evidence-field shape
     diverges from go-cqrs-lite conventions.
 40. CHANGELOG `[Unreleased]` operator row (BEHAVIOR CHANGE: recovery no
@@ -266,13 +283,16 @@ Follow-through ritual:
     ROADMAP.md (brainstorm tail) — required after this report lands.
 46. Facade parity aliases for any new export; erraudit + lint battery
     per module after implementation.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 47. Decide fact shape formally in the ADR: evidence field (my
     recommendation) vs extending the `session.*` fact family — the
     glossary's interactive-session precedent suggests the latter is
     already half-built.
 48. Re-run ci-local + conform suites; tick rows with commit cites.
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 49. Record the ruling's implementation date in the ADR decision block
     (ruling → shipped linkage).
+   **→ routed to TODO_LIST Crush session resume follow-ups section, the "Record the crush session id as a journal fact" row**
 50. Closeout tick-audit: grep this report's §f anchors before the final
     commit of the implementing batch (convention: landed + unchecked =
     paid round-trip).
