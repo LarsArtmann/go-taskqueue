@@ -45,7 +45,7 @@ Go surfaces were touched. Pinned at report time: `4011b0db`.
    allowed tip refused, new-branch zero-remote refused; --check dry-run: refused with age+heal,
    allowed pin, unknown sha exit 2)`.
 7. Daemon race, third live occurrence: my three edits were swept footer-less
-   (`9e3813b4` check-push-timing.sh, `5f7c3864` install-pre-commit.sh, `e13a7798` CHANGELOG.md; squashed into the attributed fix commit: 9e3813b4→4011b0db, 5f7c3864→4011b0db, e13a7798→4011b0db — per-file stats identical, verified 2026-12-13)
+   (`9e3813b4→4011b0db` check-push-timing.sh, `5f7c3864→4011b0db` install-pre-commit.sh, `e13a7798→4011b0db` CHANGELOG.md — soft-reset-squashed into the attributed fix commit, per-file stats identical, verified 2026-12-13)
    before I could commit. The 4th sweep in the span, `08b545b6` (flake.lock, author age 7991s),
    was FOREIGN (not mine) and was left untouched per the never-revert-foreign-work rule. My three
    were squashed via `git reset --soft HEAD~3` + one attributed commit `4011b0db` (contiguous,
