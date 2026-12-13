@@ -138,7 +138,8 @@ loudly with a distinct message and zero spend.
 - A prompt for a BUSY session is queued, not refused: the API shows `is_busy: true`,
   `attached_clients: 2`, `GET …/agent/sessions/{sid}/prompts/queued` returns `1`, the
   second client prints nothing and waits for the active turn (30 s observed,
-  the remainder of the first run's tool call), then runs. Cancelling the active turn also discards queued prompts: the waiting client
+  the remainder of the first run's tool call), then runs. Cancelling the active
+  turn also discards queued prompts: the waiting client
   exits 1 with `agent run was cancelled on the server before it completed` and its
   prompt never enters the transcript.
 - `crush server` started explicitly keeps running and keeps workspaces open, unless
@@ -170,7 +171,7 @@ loudly with a distinct message and zero spend.
 | 14 | `crush@v1.0.0 internal/agent/settle.go` (lines 17-23, 33-43)                                                                                                             | The synthetic tool-result strings; `toolResultsForCalls` logs "Injecting synthetic tool result for orphaned tool call".                                                                                                                   |
 | 15 | `crush@v1.0.0 internal/agent/shared_models.go` (lines 155-224)                                                                                                           | `sessionSelection`, `lastReplyModel`, `modelForSession`: the last reply's model is sticky while offered.                                                                                                                                  |
 | 16 | `crush@v1.0.0 internal/agent/agent.go` (lines 1255-1256); v0.105.0 (lines 1187-1188)                                                                                     | `OnRetry` logs `Provider request failed, retrying` with the delay.                                                                                                                                                                        |
-| 17  | `charm.land/fantasy@v0.48.4 retry.go` (lines 113-119) and `errors.go` (lines 99-112), both identical to v0.48.3 | `DefaultRetryOptions`: `MaxRetries: 3`, `InitialDelayIn: 5000ms`, `BackoffFactor: 2.0`; retryable: unexpected EOF, transport errors, a retry header, 408, 409, 429, `>= 500`.                                                                                                                                                     |
+| 17 | `charm.land/fantasy@v0.48.4 retry.go` (lines 113-119) and `errors.go` (lines 99-112), both identical to v0.48.3                                                          | `DefaultRetryOptions`: `MaxRetries: 3`, `InitialDelayIn: 5000ms`, `BackoffFactor: 2.0`; retryable: unexpected EOF, transport errors, a retry header, 408, 409, 429, `>= 500`.                                                             |
 | 18 | `crush@v1.0.0 internal/cmd/root.go` (line 86)                                                                                                                            | `MarkFlagsMutuallyExclusive("session", "continue")`.                                                                                                                                                                                      |
 | 19 | `crush@v1.0.0 internal/cmd/session.go` (lines 291-334)                                                                                                                   | `resolveSessionID`: UUID, then hash, then prefix; zero matches: `session not found: %s`; several: a candidate list.                                                                                                                       |
 | 20 | `crush@v1.0.0 internal/app/hooks.go` (lines 22-59)                                                                                                                       | `CreateSession` fires SessionStart `startup`; `resolveSession` refuses agent-tool and child sessions, `session not found: %s`, `--continue` is `GetLast`, and a resumed session fires SessionStart `resume`.                              |
@@ -291,8 +292,9 @@ research first). The audit report's 20 open §f items are routed to those rows.
 - Custom-tool and plugin delivery of `CRUSH_SESSION_ID` is source-read only.
 - Prompt-caching cost of a resume: not measured.
 - The first-pass S2/S3 captures on v0.105.0 were overwritten; v1.0.0 carries the
-  kept evidence and the cited code is byte-identical in both tags for those paths
-  (`shared_models.go`, `settle.go`).
+  kept evidence. `shared_models.go` (the stickiness rule) is byte-identical in
+  both tags; `settle.go` differs in 24 lines, but the cited synthetic-result
+  strings sit at the same lines in both.
 
 ## Verification trail
 
