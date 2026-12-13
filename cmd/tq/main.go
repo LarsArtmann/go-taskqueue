@@ -4167,7 +4167,10 @@ func cmdAPI(args []string) error {
 		lockout.DefaultLockout,
 	)
 
-	return server.ListenAndServe(ctx, *addr) //cqrs-lint:ignore(E016) httpapi mounts GET /api/v1/healthz inside the token gate (route-pinned in httpapi tests); stack.Bundle is not part of this architecture
+	return server.ListenAndServe(
+		ctx,
+		*addr,
+	) //cqrs-lint:ignore(E016) httpapi mounts GET /api/v1/healthz inside the token gate (route-pinned in httpapi tests); stack.Bundle is not part of this architecture
 }
 
 // cmdIncidents lists the folded incident read model (ADR-0021): every
