@@ -1084,6 +1084,14 @@ step "FEATURES/ROADMAP cross-check"
 step "FEATURES CI-freshness check"
 ./scripts/check-features-ci.sh
 
+# FEATURES pinned-version gate (2026-12-12 done-prompt window §f1): every
+# `<module-path> vX.Y.Z` claim re-derives from a go.mod require — the two
+# stale hand-pins (templ-components v1.17.0, go-health-dashboard v0.8.1)
+# survived ~11 minor versions with no gate; a dep bump that outdates a
+# claim now fails here, forcing the doc sync in the same change.
+step "FEATURES pinned-version check"
+./scripts/check-features-versions.sh
+
 # Advisory (Pareto M5): cqrs-lint over internal/journal/cqrs, the ADR-0014
 # go-cqrs-lite seam (.cqrs-lint.json pins the read-only/library intent).
 # Provenance: cmd/cqrs-lint/v4 in the OWNER-LOCAL go-cqrs-lite checkout — not
