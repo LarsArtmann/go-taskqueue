@@ -1219,6 +1219,25 @@ const crushKeeperInterval = 45 * time.Second
 // unexpected server exit (crash, idle suicide the keeper missed).
 var crushServerRestartBackoff = []time.Duration{time.Second, 5 * time.Second, 15 * time.Second, time.Minute}
 
+// keeperEnv builds the child server's env from base without mutating it.
+// A pool running inside an agent shell inherits CRUSH_SPAWNED_SERVER=1,
+// and crush reads that variable even in an explicitly started
+// `crush server`, treating it as an on-demand one that exits after the
+// 60 s idle linger, which would silently defeat the 12 h timeout below;
+// any inherited CRUSH_SERVER_IDLE_TIMEOUT would fight the same append,
+// so both are stripped before the trusted value is set exactly once.
+func keeperEnv(base []string) []string {
+	env := make([]string, 0, len(base)+1)
+	for _, entry := range base {
+		name, _, _ := strings.Cut(entry, "=")
+		if name == "CRUSH_SPAWNED_SERVER" || name == "CRUSH_SERVER_IDLE_TIMEOUT" {
+			continue
+		}
+		env = append(env, entry)
+	}
+	return append(env, "CRUSH_SERVER_IDLE_TIMEOUT=43200")
+}
+
 // runCrushServerActor is the L1 seam's server half (--crush-server): one
 // shared `crush server` per pool, bound to the flag's unix socket and torn
 // down with the run.Group. The socket's parent directory is created so a
@@ -1266,7 +1285,7 @@ func runCrushServerActor(ctx context.Context, bin, socket string) error {
 		// knob the server would exit 60 s into every dispatch gap and the
 		// restart ladder below would churn. 43200 s (12 h) outlives any
 		// gap; pool shutdown still tears the server down with the actor.
-		cmd.Env = append(os.Environ(), "CRUSH_SERVER_IDLE_TIMEOUT=43200")
+		cmd.Env = keeperEnv(os.Environ())
 		// No process-group kill here (windows-cross-compile stays
 		// portable): SIGTERM goes to the server itself, which owns its
 		// workspaces' teardown; WaitDelay keeps a wedged shutdown from

@@ -1086,3 +1086,72 @@ func TestAgentPoolDonePreflightDefaultOn(t *testing.T) {
 		t.Fatal("--done-preflight=false must still disable the gate")
 	}
 }
+
+// TestKeeperEnv pins the keeper's child-env builder: an inherited
+// CRUSH_SPAWNED_SERVER marker makes an explicitly started `crush server`
+// exit on the 60 s on-demand idle timeout, silently defeating the 12 h
+// value the pool sets, and an inherited CRUSH_SERVER_IDLE_TIMEOUT would
+// fight that same append; the input slice must also come out untouched.
+func TestKeeperEnv(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		base []string
+		want []string
+	}{
+		{
+			name: "plain base keeps order and appends the timeout last",
+			base: []string{"PATH=/bin", "HOME=/root", "TERM=xterm"},
+			want: []string{"PATH=/bin", "HOME=/root", "TERM=xterm", "CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+		},
+		{
+			name: "spawned marker with value 1 is dropped",
+			base: []string{"PATH=/bin", "CRUSH_SPAWNED_SERVER=1", "HOME=/root"},
+			want: []string{"PATH=/bin", "HOME=/root", "CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+		},
+		{
+			name: "spawned marker with value 0 is dropped too",
+			base: []string{"CRUSH_SPAWNED_SERVER=0", "PATH=/bin"},
+			want: []string{"PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+		},
+		{
+			name: "inherited idle timeout is replaced exactly once",
+			base: []string{"PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT=60"},
+			want: []string{"PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+		},
+		{
+			name: "variables whose name merely starts with a stripped name are kept",
+			base: []string{"CRUSH_SPAWNED_SERVER_X=1", "PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT_EXTRA=y"},
+			want: []string{"CRUSH_SPAWNED_SERVER_X=1", "PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT_EXTRA=y", "CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+		},
+		{
+			name: "input slice is unchanged after the call",
+			base: []string{"PATH=/bin", "CRUSH_SPAWNED_SERVER=1", "CRUSH_SERVER_IDLE_TIMEOUT=60"},
+			want: []string{"PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+		},
+		{
+			name: "empty base yields exactly the timeout entry",
+			base: nil,
+			want: []string{"CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			before := slices.Clone(tt.base)
+
+			got := keeperEnv(tt.base)
+
+			if !slices.Equal(got, tt.want) {
+				t.Fatalf("keeperEnv(%q) = %q, want %q", tt.base, got, tt.want)
+			}
+
+			if !slices.Equal(tt.base, before) {
+				t.Fatalf("keeperEnv mutated base: %q, want %q", tt.base, before)
+			}
+		})
+	}
+}
