@@ -1,0 +1,22 @@
+{
+  "recorded": "2026-12-13T20:18:42Z",
+  "lines": [
+    "### Crush session resume (2026-12-13 harvest from the session-research status report; long-term fuel, owner-gated)",
+    "- Measure what a resume costs against a fresh run on a real provider",
+    "  (cached-input price of the restored transcript); unmeasured because every",
+    "  live experiment ran on a mock provider.",
+    "- Exercise the TUI resume paths once (`crush -s <hash>`, the resume picker,",
+    "  the subagent-child resume refusal wording) and record them next to the",
+    "  headless rows in `docs/research/2026-12-13_09-53_crush-sessions-and-resume.md`.",
+    "- Re-check the resume contract on Windows (same not-found wordings, same",
+    "  cross-process behavior); every live experiment ran on Linux.",
+    "- A context budget for resumes: estimate the restored transcript's size",
+    "  from the session store before resuming, and go fresh above a threshold.",
+    "- Keep the research note's live experiments reproducible as a script once a",
+    "  second consumer needs them (the drivers live under",
+    "  `~/.cache/crush-session-research/exp/`, not in the repo).",
+    "- Crush session resume go-ahead (routed from `docs/status/2026-12-13_21-08_crush-session-research-status.md` §g): which of the BLOCKED \"Crush session resume follow-ups\" TODO rows get implemented, and in what order?",
+    "- Crush session resume model policy (routed from `docs/status/2026-12-13_21-08_crush-session-research-status.md` §g): after a rate-limit park, when the repo `.crushrc` switched model during the exhausted window, should a resumed session follow the NEW model or should tq go fresh?",
+    "- Crush session resume forensics access (routed from `docs/status/2026-12-13_21-08_crush-session-research-status.md` §g): may the 58-session forensics run as a read-only journal query against the pool DB (`/mnt/pool/services/tq/tq.db`)?"
+  ]
+}
