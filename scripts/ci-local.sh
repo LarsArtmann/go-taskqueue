@@ -1129,6 +1129,13 @@ fi
 step "budget-meter smoke (daily-budget wire, self-scratch DB)"
 ./scripts/smoke/budget-meter.sh
 
+# OTEL span smoke (2026-12-12 done-prompt report f4): boots `tq serve` with
+# TQ_OTEL=console over its own scratch TQ_DB and asserts the readmodel
+# projectionhost's spans reach the console exporter — the F003 waiver
+# retirement's evidence kept reproducible after refactors.
+step "otel-span smoke (TQ_OTEL=console projection spans, self-scratch DB)"
+./scripts/smoke/otel-spans.sh
+
 # --- CI nix job, on a fully tracked tree ------------------------------------
 # Flakes only see git-tracked files, so stage everything first and then prove
 # no untracked stragglers remain BEFORE nix sees the tree. Measuring nix on a
