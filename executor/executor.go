@@ -122,15 +122,16 @@ const (
 
 // Typed errors.
 type (
-	LeaseLostError        = internalexecutor.LeaseLostError
-	PermanentError        = internalexecutor.PermanentError
-	PreflightError        = internalexecutor.PreflightError
-	QuestionPendingError  = internalexecutor.QuestionPendingError
-	RateLimitError        = internalexecutor.RateLimitError
-	VerifyGateError       = internalexecutor.VerifyGateError
-	VerifyGateClass       = internalexecutor.VerifyGateClass
-	CrushServerDeathError = internalexecutor.CrushServerDeathError
-	NetworkOutageError    = internalexecutor.NetworkOutageError
+	LeaseLostError           = internalexecutor.LeaseLostError
+	PermanentError           = internalexecutor.PermanentError
+	PreflightError           = internalexecutor.PreflightError
+	QuestionPendingError     = internalexecutor.QuestionPendingError
+	RateLimitError           = internalexecutor.RateLimitError
+	VerifyGateError          = internalexecutor.VerifyGateError
+	VerifyGateClass          = internalexecutor.VerifyGateClass
+	CrushServerDeathError    = internalexecutor.CrushServerDeathError
+	NetworkOutageError       = internalexecutor.NetworkOutageError
+	CloseoutSessionLostError = internalexecutor.CloseoutSessionLostError
 )
 
 // Shared crush-server death detection (crushdeath.go): the error code the
