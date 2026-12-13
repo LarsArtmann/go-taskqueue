@@ -67,7 +67,9 @@ class) builds on verified ground.
    server held the lock (live S2'/S3').
 7. **Retention.** The only `DELETE FROM sessions` is `DeleteSession`, which also
    removes descendants, messages and file history. No sweeper exists. Real DB:
-   7.35 GiB, 1,831 sessions (1,589 root, 242 child) from 2026-09-06 to today.
+   7.35 GiB, 1,831 sessions (1,589 root, 242 child) from 2026-09-06 to today;
+   docs/problems/crush-session-store-growth.md measured 6.3 GiB and 1,656
+   sessions for the same store on 2026-11-17.
 8. **Logging.** `<data-dir>/logs/crush.log` is a lumberjack file: 10 MB per file,
    unlimited backups, 30 days.
 
@@ -257,6 +259,10 @@ reason is `error` and whose message contains `Too Many Requests`.
 | 9 | An agent shell inherits `CRUSH_SPAWNED_SERVER=1`                          | an explicit `crush server` started there idles out after 60 s (row 31)                                                                                       | the keeper boots the server from the pool process, not from an agent shell                                                                          | **ALIGNED.** Relevant only if a run ever spawns its own server.                                                                                                                                                                                                                |
 
 tq-side observations not acted on:
+
+Tracked: TODO_LIST.md section "Crush session resume follow-ups" carries seven
+rows, every one BLOCKED on the owner's go-ahead (the 2026-12-12 ruling was
+research first). The audit report's 20 open §f items are routed to those rows.
 
 - `ExtractSessionID` tries the line-anchored `session: <id>` pattern over the
   whole body first and the `Created session` line second (internal/executor/result.go:355).
