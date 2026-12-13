@@ -260,16 +260,16 @@ reason is `error` and whose message contains `Too Many Requests`.
 
 tq-side observations not acted on:
 
-Tracked: TODO_LIST.md section "Crush session resume follow-ups" carries seven
-rows, every one BLOCKED on the owner's go-ahead (the 2026-12-12 ruling was
-research first). The audit report's 20 open §f items are routed to those rows.
-
 - `ExtractSessionID` tries the line-anchored `session: <id>` pattern over the
   whole body first and the `Created session` line second (internal/executor/result.go:355).
   An agent output line that starts with `session:` would outrank the authoritative
   sidecar trailer appended after it.
 - The comment at internal/executor/agent.go:868 says quiet runs "never expose
   their session id anywhere". On stderr that holds; the project log has it (N1).
+
+Tracked: TODO_LIST.md section "Crush session resume follow-ups" carries seven
+rows, every one BLOCKED on the owner's go-ahead (the 2026-12-12 ruling was
+research first). The audit report's 20 open §f items are routed to those rows.
 
 ## Rejected / not applicable
 
