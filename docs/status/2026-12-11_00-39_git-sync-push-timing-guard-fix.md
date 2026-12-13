@@ -18,7 +18,7 @@ Go surfaces were touched. Pinned at report time: `4011b0db`.
 ## Session narrative (receipts)
 
 1. User's `git sync` had failed ~31 min earlier: `[master] git push` →
-   `fatal: Invalid revision range f180d36f…..749c2d1b…` → unfinished git-town state.
+   `fatal: Invalid revision range f180d36f…..749c2d1b…` → unfinished git-town state. (749c2d1b→08b545b6: that sweep's post-rebase counterpart, identical flake.lock content; fork pair verified 2026-12-13)
 2. First diagnosis WRONG: `git rev-parse` exit-0 on both SHAs led me to state "both SHAs exist
    locally". `rev-parse` passes full 40-hex SHAs through WITHOUT checking object existence;
    `git cat-file -t f180d36f` → `could not get object info`. The SHA was the REMOTE's tip,
@@ -45,7 +45,7 @@ Go surfaces were touched. Pinned at report time: `4011b0db`.
    allowed tip refused, new-branch zero-remote refused; --check dry-run: refused with age+heal,
    allowed pin, unknown sha exit 2)`.
 7. Daemon race, third live occurrence: my three edits were swept footer-less
-   (`9e3813b4` check-push-timing.sh, `5f7c3864` install-pre-commit.sh, `e13a7798` CHANGELOG.md)
+   (`9e3813b4` check-push-timing.sh, `5f7c3864` install-pre-commit.sh, `e13a7798` CHANGELOG.md; squashed into the attributed fix commit: 9e3813b4→4011b0db, 5f7c3864→4011b0db, e13a7798→4011b0db — per-file stats identical, verified 2026-12-13)
    before I could commit. The 4th sweep in the span, `08b545b6` (flake.lock, author age 7991s),
    was FOREIGN (not mine) and was left untouched per the never-revert-foreign-work rule. My three
    were squashed via `git reset --soft HEAD~3` + one attributed commit `4011b0db` (contiguous,
