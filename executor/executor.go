@@ -146,6 +146,11 @@ const NetworkOutageCode = internalexecutor.NetworkOutageCode
 
 var DetectNetworkOutage = internalexecutor.DetectNetworkOutage
 
+// Repo .crushrc reader (crushrc.go): the model and reasoning effort the
+// tq-managed block pins for the large slot, the only place the executor can
+// learn which model a repo wants NOW.
+var RepoCrushModel = internalexecutor.RepoCrushModel
+
 // Verify-gate failure classes (see VerifyGateError).
 const (
 	VerifyGateDead          = internalexecutor.VerifyGateDead
