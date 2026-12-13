@@ -978,6 +978,15 @@ step "status-index self-test (live-row counter pin)"
 step "status-index check"
 ./scripts/check-status-index.sh
 
+# Advisory closeout-presence gate (2026-12-12 done-prompt window §f2): a
+# Task-Queue-ID footer commit whose task has no docs/status/tasks/ closeout
+# report is a closeout-less completion (live instance: task
+# 000001a265ce9c67bef4…, four footer commits, zero report). WARN-only by
+# decision: the hard-gate flip and any exemption class ride the owner
+# ruling (TODO row 2355) — this step never blocks.
+step "closeout-presence check (advisory WARN; closeout-less completion)"
+./scripts/check-closeout-presence.sh
+
 step "archive-eligibility self-test (mechanical archive-bar pin; TODO row 281)"
 ./scripts/check-archive-eligibility.sh --self-test
 
