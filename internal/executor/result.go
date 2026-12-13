@@ -357,7 +357,8 @@ func ExtractSessionID(output string) string {
 	}
 
 	// crush run --verbose logs "INFO Created session for non-interactive
-	// run session_id=<id>" — the line-anchored sessionRe cannot see it.
+	// run session_id=<id>", or "Continuing session" on a resume: the
+	// line-anchored sessionRe cannot see it.
 	if m := verboseSessionRe.FindStringSubmatch(output); m != nil {
 		return m[1]
 	}
@@ -365,12 +366,36 @@ func ExtractSessionID(output string) string {
 	return ""
 }
 
-// verboseSessionRe matches the crush verbose session marker (see
-// ExtractSessionID); not line-anchored because the marker rides an INFO
-// log line.
+// verboseSessionRe matches either crush verbose session marker (see
+// ExtractSessionID): a fresh run logs "Created session for non-interactive
+// run session_id=<id>", a resumed one logs the same line with
+// "Continuing". Not line-anchored because the marker rides an INFO log
+// line.
 var verboseSessionRe = regexp.MustCompile(
-	`(?i)Created session for non-interactive run session_id=([A-Za-z0-9][A-Za-z0-9_-]+)`,
+	`(?i)(?:Created|Continuing) session for non-interactive run session_id=([A-Za-z0-9][A-Za-z0-9_-]+)`,
 )
+
+// sidecarSessionRe matches the "session: <id>" trailer writeFailureSidecar
+// appends as the last line of a failure sidecar; fully anchored so prose
+// that merely contains those words cannot pass.
+var sidecarSessionRe = regexp.MustCompile(`^session:\s*([A-Za-z0-9][A-Za-z0-9_-]*)$`)
+
+// sidecarSession reads the session id from a failure sidecar body. The
+// executor-owned trailer is trusted over any "session:" text the agent
+// printed earlier (the agent may echo arbitrary content), so lines are
+// scanned from the end. Resumed runs print no Created-session marker,
+// which is exactly why the fallback reuses the ordinary extraction: it
+// still finds the verbose markers on a fresh run and nothing otherwise.
+func sidecarSession(body string) string {
+	lines := strings.Split(body, "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if m := sidecarSessionRe.FindStringSubmatch(strings.TrimSpace(lines[i])); m != nil {
+			return m[1]
+		}
+	}
+
+	return ExtractSessionID(body)
+}
 
 // ReadVerdict returns the structured verdict the agent recorded in the
 // per-run file channel (TQ_RESULT_FILE): the ONE verdict channel since the
