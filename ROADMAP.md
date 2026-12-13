@@ -307,6 +307,26 @@ TODO_LIST.md; shipped work is recorded in CHANGELOG.md and FEATURES.md.
   operator-facing surface beyond the one view, promote a `budget/` facade
   and let cmd/tq delete the twin (type-dupe review 2026-10-05, group 5)
 
+### Crush session resume (2026-12-13 harvest from the session-research status update; long-term fuel, owner approval needed)
+
+- File the upstream crush issues from the research, each diagnosis
+  confirmed against crush's source first: a structured session-id output
+  for `crush run`, a roots-only `crush session list` filter, a local-mode
+  guard against two runs on one session, headless-resume documentation.
+- Measure what a resume costs against a fresh run on a real provider
+  (cached-input price of the restored messages); unmeasured because every
+  live experiment ran on a mock provider.
+- Exercise the TUI resume paths once (`crush -s <hash>`, the resume picker,
+  the child-session resume refusal wording) and record them next to the
+  headless experiments in `docs/research/2026-12-13_09-53_crush-sessions-and-resume.md`.
+- Re-check the resume contract on Windows (same not-found wordings, same
+  cross-process behavior); every live experiment ran on Linux.
+- A context budget for resumes: estimate the restored context's size from
+  the session store before resuming, and go fresh above a threshold.
+- Keep the research note's live experiments reproducible as a checked-in driver once a
+  second consumer needs them (the drivers live under
+  `~/.cache/crush-session-research/exp/`, not checked in).
+
 ## Non-goals
 
 - Becoming a general-purpose workflow engine — task queue + pool, not orchestration
@@ -380,6 +400,10 @@ TODO_LIST.md; shipped work is recorded in CHANGELOG.md and FEATURES.md.
   on this repo intentional/budgeted, or should the pool pause during
   owner-directed windows? Two edits were clobbered by whole-file writers on
   2026-09-11
+
+- Crush session resume go-ahead (routed from `docs/status/2026-12-13_21-08_crush-session-research-status.md` §g): which of the BLOCKED "Crush session resume follow-ups" backlog lines get implemented, and in what order?
+- Crush session resume model policy (routed from `docs/status/2026-12-13_21-08_crush-session-research-status.md` §g): after a rate-limit park, when the project's `.crushrc` switched model during the exhausted window, should a resumed session follow the NEW model or should the queue go fresh?
+- Crush session resume forensics access (routed from `docs/status/2026-12-13_21-08_crush-session-research-status.md` §g): may the 58-session forensics run as a read-only journal query against the pool DB (`/mnt/pool/services/tq/tq.db`)?
 
 ## Deferred-bundle seeds
 
