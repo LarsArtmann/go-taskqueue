@@ -27,13 +27,22 @@
   `check-docs-gates.sh` rc=0 (`10 gate(s), 9 PASS / 1 SKIP / 0 FAIL`),
   `check-todo-list.sh` rc=0, `check-dead-sha-refs.sh` rc=0
   (`2034 baselined, 0 new`), `check-status-index.sh` rc=0.
+- After this report's harvest landed (about 21:40; HEAD had moved to
+  `2925ccb7` through three daemon commits: the pre-flight ledger file, the
+  note's date-line fix, this report): `docs-gates freshness . --land-parity`
+  rc=0 (`27 recorded line(s) ... all landed verbatim`);
+  `check-docs-gates.sh` rc=0 (`10 gate(s), 9 PASS / 1 SKIP / 0 FAIL`);
+  `check-todo-list.sh`, `check-status-index.sh`, `check-dead-sha-refs.sh`,
+  `check-cite-drift.sh` (note and research index),
+  `check-research-note-shape.sh` and `dprint check` on the note: all rc=0.
 - Cleanup: `pgrep -af 'mock.py 51445|exp/supervise.py|exp/server.sock'`
   prints nothing after 21:05.
 
 **What this report did NOT verify:**
 
 - No tq code was changed, so no Go build, test, `ci-local.sh` or
-  `root-gate.sh` run backs this session. Every change is Markdown.
+  `root-gate.sh` run backs this session. Every change is Markdown plus one
+  `.gitignore` line.
 - No real provider was called. What a resume costs against a fresh run
   (cached-input pricing), the TUI resume paths, Windows and multi-user file
   locking are untested (the note's "Not verified" section lists them).
@@ -47,7 +56,9 @@
   default-scope `check-cite-drift.sh` rc=1, `check-tick-claims.sh` rc=1,
   `dprint check` on four docs rc=20.
 - The gates above were not re-run as one full `ci-local.sh` battery after
-  the doc changes; they were run one by one.
+  the doc changes; they were run one by one. `check-tick-claims.sh` was not
+  re-run after landing (it takes about ten minutes, and the new lines tick
+  nothing).
 
 ## Background
 
@@ -200,9 +211,11 @@ Not mine, noticed, not repaired:
   set would have flipped 13 historical items to DRIFT; the pre-flight
   caught it and the lines were reworded. This belongs in the docs-health
   harvest guide, not in this repo's AGENTS.md (size budget).
-- `.docs-gates-preflight.json` (the tool's land-parity ledger) is not
-  git-ignored, and the auto-commit daemon has committed it once before.
-  This session trashes its copy after the parity check.
+- `.docs-gates-preflight.json` (the tool's land-parity ledger) was not
+  git-ignored, and the auto-commit daemon has now committed it twice
+  (once before this session, once at 21:23 as `b0f0e8fe`). This session
+  added one `.gitignore` line for it and cleared the tracked copy with
+  `docs-gates freshness . --clear-stamp`.
 - tq's session-id scrape depends on slog wording (`Created session for
   non-interactive run session_id=`); the verbose regex at
   `internal/executor/result.go:371-372` matches `Created session` only, not
