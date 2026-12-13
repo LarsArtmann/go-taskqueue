@@ -62,6 +62,7 @@ signal (`exec.ExitError`, code −1).
 | `status-loop.sh`          | status sweeper turn                           |
 | `webui.sh`                | serve dashboard + SSE                         |
 | `budget-meter.sh`         | `serve --daily-budget N` live budget meter    |
+| `otel-spans.sh`           | `TQ_OTEL=console` live span export: serve over a scratch journal emits `projectionhost.handle_event` + `projectionhost.drain` + the readmodel projection name on stderr — the F003 waiver-retirement evidence kept reproducible |
 | `worktree.sh`             | `--worktrees` agent branches                  |
 
 ## `crush-server-route.sh` — the L1 client/server seam's wire legs (2026-11-01)
