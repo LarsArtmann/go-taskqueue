@@ -11,6 +11,9 @@ taskid.txt
 /output.json
 # examples/api build artifact (same daemon-sweep class as /examples/embed/embed)
 /examples/api/api
+# docs-gates land-parity ledger: local editor state, never shared (the
+# auto-commit daemon swept one into master, 2026-12-13)
+.docs-gates-preflight.json
 
 # Databases
 *.db
