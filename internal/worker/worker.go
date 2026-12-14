@@ -381,10 +381,20 @@ func judgedFailureEvidence(t task.Task, sink *executor.Sink, execErr error) json
 		_ = json.Unmarshal(raw, &ev)
 	}
 
+	evidence := sink.Failure()
+	// The attempt's session is a journal fact: when the executor's evidence carries none, fill it in from the sink so task.failed names the session even when the executor only called SetSession.
+	if ev.Session == "" {
+		ev.Session = sink.Session()
+
+		if ev.Session != "" {
+			evidence = evidenceWithSession(evidence, ev.Session)
+		}
+	}
+
 	ev.Class = string(executor.ClassifyFailure(execErr))
 	executor.RecordCalibrationFailure(t.Type, t.ID, &ev)
 
-	return stampedFailureEvidence(sink.Failure(), execErr)
+	return stampedFailureEvidence(evidence, execErr)
 }
 
 func stampedFailureEvidence(evidence jsontext.Value, execErr error) jsontext.Value {
@@ -398,6 +408,31 @@ func stampedFailureEvidence(evidence jsontext.Value, execErr error) jsontext.Val
 	}
 
 	fields["class"] = string(executor.ClassifyFailure(execErr))
+
+	out, err := json.Marshal(fields)
+	if err != nil {
+		return evidence // keep the executor's evidence over losing it
+	}
+
+	return jsontext.Value(out)
+}
+
+// evidenceWithSession returns the executor's failure evidence with the
+// given session added. It is called only for a document that carries no
+// session, so the executor's own value is never overwritten; an empty or
+// unparsable document still gains the session, and the class stamp lands
+// on top of the result in stampedFailureEvidence.
+func evidenceWithSession(evidence jsontext.Value, session string) jsontext.Value {
+	var fields map[string]any
+	if len(evidence) > 0 {
+		_ = json.Unmarshal(evidence, &fields) // unparsable: nil map, rebuilt below
+	}
+
+	if fields == nil {
+		fields = map[string]any{}
+	}
+
+	fields["session"] = session
 
 	out, err := json.Marshal(fields)
 	if err != nil {
@@ -753,6 +788,9 @@ func (p *Pool) execute(ctx context.Context, t task.Task, claim queue.Claim) {
 	// Executors can attach structured outcome detail (agent session id,
 	// verify tail) to the sink; successful completions store it.
 	runCtx, sink := executor.NewSink(hbCtx)
+	// The executor's session-retry ladder reads the previous attempt's session id from the journal
+	// facts; the failure sidecar file is only the fallback.
+	runCtx = executor.WithFactTrail(runCtx, p.store)
 	execErr := p.runExecutor(runCtx, t)
 
 	hbCancel()
@@ -771,6 +809,8 @@ func (p *Pool) execute(ctx context.Context, t task.Task, claim queue.Claim) {
 	// Terminal writes (Complete/Fail) use the shutdown-surviving task context,
 	// so a draining task's outcome is never orphaned by the cancelled pool.
 	terminalCtx := ctx
+	// The task.requeued fact carries the attempt's session.
+	terminalCtx = queue.WithRequeueSession(terminalCtx, sink.Session())
 	if execErr == nil {
 		if err := p.persistOutcome(terminalCtx, t.ID, func(c context.Context) error {
 			return p.store.Complete(c, t.ID, claim, sink.Detail())
