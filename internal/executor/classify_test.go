@@ -90,7 +90,7 @@ func TestRetrySessionLadder(t *testing.T) {
 		t.Fatalf("write sidecar: %v", err)
 	}
 
-	if got := retrySession(tk); got != "s_ladder1" {
+	if got := retrySession(context.Background(), tk); got != "s_ladder1" {
 		t.Errorf("retrySession = %q, want s_ladder1 (same_session rung)", got)
 	}
 
