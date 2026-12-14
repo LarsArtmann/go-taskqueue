@@ -156,8 +156,8 @@ type stubProcessEvent struct {
 func makeLifecycleStub(t *testing.T, processLog string) string {
 	t.Helper()
 
-	script := `printf '`+stubEventStart+` %s %s\n' "$$" "$(printf '%s' "$*" | tr '\n' ' ')" >> "`+processLog+`"
-echo '`+seamSessionLine+`'
+	script := `printf '` + stubEventStart + ` %s %s\n' "$$" "$(printf '%s' "$*" | tr '\n' ' ')" >> "` + processLog + `"
+echo '` + seamSessionLine + `'
 is_resume=
 for arg in "$@"; do
 	if [ "$arg" = "--session" ]; then
@@ -165,9 +165,9 @@ for arg in "$@"; do
 	fi
 done
 if [ -z "$is_resume" ]; then
-	sleep `+closeoutHold+`
+	sleep ` + closeoutHold + `
 fi
-printf '`+stubEventEnd+` %s\n' "$$" >> "`+processLog+`"`
+printf '` + stubEventEnd + ` %s\n' "$$" >> "` + processLog + `"`
 
 	return makeStubAgent(t, script)
 }
