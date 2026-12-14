@@ -697,8 +697,8 @@ func retrySession(t task.Task) string {
 // writeFailureSidecar persists a FAILED turn's full output to
 // $TQ_LOG_DIR/<task-id>.log, appending a "session: <id>" trailer when the
 // turn's session is known — the line the session-retry ladder reads on
-// the next claim (retrySession parses it with the same sessionRe as any
-// other session line). The trailer is authoritative for RESUMED runs,
+// the next claim (retrySession reads it through sidecarSession, trailer
+// first, body lines only as the fallback). The trailer is authoritative for RESUMED runs,
 // whose output never re-prints the Created-session line: the executor
 // passes the session it pinned for the run, extraction from the output
 // is only the fresh-run fallback. Absent TQ_LOG_DIR, a missing session,
