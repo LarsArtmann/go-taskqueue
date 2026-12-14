@@ -56,8 +56,20 @@ func TestRunAgentStampsSessionIntoSink(t *testing.T) {
 		// wantEvidence is whether the sink must hold failure evidence naming the session.
 		wantEvidence bool
 	}{
-		{name: "work turn fails", taskID: "seam-sink-work-turn-fails", stubExitCode: 1, wantErr: "agent run failed", wantEvidence: true},
-		{name: "verify fails", taskID: "seam-sink-verify-fails", verify: "false", wantErr: "agent verify failed", wantEvidence: true},
+		{
+			name:         "work turn fails",
+			taskID:       "seam-sink-work-turn-fails",
+			stubExitCode: 1,
+			wantErr:      "agent run failed",
+			wantEvidence: true,
+		},
+		{
+			name:         "verify fails",
+			taskID:       "seam-sink-verify-fails",
+			verify:       "false",
+			wantErr:      "agent verify failed",
+			wantEvidence: true,
+		},
 		{name: "success", taskID: "seam-sink-success"},
 	}
 
@@ -173,7 +185,8 @@ func readStubProcessEvents(t *testing.T, processLog string) ([]stubProcessEvent,
 	for index, text := range strings.SplitSeq(strings.TrimRight(string(raw), "\n"), "\n") {
 		kind, rest, found := strings.Cut(text, " ")
 		if !found || (kind != stubEventStart && kind != stubEventEnd) {
-			t.Fatalf("stub process log line %d is not a start or end event: %q\n%s", index+1, text, raw)
+			t.Fatalf("stub process log line %d is not a start or end event: %q\n%s",
+				index+1, text, raw)
 		}
 
 		event := stubProcessEvent{line: index, kind: kind}
