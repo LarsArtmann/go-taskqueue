@@ -968,9 +968,8 @@ func (e *AgentExecutor) runAgentTurn(
 	// the lost id in the failure sidecar, making every retry hit the
 	// same wall. Exactly ONE fresh fallback per turn, never a loop: drop
 	// --session, run again, and let the fresh run's own session line
-	// drive the close-out and the sidecar. crush exits before any
-	// provider call, so the fallback costs one prompt and never an
-	// attempt.
+	// drive the close-out and the sidecar. The fallback costs one prompt
+	// and never an attempt.
 	if err != nil && p.Session != "" && sessionLost(buf.String()) {
 		lostSession := p.Session
 
