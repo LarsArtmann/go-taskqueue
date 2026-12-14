@@ -1120,7 +1120,7 @@ func (e *AgentExecutor) resumePendingCloseout(
 	p.Session = pending.session
 
 	buf := &bytes.Buffer{}
-	if err := e.runCloseoutTurn(ctx, repoDir, pending.session, id, buf, verdictPath, questionPath); err != nil {
+	if err := e.runCloseoutTurn(ctx, repoDir, pending.session, id, buf, verdictPath, questionPath, p.Model); err != nil {
 		// Same degrade as runCloseoutIfNeeded: the resumed close-out's
 		// session is gone, but the work turn it belongs to already
 		// succeeded, so log the skip and complete the attempt.
@@ -1168,7 +1168,7 @@ func (e *AgentExecutor) runCloseoutIfNeeded(
 	// resumes this session instead of minting a fresh one.
 	p.Session = session
 
-	if err := e.runCloseoutTurn(ctx, repoDir, session, id, buf, verdictPath, questionPath); err != nil {
+	if err := e.runCloseoutTurn(ctx, repoDir, session, id, buf, verdictPath, questionPath, p.Model); err != nil {
 		// A close-out whose session crush no longer has must not fail the
 		// attempt: the work turn already succeeded. Degrade to the same
 		// logged skip as the missing-session-id branch above, and clear
@@ -1216,7 +1216,9 @@ func (e *AgentExecutor) armCloseoutResume(id, repoDir, session string) {
 // runCloseoutTurn runs the second conversation turn (the close-out
 // self-review) in the session the work turn opened, appending its output to
 // buf. Rate-limited close-outs register closeoutPending BEFORE returning
-// the *RateLimitError so the re-claim resumes here.
+// the *RateLimitError so the re-claim resumes here. pinnedModel is the
+// payload model the work turn ran with, if any: the session then already
+// carries that model, so the repo override must not replace it.
 func (e *AgentExecutor) runCloseoutTurn(
 	ctx context.Context,
 	repoDir, session string,
@@ -1224,6 +1226,7 @@ func (e *AgentExecutor) runCloseoutTurn(
 	buf *bytes.Buffer,
 	verdictPath string,
 	questionPath string,
+	pinnedModel string,
 ) error {
 	closeout := strings.ReplaceAll(e.CloseoutPrompt, "{{TASK_ID}}", id.String())
 
@@ -1247,6 +1250,14 @@ func (e *AgentExecutor) runCloseoutTurn(
 	closeoutArgs := []string{"run", closeoutVerb, "--cwd", repoDir}
 	if e.CrushServer != "" {
 		closeoutArgs = append(closeoutArgs, "-H", crushHostFlag(e.CrushServer))
+	}
+
+	// A close-out ALWAYS resumes a session, so it needs the same
+	// .crushrc-model override as any resumed run; but when the work turn
+	// ran with a payload-pinned model the session already carries that
+	// model, and the override would replace it.
+	if pinnedModel == "" {
+		closeoutArgs = append(closeoutArgs, resumeModelArgs(repoDir)...)
 	}
 
 	closeoutArgs = append(closeoutArgs, "--session", session, "--", closeout)
