@@ -243,6 +243,7 @@ var conformanceTests = []struct {
 	{"TestRequeueFactCarriesClass", TestRequeueFactCarriesClass},
 	{"TestRequeueDoesNotBurnAttempts", TestRequeueDoesNotBurnAttempts},
 	{"TestRequeueFactCarriesResumeCloseout", TestRequeueFactCarriesResumeCloseout},
+	{"TestRequeueFactCarriesSession", TestRequeueFactCarriesSession},
 	{"TestRequeueFactCarriesProvider", TestRequeueFactCarriesProvider},
 	{"TestFactsCursorBounded", TestFactsCursorBounded},
 	{"TestLastFactsReturnsTailInAscendingOrder", TestLastFactsReturnsTailInAscendingOrder},
