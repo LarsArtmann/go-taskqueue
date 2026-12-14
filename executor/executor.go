@@ -309,6 +309,9 @@ var (
 	EnrichFailureEvidenceFiles = internalexecutor.EnrichFailureEvidenceFiles
 	SetResultDetail            = internalexecutor.SetResultDetail
 	SetSession                 = internalexecutor.SetSession
+	WithFactTrail             = internalexecutor.WithFactTrail
+	FactTrailFrom             = internalexecutor.FactTrailFrom
+	LastSessionFromTrail      = internalexecutor.LastSessionFromTrail
 	StaleVerifyReasons         = internalexecutor.StaleVerifyReasons
 	SweepSidecars              = internalexecutor.SweepSidecars
 	SweepSidecarsByBytes       = internalexecutor.SweepSidecarsByBytes
