@@ -266,8 +266,27 @@ func TestCloseoutNeverOverlapsWorkTurn(t *testing.T) {
 			len(starts), len(ends), raw)
 	}
 
-	workTurn, closeoutTurn := starts[0], starts[1]
+	// The turns are told apart by what they were launched as, not by log
+	// order: the work turn opens the session (no --session), the close-out
+	// resumes one. Log order would mislabel them exactly when this pin
+	// trips, because an overlapping close-out may be the process that
+	// started first.
+	var workTurn, closeoutTurn stubProcessEvent
 
+	for _, start := range starts {
+		if strings.Contains(start.argv, "--session ") {
+			closeoutTurn = start
+		} else {
+			workTurn = start
+		}
+	}
+
+	if workTurn.kind == "" || closeoutTurn.kind == "" {
+		t.Fatalf("want one fresh work turn and one close-out resuming a session, got:\n%s", raw)
+	}
+
+	// Two distinct processes ran: pids identify them, so the close-out was
+	// a second agent process, not the work turn's.
 	if workTurn.pid == closeoutTurn.pid {
 		t.Fatalf(
 			"the work turn and the close-out must be two distinct processes, both logged pid %s:\n%s",
@@ -297,12 +316,9 @@ func TestCloseoutNeverOverlapsWorkTurn(t *testing.T) {
 		)
 	}
 
-	// The premise of the resume checks below: the work turn OPENED the
-	// session, so the close-out's --session is the work turn's doing.
-	if strings.Contains(workTurn.argv, "--session "+seamSessionID) {
-		t.Fatalf("the work turn must open the session itself, but it was launched as a resume: %q", workTurn.argv)
-	}
-
+	// The close-out answers in the work turn's conversation: it resumes the
+	// session the work turn opened and carries the resolved close-out
+	// prompt.
 	for _, want := range []string{"--session " + seamSessionID, "close out task " + closeoutID} {
 		if !strings.Contains(closeoutTurn.argv, want) {
 			t.Errorf(
