@@ -95,4 +95,6 @@ var (
 	CountStuckRunning         = internalqueue.CountStuckRunning
 	ValidQuestionType         = internalqueue.ValidQuestionType
 	ParseReprioritizeEvidence = internalqueue.ParseReprioritizeEvidence
+	WithRequeueSession        = internalqueue.WithRequeueSession
+	RequeueSessionFrom        = internalqueue.RequeueSessionFrom
 )
