@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -1470,4 +1471,278 @@ func runInOutput(dir, cmdLine string) (string, error) {
 	out, err := cmd.CombinedOutput()
 
 	return string(out), err
+}
+
+// makeSessionLostStub writes the shared stand-in for the session-lost
+// tests: every invocation appends its argv (one element per line) and a
+// lone "---" separator line to argvLog. A run whose argv carries --session
+// answers with crush's padded "Session not found" block (blank lines,
+// space filler, the ERROR banner, the trailing-space padded message) for
+// lostSession and exits 1, exactly as the lipgloss banner reaches stdout;
+// a fresh run prints the Created-session line for freshSession and exits
+// freshExit.
+func makeSessionLostStub(t *testing.T, argvLog, lostSession, freshSession string, freshExit int) string {
+	t.Helper()
+
+	script := `#!/bin/sh
+printf '%s\n' "$@" >> "` + argvLog + `"
+echo '---' >> "` + argvLog + `"
+for arg in "$@"; do
+	if [ "$arg" = "--session" ]; then
+		printf '\n\n        \n   ERROR  \n        \n  Session not found: ` + lostSession + `.                     \n'
+		exit 1
+	fi
+done
+echo 'Created session for non-interactive run session_id=` + freshSession + `'
+exit ` + strconv.Itoa(freshExit) + `
+`
+
+	path := filepath.Join(t.TempDir(), "session-lost-agent")
+	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
+		t.Fatalf("write stub: %v", err)
+	}
+
+	return path
+}
+
+// stubInvocations splits an argv log written by makeSessionLostStub into
+// one block per invocation (the "---" separator lines).
+func stubInvocations(t *testing.T, argvLog string) []string {
+	t.Helper()
+
+	raw, err := os.ReadFile(argvLog)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	invocations := []string{}
+	current := strings.Builder{}
+
+	for line := range strings.SplitSeq(string(raw), "\n") {
+		if line == "---" {
+			invocations = append(invocations, current.String())
+			current.Reset()
+
+			continue
+		}
+
+		current.WriteString(line + "\n")
+	}
+
+	if len(invocations) == 0 {
+		t.Fatalf("argv log %s holds no invocations:\n%s", argvLog, raw)
+	}
+
+	return invocations
+}
+
+// TestSessionLostWorkTurnFallsBackFresh pins the work turn's lost-session
+// fallback: crush exits 1 with "Session not found" BEFORE any provider
+// call, so the executor drops the dead --session pair and re-runs the turn
+// fresh instead of failing the attempt. Exactly one fallback, never a
+// loop, and the fresh invocation carries no session at all.
+func TestSessionLostWorkTurnFallsBackFresh(t *testing.T) {
+	logDir := t.TempDir()
+	t.Setenv("TQ_LOG_DIR", logDir) // isolate from an inherited log dir
+
+	dir := t.TempDir()
+	argvLog := filepath.Join(dir, "argv.log")
+	bin := makeSessionLostStub(t, argvLog, "gone-1", "fresh-1", 0)
+
+	repo := t.TempDir()
+	if err := os.WriteFile(filepath.Join(repo, ".crushrc"), []byte("permissions allow view\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	e := &AgentExecutor{Bin: bin}
+	tk := agentTaskT(t, AgentPayload{Repo: repo, Prompt: "do the work", Session: "gone-1"})
+	tk.ID = task.ID("000001a0sessionlostfresh00000001")
+
+	if err := e.Execute(context.Background(), tk); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	invocations := stubInvocations(t, argvLog)
+	if len(invocations) != 2 {
+		t.Fatalf("want exactly 2 invocations (lost resume + fresh), got %d:\n%v", len(invocations), invocations)
+	}
+
+	if !strings.Contains(invocations[0], "\n--session\ngone-1\n") {
+		t.Fatalf("first invocation must resume gone-1: %q", invocations[0])
+	}
+
+	if strings.Contains(invocations[1], "--session") {
+		t.Fatalf("fresh fallback must run without --session: %q", invocations[1])
+	}
+
+	// The fallback must never be silent: the marker line rides the output
+	// tail into the success sidecar.
+	body, err := os.ReadFile(filepath.Join(logDir, tk.ID.String()+".log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(string(body), "[tq] session gone-1 not found in crush; re-running fresh\n") {
+		t.Fatalf("output must carry the fresh-fallback marker:\n%s", body)
+	}
+}
+
+// TestSessionLostWorkTurnFallbackFailureIsFresh pins the failure shape: a
+// fresh fallback run that ALSO fails fails the attempt as usual, but the
+// argv log proves there was no loop, and the sidecar's trailer names the
+// FRESH run's session: the lost id must never be re-pinned, or the next
+// retry would resume the same missing session forever.
+func TestSessionLostWorkTurnFallbackFailureIsFresh(t *testing.T) {
+	logDir := t.TempDir()
+	t.Setenv("TQ_LOG_DIR", logDir)
+
+	dir := t.TempDir()
+	argvLog := filepath.Join(dir, "argv.log")
+	bin := makeSessionLostStub(t, argvLog, "gone-1", "fresh-2", 2)
+
+	repo := t.TempDir()
+	if err := os.WriteFile(filepath.Join(repo, ".crushrc"), []byte("permissions allow view\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	tk := agentTaskT(t, AgentPayload{Repo: repo, Prompt: "do the work", Session: "gone-1"})
+	tk.ID = task.ID("000001a0sessionlostfail00000001")
+
+	e := &AgentExecutor{Bin: bin}
+	if err := e.Execute(context.Background(), tk); err == nil {
+		t.Fatal("Execute must fail when the fresh fallback run fails too")
+	}
+
+	invocations := stubInvocations(t, argvLog)
+	if len(invocations) != 2 {
+		t.Fatalf("want exactly 2 invocations (one fallback, never a loop), got %d:\n%v", len(invocations), invocations)
+	}
+
+	body, err := os.ReadFile(filepath.Join(logDir, tk.ID.String()+".log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.HasSuffix(string(body), "\nsession: fresh-2\n") {
+		t.Fatalf("failure sidecar must END with the fresh session's trailer, got:\n%s", body)
+	}
+}
+
+// TestRetrySessionPrefersSidecarTrailer pins the trailer-first read: the
+// "session: <id>" line writeFailureSidecar appends at the END of the
+// sidecar is authoritative, and session lines an agent printed into the
+// body are only the fallback.
+func TestRetrySessionPrefersSidecarTrailer(t *testing.T) {
+	t.Setenv("TQ_LOG_DIR", t.TempDir())
+
+	dir := os.Getenv("TQ_LOG_DIR")
+
+	tk := task.Task{ID: task.ID("t-trailer"), Attempts: 1}
+	if err := os.WriteFile(
+		filepath.Join(dir, tk.ID.String()+".log"),
+		[]byte("session: agent-echo\nwork output\nsession: trailer-id\n"),
+		0o644,
+	); err != nil {
+		t.Fatalf("write sidecar: %v", err)
+	}
+
+	if got := retrySession(tk); got != "trailer-id" {
+		t.Fatalf("retrySession = %q, want trailer-id (the trailer at the END of the sidecar wins)", got)
+	}
+
+	tk.Attempts = 2
+	if got := retrySession(tk); got != "" {
+		t.Fatalf("second burned retry: retrySession = %q, want empty (fresh rung)", got)
+	}
+}
+
+// TestCloseoutSessionLostSkipsCloseout pins the close-out degrade: when
+// the session the work turn opened is gone by close-out time, the typed
+// CloseoutSessionLostError degrades to a logged skip instead of failing
+// the attempt the successful work turn already paid for.
+func TestCloseoutSessionLostSkipsCloseout(t *testing.T) {
+	logDir := t.TempDir()
+	t.Setenv("TQ_LOG_DIR", logDir)
+
+	dir := t.TempDir()
+	argvLog := filepath.Join(dir, "argv.log")
+	bin := makeSessionLostStub(t, argvLog, "sess-1", "sess-1", 0)
+
+	repo := t.TempDir()
+	if err := os.WriteFile(filepath.Join(repo, ".crushrc"), []byte("permissions allow view\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	e := &AgentExecutor{Bin: bin, CloseoutPrompt: "close out task {{TASK_ID}}"}
+	tk := agentTaskT(t, AgentPayload{Repo: repo, Prompt: "do the work"})
+	tk.ID = task.ID("000001a0closeoutlostskip000001")
+
+	if err := e.Execute(context.Background(), tk); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	invocations := stubInvocations(t, argvLog)
+	if len(invocations) != 2 {
+		t.Fatalf("want exactly 2 invocations (work + closeout), got %d:\n%v", len(invocations), invocations)
+	}
+
+	if !strings.Contains(invocations[1], "\n--session\nsess-1\n") {
+		t.Fatalf("closeout turn must resume sess-1: %q", invocations[1])
+	}
+
+	// The skip is logged into the output that reaches the evidence.
+	body, err := os.ReadFile(filepath.Join(logDir, tk.ID.String()+".log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(string(body), "[tq] closeout skipped: session sess-1 not found in crush\n") {
+		t.Fatalf("output must carry the closeout-skip marker:\n%s", body)
+	}
+}
+
+// TestSessionLostResumedCloseoutSkipsCloseout pins the RESUMED close-out
+// degrade: a parked close-out whose session crush no longer has logs the
+// skip and completes the attempt instead of failing it, and the paid work
+// turn does NOT re-run.
+func TestSessionLostResumedCloseoutSkipsCloseout(t *testing.T) {
+	logDir := t.TempDir()
+	t.Setenv("TQ_LOG_DIR", logDir)
+
+	dir := t.TempDir()
+	argvLog := filepath.Join(dir, "argv.log")
+	bin := makeSessionLostStub(t, argvLog, "sess-gone", "sess-gone", 0)
+
+	repo := t.TempDir()
+	if err := os.WriteFile(filepath.Join(repo, ".crushrc"), []byte("permissions allow view\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	e := &AgentExecutor{Bin: bin, CloseoutPrompt: "close out task {{TASK_ID}}"}
+	tk := agentTaskT(t, AgentPayload{Repo: repo, Prompt: "do the work"})
+	tk.ID = task.ID("000001a0resumedcloseout0000001")
+
+	e.ParkCloseoutForTest(tk.ID.String(), repo, "sess-gone")
+
+	if err := e.Execute(context.Background(), tk); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	invocations := stubInvocations(t, argvLog)
+	if len(invocations) != 1 {
+		t.Fatalf("resumed closeout must not re-run the work turn, got %d invocations:\n%v", len(invocations), invocations)
+	}
+
+	if !strings.Contains(invocations[0], "\n--session\nsess-gone\n") {
+		t.Fatalf("resumed closeout must resume sess-gone: %q", invocations[0])
+	}
+
+	body, err := os.ReadFile(filepath.Join(logDir, tk.ID.String()+".log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(string(body), "[tq] closeout skipped: session sess-gone not found in crush\n") {
+		t.Fatalf("output must carry the closeout-skip marker:\n%s", body)
+	}
 }
