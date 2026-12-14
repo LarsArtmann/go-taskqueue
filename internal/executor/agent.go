@@ -376,10 +376,6 @@ func (e *AgentExecutor) Execute(ctx context.Context, t task.Task) error {
 
 	output, verdict, err := e.runAgent(runCtx, runDir, &p, t)
 	if err != nil {
-		// The task.failed fact must carry the attempt's session, and the
-		// evidence copy happens inside SetFailureEvidence.
-		SetSession(ctx, sessionForRetry(p.Session, output))
-
 		// Forensics for the task.failed fact: exit code + output tail. The
 		// full output survives in the sidecar only when TQ_LOG_DIR is set,
 		// so the fact carries its own excerpt.
@@ -405,9 +401,6 @@ func (e *AgentExecutor) Execute(ctx context.Context, t task.Task) error {
 
 	verifyOut, err := runVerify(runCtx, t.ID, runDir, &p, e.ReresolveVerify, baseRev)
 	if err != nil {
-		// The task.failed fact must carry the attempt's session, and the
-		// evidence copy happens inside SetVerifyFailureEvidence.
-		SetSession(ctx, sessionForRetry(p.Session, output))
 		SetVerifyFailureEvidence(ctx, verifyOut, err)
 		EnrichFailureEvidenceFiles(ctx, runDir, t.ID)
 
@@ -814,6 +807,10 @@ func resumeModelArgs(repoDir string) []string {
 // resumes the SAME crush session instead of minting a fresh one (the
 // DNS-outage session spam, 2026-11-17: every requeue was a new session).
 // Success keeps recordRunOutcome's sidecar (verify section, no trailer).
+// The turn's session is also stamped into the sink on BOTH outcomes: this
+// is the one seam every agent executor passes, so the worker puts the same
+// id on the task.failed and task.requeued facts that the sidecar trailer
+// carries, whichever executor ran the turn.
 func (e *AgentExecutor) runAgent(
 	ctx context.Context,
 	repoDir string,
@@ -821,8 +818,12 @@ func (e *AgentExecutor) runAgent(
 	t task.Task,
 ) (string, jsontext.Value, error) {
 	output, verdict, err := e.runAgentTurn(ctx, repoDir, p, t)
+
+	session := sessionForRetry(p.Session, output)
+	SetSession(ctx, session)
+
 	if err != nil {
-		writeFailureSidecar(t.ID, output, sessionForRetry(p.Session, output))
+		writeFailureSidecar(t.ID, output, session)
 	}
 
 	return output, verdict, err
