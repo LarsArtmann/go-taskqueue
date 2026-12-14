@@ -308,6 +308,7 @@ var (
 	SetVerifyFailureEvidence   = internalexecutor.SetVerifyFailureEvidence
 	EnrichFailureEvidenceFiles = internalexecutor.EnrichFailureEvidenceFiles
 	SetResultDetail            = internalexecutor.SetResultDetail
+	SetSession                 = internalexecutor.SetSession
 	StaleVerifyReasons         = internalexecutor.StaleVerifyReasons
 	SweepSidecars              = internalexecutor.SweepSidecars
 	SweepSidecarsByBytes       = internalexecutor.SweepSidecarsByBytes
