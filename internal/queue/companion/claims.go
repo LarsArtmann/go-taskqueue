@@ -298,6 +298,7 @@ func Requeue(
 				ResumeCloseout: resumeCloseout,
 				Class:          class,
 				Provider:       provider,
+				Session:        queue.RequeueSessionFrom(ctx),
 			}),
 		})
 	})

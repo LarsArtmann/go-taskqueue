@@ -433,6 +433,12 @@ type RequeueEvidence struct {
 	ResumeCloseout bool   `json:"resume_closeout,omitempty"`
 	Class          string `json:"class,omitempty"`
 	Provider       string `json:"provider,omitempty"`
+	// Session is the crush session the requeued attempt ran in, when the
+	// executor learned one. OPTIONAL: absent when the attempt opened no
+	// session (refused before any run) or when the fact predates the
+	// field; a legacy reader treats an absent key as "unknown" and falls
+	// back to its older source.
+	Session string `json:"session,omitempty"`
 }
 
 // ReprioritizeEvidence is the structured detail on task.reprioritized
