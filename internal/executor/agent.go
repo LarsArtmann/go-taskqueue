@@ -752,6 +752,32 @@ func withoutSessionArg(args []string, session string) []string {
 	return slices.Clone(args)
 }
 
+// resumeModelArgs returns the "--model" (and "--reasoning-effort") flags a
+// RESUMED run needs to honor the repo's CURRENT model choice, or nil when
+// the .crushrc pins none.
+//
+// Why: a RESUMED run (--session <id>) keeps the session's last-attempted
+// model, because crush pins the model to the session's last assistant row,
+// even an error row. So when the owner switches the repo's .crushrc model
+// to escape an exhausted provider window, a resumed run would ignore the
+// switch and hit the same wall, and the flags must ride the command line
+// explicitly. Both flags ride together: a bare --model resets the reasoning
+// effort to the provider default. A FRESH run needs nothing, since crush
+// reads the repo's .crushrc itself.
+func resumeModelArgs(repoDir string) []string {
+	model, effort, ok := RepoCrushModel(repoDir)
+	if !ok {
+		return nil
+	}
+
+	args := []string{"--model", model}
+	if effort != "" {
+		args = append(args, "--reasoning-effort", effort)
+	}
+
+	return args
+}
+
 // runAgent runs one agent turn (work or resumed close-out) and, on any
 // FAILED turn, persists the failure sidecar first: the full output plus
 // the session trailer the session-retry ladder reads on the next claim.
@@ -903,6 +929,12 @@ func (e *AgentExecutor) runAgentTurn(
 
 	if p.Model != "" {
 		args = append(args, "--model", p.Model)
+	} else if p.Session != "" {
+		// Resumed runs must re-pin the repo's CURRENT model: crush keeps
+		// the session's last-attempted model, so the owner's .crushrc
+		// switch out of an exhausted provider would be ignored without
+		// these flags (see resumeModelArgs).
+		args = append(args, resumeModelArgs(repoDir)...)
 	}
 
 	if p.Session != "" {
