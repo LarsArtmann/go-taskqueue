@@ -48,9 +48,23 @@ func TestContractMissingSessionFailsLoudly(t *testing.T) {
 		}
 	}
 
-	// A well-formed but nonexistent session UUID makes crush fail with the
-	// session-not-found error BEFORE any provider call, so no provider or
-	// API key is needed.
+	// crush refuses to start without a configured provider BEFORE it looks the
+	// session up, so the isolated config has to declare a dummy one. Its base
+	// URL uses port 9, which is unroutable on purpose: if a future crush ever
+	// made a provider call on this path, the last output line would change and
+	// the test would fail, which is the wanted signal.
+	const crushrc = `option metrics false
+provider add tqtest --type completions --base-url "http://127.0.0.1:9/v1" --api-key dummy-key
+model add tqtest/m-old --name "M Old" --context-window 200000
+model large tqtest/m-old
+model small tqtest/m-old
+`
+	if err := os.WriteFile(filepath.Join(cfg, "crushrc"), []byte(crushrc), 0o600); err != nil {
+		t.Fatalf("write isolated crushrc: %v", err)
+	}
+
+	// A well-formed but nonexistent session UUID makes crush exit at the
+	// session lookup, BEFORE any provider call.
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 
