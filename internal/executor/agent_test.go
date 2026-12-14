@@ -1662,12 +1662,12 @@ func TestRetrySessionPrefersSidecarTrailer(t *testing.T) {
 		t.Fatalf("write sidecar: %v", err)
 	}
 
-	if got := retrySession(tk); got != "trailer-id" {
+	if got := retrySession(context.Background(), tk); got != "trailer-id" {
 		t.Fatalf("retrySession = %q, want trailer-id (the trailer at the END of the sidecar wins)", got)
 	}
 
 	tk.Attempts = 2
-	if got := retrySession(tk); got != "" {
+	if got := retrySession(context.Background(), tk); got != "" {
 		t.Fatalf("second burned retry: retrySession = %q, want empty (fresh rung)", got)
 	}
 }

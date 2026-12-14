@@ -1,6 +1,7 @@
 package executor
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -79,7 +80,7 @@ func TestRetrySessionLadder(t *testing.T) {
 	tk := task.Task{ID: task.ID("t-ladder"), Attempts: 1}
 
 	// No sidecar yet: the first retry degrades to fresh.
-	if got := retrySession(tk); got != "" {
+	if got := retrySession(context.Background(), tk); got != "" {
 		t.Errorf("no sidecar: retrySession = %q, want empty (fresh)", got)
 	}
 
@@ -95,7 +96,7 @@ func TestRetrySessionLadder(t *testing.T) {
 
 	// From the second BURNED retry on, the ladder goes back to fresh.
 	tk.Attempts = 2
-	if got := retrySession(tk); got != "" {
+	if got := retrySession(context.Background(), tk); got != "" {
 		t.Errorf("second burned retry: retrySession = %q, want empty (fresh rung)", got)
 	}
 
@@ -104,7 +105,7 @@ func TestRetrySessionLadder(t *testing.T) {
 	// resumes the SAME session on every park cycle — an outage must not
 	// mint a fresh session per attempt (2026-11-17 spam).
 	tk.Attempts = 0
-	if got := retrySession(tk); got != "s_ladder1" {
+	if got := retrySession(context.Background(), tk); got != "s_ladder1" {
 		t.Errorf("parked re-claim: retrySession = %q, want s_ladder1 (parks resume the session)", got)
 	}
 }
