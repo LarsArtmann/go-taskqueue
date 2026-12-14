@@ -382,12 +382,15 @@ func judgedFailureEvidence(t task.Task, sink *executor.Sink, execErr error) json
 	}
 
 	evidence := sink.Failure()
-	// The attempt's session is a journal fact: when the executor's evidence carries none, fill it in from the sink so task.failed names the session even when the executor only called SetSession.
+
+	// The attempt's session is a journal fact: when the executor's evidence
+	// carries none it is filled in from the sink, so task.failed names the
+	// session even when the executor only called SetSession.
 	if ev.Session == "" {
 		ev.Session = sink.Session()
 
 		if ev.Session != "" {
-			evidence = evidenceWithSession(evidence, ev.Session)
+			evidence = withEvidenceField(evidence, "session", ev.Session)
 		}
 	}
 
@@ -397,32 +400,21 @@ func judgedFailureEvidence(t task.Task, sink *executor.Sink, execErr error) json
 	return stampedFailureEvidence(evidence, execErr)
 }
 
+// stampedFailureEvidence stamps the retry-taxonomy class of execErr onto
+// the executor's failure evidence.
 func stampedFailureEvidence(evidence jsontext.Value, execErr error) jsontext.Value {
-	var fields map[string]any
-	if len(evidence) > 0 {
-		_ = json.Unmarshal(evidence, &fields) // unparsable → nil map, rebuilt below
-	}
-
-	if fields == nil {
-		fields = map[string]any{}
-	}
-
-	fields["class"] = string(executor.ClassifyFailure(execErr))
-
-	out, err := json.Marshal(fields)
-	if err != nil {
-		return evidence // keep the executor's evidence over losing it
-	}
-
-	return jsontext.Value(out)
+	return withEvidenceField(evidence, "class", string(executor.ClassifyFailure(execErr)))
 }
 
-// evidenceWithSession returns the executor's failure evidence with the
-// given session added. It is called only for a document that carries no
-// session, so the executor's own value is never overwritten; an empty or
-// unparsable document still gains the session, and the class stamp lands
-// on top of the result in stampedFailureEvidence.
-func evidenceWithSession(evidence jsontext.Value, session string) jsontext.Value {
+// withEvidenceField returns the evidence document with one field set or
+// replaced. Decode-remarshal keeps every field the executor set (stage,
+// exit code, tail, verify stage); an empty or unparsable document
+// degrades to one that holds only the field, and a document that cannot
+// be re-marshalled is returned unchanged (the executor's evidence is
+// worth more than the stamp). Callers stamp a session only onto a
+// document that carries none, so the executor's own value is never
+// overwritten.
+func withEvidenceField(evidence jsontext.Value, key, value string) jsontext.Value {
 	var fields map[string]any
 	if len(evidence) > 0 {
 		_ = json.Unmarshal(evidence, &fields) // unparsable: nil map, rebuilt below
@@ -432,7 +424,7 @@ func evidenceWithSession(evidence jsontext.Value, session string) jsontext.Value
 		fields = map[string]any{}
 	}
 
-	fields["session"] = session
+	fields[key] = value
 
 	out, err := json.Marshal(fields)
 	if err != nil {
