@@ -182,14 +182,16 @@ func readStubProcessEvents(t *testing.T, processLog string) ([]stubProcessEvent,
 
 	events := make([]stubProcessEvent, 0, 4) // two processes, two lines each
 
-	for index, text := range strings.SplitSeq(strings.TrimRight(string(raw), "\n"), "\n") {
+	// Every log line is one event, so the events parsed so far are exactly
+	// the lines above this one: their count is the line index.
+	for text := range strings.SplitSeq(strings.TrimRight(string(raw), "\n"), "\n") {
 		kind, rest, found := strings.Cut(text, " ")
 		if !found || (kind != stubEventStart && kind != stubEventEnd) {
 			t.Fatalf("stub process log line %d is not a start or end event: %q\n%s",
-				index+1, text, raw)
+				len(events)+1, text, raw)
 		}
 
-		event := stubProcessEvent{line: index, kind: kind}
+		event := stubProcessEvent{line: len(events), kind: kind}
 		event.pid, event.argv, _ = strings.Cut(rest, " ")
 
 		events = append(events, event)
