@@ -670,6 +670,12 @@ func agentEnv(base []string) []string {
 // Created-session line), and recordRunOutcome's writeOutputSidecar
 // covers the success path. No sidecar, no directory, no id in the body:
 // all degrade to fresh.
+//
+// The read goes through sidecarSession, so the "session: <id>" trailer at
+// the END of the sidecar is authoritative: body lines (a verbose
+// Created/Continuing marker, a "session:" line the agent itself printed)
+// are only the fallback for a sidecar that carries no trailer, and a lost
+// session's id is never re-pinned out of prose.
 func retrySession(t task.Task) string {
 	if t.Attempts > 1 {
 		return "" // fresh: the session had two burned chances — it is the prime suspect
@@ -685,7 +691,7 @@ func retrySession(t task.Task) string {
 		return ""
 	}
 
-	return ExtractSessionID(string(body))
+	return sidecarSession(string(body))
 }
 
 // writeFailureSidecar persists a FAILED turn's full output to
@@ -727,6 +733,23 @@ func sessionForRetry(pinned, output string) string {
 	}
 
 	return ExtractSessionID(output)
+}
+
+// withoutSessionArg returns args without the "--session <session>" pair,
+// as a NEW slice either way: the caller rebinds its argv and must not
+// alias the slice the first run was spawned with. The value must match so
+// only the executor's own pair is dropped, never a prompt that merely
+// contains the word.
+func withoutSessionArg(args []string, session string) []string {
+	if at := slices.Index(args, "--session"); at >= 0 && at+1 < len(args) && args[at+1] == session {
+		without := make([]string, 0, len(args)-2)
+		without = append(without, args[:at]...)
+		without = append(without, args[at+2:]...)
+
+		return without
+	}
+
+	return slices.Clone(args)
 }
 
 // runAgent runs one agent turn (work or resumed close-out) and, on any
@@ -937,6 +960,31 @@ func (e *AgentExecutor) runAgentTurn(
 	}
 
 	_, err := execWithTransientRetry(runOnce)
+
+	// A lost session is not a failed turn: crush answers a resume of a
+	// session it no longer has with "Session not found" and exits 1
+	// BEFORE any provider call, so the identical invocation can never
+	// succeed, and a failed turn here would burn an attempt AND re-pin
+	// the lost id in the failure sidecar, making every retry hit the
+	// same wall. Exactly ONE fresh fallback per turn, never a loop: drop
+	// --session, run again, and let the fresh run's own session line
+	// drive the close-out and the sidecar. crush exits before any
+	// provider call, so the fallback costs one prompt and never an
+	// attempt.
+	if err != nil && p.Session != "" && sessionLost(buf.String()) {
+		lostSession := p.Session
+
+		// The lost run's output (the error block) is dropped, but the
+		// marker line rides the output tail into the evidence: the
+		// fallback must never be silent.
+		buf.Reset()
+		buf.WriteString("[tq] session " + lostSession + " not found in crush; re-running fresh\n")
+		args = withoutSessionArg(args, lostSession)
+		p.Session = ""
+
+		_, err = execWithTransientRetry(runOnce)
+	}
+
 	if err != nil {
 		// The captured output survives the error so the caller can pin the
 		// failure evidence's tail excerpt. The cancelled branch must keep
@@ -1042,6 +1090,16 @@ func (e *AgentExecutor) resumePendingCloseout(
 
 	buf := &bytes.Buffer{}
 	if err := e.runCloseoutTurn(ctx, repoDir, pending.session, id, buf, verdictPath, questionPath); err != nil {
+		// Same degrade as runCloseoutIfNeeded: the resumed close-out's
+		// session is gone, but the work turn it belongs to already
+		// succeeded, so log the skip and complete the attempt.
+		if _, lost := errors.AsType[*CloseoutSessionLostError](err); lost {
+			buf.WriteString("\n[tq] closeout skipped: session " + pending.session + " not found in crush\n")
+			p.Session = ""
+
+			return buf.String(), true, nil
+		}
+
 		return buf.String(), true, err
 	}
 
@@ -1080,6 +1138,18 @@ func (e *AgentExecutor) runCloseoutIfNeeded(
 	p.Session = session
 
 	if err := e.runCloseoutTurn(ctx, repoDir, session, id, buf, verdictPath, questionPath); err != nil {
+		// A close-out whose session crush no longer has must not fail the
+		// attempt: the work turn already succeeded. Degrade to the same
+		// logged skip as the missing-session-id branch above, and clear
+		// the pinned session so no later failure path re-pins the lost id
+		// into the sidecar.
+		if _, lost := errors.AsType[*CloseoutSessionLostError](err); lost {
+			buf.WriteString("\n[tq] closeout skipped: session " + session + " not found in crush\n")
+			p.Session = ""
+
+			return buf.String(), nil
+		}
+
 		return buf.String(), err
 	}
 
@@ -1208,6 +1278,14 @@ func (e *AgentExecutor) runCloseoutTurn(
 			ctx.Err(),
 			tailBytes(buf.Bytes(), 8192),
 		)
+	}
+
+	// The close-out's session is gone (crush exits 1 with "Session not
+	// found" BEFORE any provider call): the work turn already succeeded,
+	// so the typed error lets both callers degrade to a logged skip
+	// instead of burning the attempt on an unresumable conversation.
+	if sessionLost(closeoutBuf.String()) {
+		return &CloseoutSessionLostError{Session: session}
 	}
 
 	if rl := e.rateLimitedTurn("agent closeout", repoDir, err, buf.String()); rl != nil {
