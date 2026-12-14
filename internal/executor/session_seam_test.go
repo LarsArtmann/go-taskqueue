@@ -269,7 +269,11 @@ func TestCloseoutNeverOverlapsWorkTurn(t *testing.T) {
 	workTurn, closeoutTurn := starts[0], starts[1]
 
 	if workTurn.pid == closeoutTurn.pid {
-		t.Fatalf("the work turn and the close-out must be two distinct processes, both logged pid %s:\n%s", workTurn.pid, raw)
+		t.Fatalf(
+			"the work turn and the close-out must be two distinct processes, both logged pid %s:\n%s",
+			workTurn.pid,
+			raw,
+		)
 	}
 
 	workExit, ok := exitEventFor(ends, workTurn.pid)
@@ -285,7 +289,11 @@ func TestCloseoutNeverOverlapsWorkTurn(t *testing.T) {
 		t.Fatalf(
 			"the close-out turn must start only after the work turn's process exited: close-out pid %s started at log line %d, "+
 				"before work pid %s ended at line %d:\n%s",
-			closeoutTurn.pid, closeoutTurn.line+1, workTurn.pid, workExit.line+1, raw,
+			closeoutTurn.pid,
+			closeoutTurn.line+1,
+			workTurn.pid,
+			workExit.line+1,
+			raw,
 		)
 	}
 
@@ -297,8 +305,11 @@ func TestCloseoutNeverOverlapsWorkTurn(t *testing.T) {
 
 	for _, want := range []string{"--session " + seamSessionID, "close out task " + closeoutID} {
 		if !strings.Contains(closeoutTurn.argv, want) {
-			t.Errorf("the close-out turn must resume the work turn's session with the close-out prompt, its argv lacks %q: %q",
-				want, closeoutTurn.argv)
+			t.Errorf(
+				"the close-out turn must resume the work turn's session with the close-out prompt, its argv lacks %q: %q",
+				want,
+				closeoutTurn.argv,
+			)
 		}
 	}
 }
