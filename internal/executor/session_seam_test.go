@@ -156,7 +156,7 @@ type stubProcessEvent struct {
 func makeLifecycleStub(t *testing.T, processLog string) string {
 	t.Helper()
 
-	return makeStubAgent(t, `printf '`+stubEventStart+` %s %s\n' "$$" "$(printf '%s' "$*" | tr '\n' ' ')" >> "`+processLog+`"
+	script := `printf '`+stubEventStart+` %s %s\n' "$$" "$(printf '%s' "$*" | tr '\n' ' ')" >> "`+processLog+`"
 echo '`+seamSessionLine+`'
 is_resume=
 for arg in "$@"; do
@@ -167,7 +167,9 @@ done
 if [ -z "$is_resume" ]; then
 	sleep `+closeoutHold+`
 fi
-printf '`+stubEventEnd+` %s\n' "$$" >> "`+processLog+`"`)
+printf '`+stubEventEnd+` %s\n' "$$" >> "`+processLog+`"`
+
+	return makeStubAgent(t, script)
 }
 
 // readStubProcessEvents parses the lifecycle stub's log in write order. The
