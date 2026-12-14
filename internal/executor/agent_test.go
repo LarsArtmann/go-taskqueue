@@ -48,6 +48,18 @@ func agentTaskT(t *testing.T, p AgentPayload) task.Task {
 	return task.Task{Type: TaskTypeAgent, Payload: payload}
 }
 
+// noGlobalCrushConfig pins the autonomy probe's global-config leg OFF for
+// one test. The probe reads the HOME directory, so on a host that has a
+// user-global crush.json the refusal these tests expect would flip.
+func noGlobalCrushConfig(t *testing.T) {
+	t.Helper()
+
+	restore := userGlobalCrushConfig
+	userGlobalCrushConfig = func() bool { return false }
+
+	t.Cleanup(func() { userGlobalCrushConfig = restore })
+}
+
 func TestAgentExecutorRefusesDirtyTree(t *testing.T) {
 	ctx := context.Background()
 	repo := t.TempDir()
@@ -693,6 +705,8 @@ func TestQuestionRailSkipsSecondOpinionClones(t *testing.T) {
 // never act: yolo requested, but the repo has no project-local crush config
 // to grant permissions.
 func TestAgentExecutorYoloWithoutRepoAutonomyFailsFast(t *testing.T) {
+	noGlobalCrushConfig(t)
+
 	repo := t.TempDir() // no .crushrc, no .crush.json
 	e := &AgentExecutor{Bin: makeStubAgent(t, "echo should-not-run > ran.txt"), Yolo: true}
 
@@ -829,6 +843,8 @@ func TestAgentInputContractMissesArePermanent(t *testing.T) {
 // so the worker requeues without burning an attempt (the human may commit
 // or add a config any minute). A global crush config satisfies the probe.
 func TestAgentDirtyTreeAndAutonomyArePreflight(t *testing.T) {
+	noGlobalCrushConfig(t)
+
 	ctx := context.Background()
 	repo := t.TempDir()
 	setupGitRepo(t, repo)
