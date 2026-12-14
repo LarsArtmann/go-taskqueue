@@ -154,6 +154,12 @@ type FailureEvidence struct {
 	// success path (a refused receipt is evidence of a broken gate contract,
 	// which is exactly what a DLQ autopsy needs).
 	Attestation *VerifyVerdict `json:"attestation,omitempty"`
+	// Session is the crush session the failed attempt ran in, when the
+	// executor learned one. OPTIONAL: absent when the attempt opened no
+	// session (refused before any run) or when the fact predates the
+	// field; a legacy reader treats an absent key as "unknown" and falls
+	// back to its older source (the failure sidecar trailer).
+	Session string `json:"session,omitempty"`
 }
 
 // IsZero reports whether no evidence was recorded — the field-wise zero
@@ -180,6 +186,7 @@ type Sink struct {
 	mu      sync.Mutex
 	detail  jsontext.Value
 	failure jsontext.Value
+	session string
 }
 
 // NewSink returns a context carrying the sink and the sink itself.
@@ -255,6 +262,29 @@ func SetFailureEvidence(ctx context.Context, stage string, err error, tail strin
 	setFailureEvidence(ctx, FailureEvidence{Stage: stage, ExitCode: exitCode(err), Tail: tail})
 }
 
+// SetSession records the crush session the current attempt ran in, so the
+// worker can put it on the task.requeued and task.failed facts. A no-op for
+// an empty session and when the context carries no sink.
+func SetSession(ctx context.Context, session string) {
+	if session == "" {
+		return
+	}
+
+	if sink, ok := ctx.Value(sinkKey{}).(*Sink); ok {
+		sink.mu.Lock()
+		sink.session = session
+		sink.mu.Unlock()
+	}
+}
+
+// Session returns the session SetSession recorded, "" when none.
+func (s *Sink) Session() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.session
+}
+
 // SetVerifyFailureEvidence attaches verify-gate forensics with the death
 // class stamped: Stage "verify" plus VerifyStage (verifyDeathStage's gofmt
 // / test / e2e-timeout / run), so DLQ triage can query the failing stage
@@ -278,11 +308,15 @@ func SetVerifyFailureEvidence(ctx context.Context, out VerifyOutcome, err error)
 
 func setFailureEvidence(ctx context.Context, evidence FailureEvidence) {
 	if s, ok := ctx.Value(sinkKey{}).(*Sink); ok {
-		if raw, merr := json.Marshal(evidence); merr == nil {
-			s.mu.Lock()
-			s.failure = raw
-			s.mu.Unlock()
+		// Copy before the marshal so task.failed carries the attempt's session without a second writer; the executor must call SetSession before the evidence setters.
+		s.mu.Lock()
+		if evidence.Session == "" {
+			evidence.Session = s.session
 		}
+		if raw, merr := json.Marshal(evidence); merr == nil {
+			s.failure = raw
+		}
+		s.mu.Unlock()
 	}
 }
 
