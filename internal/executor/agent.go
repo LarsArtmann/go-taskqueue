@@ -376,6 +376,10 @@ func (e *AgentExecutor) Execute(ctx context.Context, t task.Task) error {
 
 	output, verdict, err := e.runAgent(runCtx, runDir, &p, t)
 	if err != nil {
+		// The task.failed fact must carry the attempt's session, and the
+		// evidence copy happens inside SetFailureEvidence.
+		SetSession(ctx, sessionForRetry(p.Session, output))
+
 		// Forensics for the task.failed fact: exit code + output tail. The
 		// full output survives in the sidecar only when TQ_LOG_DIR is set,
 		// so the fact carries its own excerpt.
@@ -401,6 +405,9 @@ func (e *AgentExecutor) Execute(ctx context.Context, t task.Task) error {
 
 	verifyOut, err := runVerify(runCtx, t.ID, runDir, &p, e.ReresolveVerify, baseRev)
 	if err != nil {
+		// The task.failed fact must carry the attempt's session, and the
+		// evidence copy happens inside SetVerifyFailureEvidence.
+		SetSession(ctx, sessionForRetry(p.Session, output))
 		SetVerifyFailureEvidence(ctx, verifyOut, err)
 		EnrichFailureEvidenceFiles(ctx, runDir, t.ID)
 
@@ -656,29 +663,49 @@ func agentEnv(base []string) []string {
 	return out
 }
 
+// sessionTrailLimit bounds the journal read for the ladder's fact rung:
+// the store returns the MOST RECENT facts in seq order, and the newest
+// requeue or failure is what the ladder needs.
+const sessionTrailLimit = 16
+
 // retrySession is the retry ladder's session rung: a retry resumes the
 // previous attempt's session (paperclip's same_session) so the
 // conversation carries its context. Parks (rate-limit, network outage,
 // owner question, crush-server death) never burn attempts, so a parked
-// task — attempts unchanged — resumes on EVERY re-claim; only from the
+// task, attempts unchanged, resumes on EVERY re-claim; only from the
 // second BURNED retry on does the ladder go fresh (the session itself
-// may be what's sick). The previous attempt's session id comes from the
-// run-output sidecar ($TQ_LOG_DIR/<task-id>.log): deterministic per task
-// id, written on BOTH outcomes now — writeFailureSidecar appends the
-// authoritative "session: <id>" trailer on every failed turn (the
-// trailer is what a RESUMED run leaves: its output never re-prints the
-// Created-session line), and recordRunOutcome's writeOutputSidecar
-// covers the success path. No sidecar, no directory, no id in the body:
-// all degrade to fresh.
+// may be what's sick). Ladder order: payload-pinned session (the caller
+// checks p.Session first) > journal fact > sidecar trailer > fresh.
 //
-// The read goes through sidecarSession, so the "session: <id>" trailer at
-// the END of the sidecar is authoritative: body lines (a verbose
-// Created/Continuing marker, a "session:" line the agent itself printed)
-// are only the fallback for a sidecar that carries no trailer, and a lost
-// session's id is never re-pinned out of prose.
-func retrySession(t task.Task) string {
+// The journal rung reads the task's fact trail through the reader the
+// context carries (WithFactTrail): task.requeued and task.failed facts
+// carry the attempt's session id, and the owner ruled that id must be a
+// journal fact. A read error or a trail where no fact carries a session
+// (legacy facts, or a run killed before anything was written) falls
+// through to the run-output sidecar ($TQ_LOG_DIR/<task-id>.log):
+// deterministic per task id, written on BOTH outcomes now. No sidecar,
+// no directory, no id in the body: all degrade to fresh.
+//
+// The sidecar read goes through sidecarSession, so the "session: <id>"
+// trailer at the END of the sidecar is authoritative: body lines (a
+// verbose Created/Continuing marker, a "session:" line the agent itself
+// printed) are only the fallback for a sidecar that carries no trailer,
+// and a lost session's id is never re-pinned out of prose.
+func retrySession(ctx context.Context, t task.Task) string {
 	if t.Attempts > 1 {
 		return "" // fresh: the session had two burned chances — it is the prime suspect
+	}
+
+	// Journal fact rung: the newest requeue or failure on the trail
+	// outranks the file sidecar. A read error or an empty scan falls
+	// through to the sidecar unchanged.
+	if reader := FactTrailFrom(ctx); reader != nil {
+		trail, err := reader.FactsForTask(ctx, t.ID.String(), sessionTrailLimit)
+		if err == nil {
+			if session := LastSessionFromTrail(trail); session != "" {
+				return session
+			}
+		}
 	}
 
 	dir := os.Getenv("TQ_LOG_DIR")
@@ -866,7 +893,7 @@ func (e *AgentExecutor) runAgentTurn(
 	// Living here (not in Execute) so the second-opinion executors
 	// (review/status/dlqfix/prioritize) inherit the same ladder.
 	if p.Session == "" {
-		p.Session = retrySession(t)
+		p.Session = retrySession(ctx, t)
 	}
 
 	// Provider gate: a sibling task just observed the provider refusing
