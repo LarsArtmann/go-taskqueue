@@ -113,14 +113,14 @@ func TestRecordCalibration(t *testing.T) {
 	t.Run("no log dir writes nothing", func(t *testing.T) {
 		t.Setenv("TQ_LOG_DIR", "")
 
-		recordCalibration("agent", task.ID("000001a0calibrationnologdir00000003"), nil, nil)
+		recordCalibration(nil, "agent", task.ID("000001a0calibrationnologdir00000003"), nil, nil)
 	})
 
 	t.Run("garbage detail keeps the verdict half", func(t *testing.T) {
 		dir := t.TempDir()
 		t.Setenv("TQ_LOG_DIR", dir)
 
-		recordCalibration("review", task.ID("000001a0calibrationgarbagede0000004"),
+		recordCalibration(nil, "review", task.ID("000001a0calibrationgarbagede0000004"),
 			jsontext.Value(`{"verdict":"request_changes"}`), jsontext.Value(`{"unexpected":"shape"}`))
 
 		row := readCalibrationRows(t, dir)[0]
@@ -193,7 +193,7 @@ func TestRecordCalibrationFailure(t *testing.T) {
 		Class:    string(FailureClassEnvironment),
 		ExitCode: 1,
 		Verify:   &VerifyReceipt{Command: "make", RC: 1},
-	})
+	}, nil)
 
 	raw, err := os.ReadFile(filepath.Join(dir, CalibrationDataset))
 	if err != nil {
@@ -220,5 +220,5 @@ func TestRecordCalibrationFailure(t *testing.T) {
 
 	// No log dir: the row is dropped, never an error.
 	t.Setenv("TQ_LOG_DIR", "")
-	RecordCalibrationFailure("agent", task.NewID(), nil)
+	RecordCalibrationFailure("agent", task.NewID(), nil, nil)
 }

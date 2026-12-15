@@ -395,7 +395,7 @@ func judgedFailureEvidence(t task.Task, sink *executor.Sink, execErr error) json
 	}
 
 	ev.Class = string(executor.ClassifyFailure(execErr))
-	executor.RecordCalibrationFailure(t.Type, t.ID, &ev)
+	executor.RecordCalibrationFailure(t.Type, t.ID, &ev, sink)
 
 	return stampedFailureEvidence(evidence, execErr)
 }
