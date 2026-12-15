@@ -25,6 +25,22 @@ const (
 	seamSessionKey = `"session":"` + seamSessionID + `"`
 )
 
+// seamSinkCase is one row of TestRunAgentStampsSessionIntoSink's table.
+type seamSinkCase struct {
+	name string
+	// taskID keeps the per-case sidecar names apart (the subtests share the
+	// isolated log dir).
+	taskID string
+	// stubExitCode is the stub's exit code after it printed the session line.
+	stubExitCode int
+	// verify is the payload's gate; empty leaves a bare repo with nothing to verify.
+	verify string
+	// wantErr is the fragment Execute's error must carry; empty means Execute must pass.
+	wantErr string
+	// wantEvidence is whether the sink must hold failure evidence naming the session.
+	wantEvidence bool
+}
+
 // TestRunAgentStampsSessionIntoSink pins the session seam end to end.
 // runAgent is the ONE seam every agent executor passes, and it stamps the
 // turn's session into the context's sink on both outcomes; the worker then
@@ -35,27 +51,12 @@ const (
 // still carries it, and the two records would disagree. Every case goes
 // through the real Execute with the sink context, so the pin covers the
 // executor's own failure setters, not only the sink.
-//
-//nolint:paralleltest // t.Setenv below: a parallel test must not touch the environment
 func TestRunAgentStampsSessionIntoSink(t *testing.T) {
 	// Same isolation as the session-lost tests: with an inherited log dir
 	// a stale sidecar would turn the fresh work turn into a resumed run.
 	t.Setenv("TQ_LOG_DIR", t.TempDir())
 
-	cases := []struct {
-		name string
-		// taskID keeps the per-case sidecar names apart (the subtests share
-		// the isolated log dir).
-		taskID string
-		// stubExitCode is the stub's exit code after it printed the session line.
-		stubExitCode int
-		// verify is the payload's gate; empty leaves a bare repo with nothing to verify.
-		verify string
-		// wantErr is the fragment Execute's error must carry; empty means Execute must pass.
-		wantErr string
-		// wantEvidence is whether the sink must hold failure evidence naming the session.
-		wantEvidence bool
-	}{
+	cases := []seamSinkCase{
 		{
 			name:         "work turn fails",
 			taskID:       "seam-sink-work-turn-fails",
@@ -75,44 +76,53 @@ func TestRunAgentStampsSessionIntoSink(t *testing.T) {
 
 	for _, testCase := range cases { //nolint:paralleltest // the subtests share the parent's TQ_LOG_DIR isolation
 		t.Run(testCase.name, func(t *testing.T) {
-			stub := makeStubAgent(t, "echo '"+seamSessionLine+"'\nexit "+strconv.Itoa(testCase.stubExitCode))
-			executor := &AgentExecutor{Bin: stub}
-
-			work := agentTaskT(t, AgentPayload{Repo: t.TempDir(), Prompt: "do the work", Verify: testCase.verify})
-			work.ID = task.ID(testCase.taskID)
-
-			ctx, sink := NewSink(context.Background())
-			err := executor.Execute(ctx, work)
-
-			if testCase.wantErr == "" {
-				if err != nil {
-					t.Fatalf("Execute: %v", err)
-				}
-			} else if err == nil || !strings.Contains(err.Error(), testCase.wantErr) {
-				t.Fatalf("Execute error = %v, want an error naming %q", err, testCase.wantErr)
-			}
-
-			if got := sink.Session(); got != seamSessionID {
-				t.Fatalf("sink.Session() = %q, want %q: the worker copies it onto the task facts", got, seamSessionID)
-			}
-
-			raw := sink.Failure()
-			if !testCase.wantEvidence {
-				if raw != nil {
-					t.Fatalf("a passing run must record no failure evidence, got: %s", raw)
-				}
-
-				return
-			}
-
-			if raw == nil {
-				t.Fatal("Execute failed, but the sink holds no failure evidence")
-			}
-
-			if !strings.Contains(string(raw), seamSessionKey) {
-				t.Fatalf("failure evidence must name the turn's session %s, got: %s", seamSessionKey, raw)
-			}
+			runSinkSessionCase(t, testCase)
 		})
+	}
+}
+
+// runSinkSessionCase executes one table row and pins the seam on it: the
+// sink carries the turn's session on every outcome, and only the failing
+// outcomes carry failure evidence, naming that same session.
+func runSinkSessionCase(t *testing.T, testCase seamSinkCase) {
+	t.Helper()
+
+	stub := makeStubAgent(t, "echo '"+seamSessionLine+"'\nexit "+strconv.Itoa(testCase.stubExitCode))
+	executor := &AgentExecutor{Bin: stub}
+
+	work := agentTaskT(t, AgentPayload{Repo: t.TempDir(), Prompt: "do the work", Verify: testCase.verify})
+	work.ID = task.ID(testCase.taskID)
+
+	ctx, sink := NewSink(context.Background())
+	err := executor.Execute(ctx, work)
+
+	if testCase.wantErr == "" {
+		if err != nil {
+			t.Fatalf("Execute: %v", err)
+		}
+	} else if err == nil || !strings.Contains(err.Error(), testCase.wantErr) {
+		t.Fatalf("Execute error = %v, want an error naming %q", err, testCase.wantErr)
+	}
+
+	if got := sink.Session(); got != seamSessionID {
+		t.Fatalf("sink.Session() = %q, want %q: the worker copies it onto the task facts", got, seamSessionID)
+	}
+
+	raw := sink.Failure()
+	if !testCase.wantEvidence {
+		if raw != nil {
+			t.Fatalf("a passing run must record no failure evidence, got: %s", raw)
+		}
+
+		return
+	}
+
+	if raw == nil {
+		t.Fatal("Execute failed, but the sink holds no failure evidence")
+	}
+
+	if !strings.Contains(string(raw), seamSessionKey) {
+		t.Fatalf("failure evidence must name the turn's session %s, got: %s", seamSessionKey, raw)
 	}
 }
 
@@ -225,8 +235,6 @@ func exitEventFor(ends []stubProcessEvent, pid string) (stubProcessEvent, bool) 
 // its own lifecycle, so the log's line order is the order the processes
 // lived; the pin reads it back in order and requires the work process's
 // end line to precede the close-out's start line.
-//
-//nolint:paralleltest // t.Setenv below: a parallel test must not touch the environment
 func TestCloseoutNeverOverlapsWorkTurn(t *testing.T) {
 	// Same isolation as the session-lost tests: with an inherited log dir
 	// a stale sidecar would turn the fresh work turn into a resumed run.
