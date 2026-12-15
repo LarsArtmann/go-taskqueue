@@ -64,6 +64,20 @@ type CalibrationRow struct {
 	// tuning rules can exclude failure outcomes from verdict rates
 	// without a second decoder.
 	Failure *FailureEvidence `json:"failure,omitempty"`
+	// ResumedSession is true when the attempt resumed a previous
+	// attempt's crush session (--session). OPTIONAL: absent means a fresh
+	// run OR a row that predates the field. omitzero, not omitempty:
+	// jsonv2's omitempty drops only len-empty or nil values, so a false
+	// bool would still be written and fresh rows would lose the absent
+	// = fresh-run signal the tuning rules decode.
+	ResumedSession bool `json:"resumed_session,omitzero"`
+	// PriorFirstToken: "yes" when the session the retry ladder picked had
+	// already produced model output before this attempt, "no" when it never
+	// did (such a session is not resumed: the row then says resumed_session
+	// false with prior_first_token "no"), "unknown" when it could not be
+	// read. OPTIONAL: absent when the ladder found no previous session (a
+	// first attempt) and on rows that predate the field.
+	PriorFirstToken string `json:"prior_first_token,omitempty"`
 }
 
 // RecordCalibrationFailure appends ONE verdict-less calibration row for a
@@ -72,18 +86,30 @@ type CalibrationRow struct {
 // FailureEvidence join keys) and the verdict half empty. Best effort like
 // recordCalibration; a nil evidence still writes the row (the class is
 // the join the DLQ autopsy needs, and an evidence-less death is exactly
-// the empty-detail class worth counting).
-func RecordCalibrationFailure(kind string, id task.ID, evidence *FailureEvidence) {
+// the empty-detail class worth counting). The row also carries the
+// attempt's resume shape (resumed session, prior first-token verdict)
+// read from sink, so the resume rule can be tuned per failure class too;
+// a nil sink leaves the fields absent, like a fresh run.
+func RecordCalibrationFailure(kind string, id task.ID, evidence *FailureEvidence, sink *Sink) {
 	dir := os.Getenv("TQ_LOG_DIR")
 	if dir == "" {
 		return
 	}
 
+	var resumed bool
+	var priorFirstToken string
+	if sink != nil {
+		resumed = sink.ResumedSession()
+		priorFirstToken = sink.PriorFirstToken()
+	}
+
 	b, err := json.Marshal(CalibrationRow{
-		TaskID:  id.String(),
-		Kind:    kind,
-		At:      time.Now().UnixMilli(),
-		Failure: evidence,
+		TaskID:          id.String(),
+		Kind:            kind,
+		At:              time.Now().UnixMilli(),
+		Failure:         evidence,
+		ResumedSession:  resumed,
+		PriorFirstToken: priorFirstToken,
 	})
 	if err != nil {
 		return
@@ -127,10 +153,13 @@ const CalibrationDataset = "calibration.jsonl"
 
 // recordCalibration appends ONE calibration row: the raw verdict body
 // joined against the run's registered result detail (decoded through
-// calibrationDetail) and the receipt/attestation join keys. Best-effort
+// calibrationDetail) and the receipt/attestation join keys. When sink is
+// non-nil the row also carries the attempt's resume shape, so the
+// resume-only-when-output rule can be tuned from the dataset; a nil sink
+// (or a fresh run) leaves the fields absent. Best-effort
 // by contract: an unusable log dir, a decode miss or a marshal failure
 // drops the row and never fails the run it observed.
-func recordCalibration(kind string, id task.ID, verdict, detail jsontext.Value) {
+func recordCalibration(sink *Sink, kind string, id task.ID, verdict, detail jsontext.Value) {
 	dir := os.Getenv("TQ_LOG_DIR")
 	if dir == "" {
 		return
@@ -158,6 +187,11 @@ func recordCalibration(kind string, id task.ID, verdict, detail jsontext.Value) 
 		SessionPromptTokens: d.SessionPromptTokens,
 		SessionCompletion:   d.SessionCompletionTokens,
 		PreflightDone:       d.PreflightDone,
+	}
+
+	if sink != nil {
+		row.ResumedSession = sink.ResumedSession()
+		row.PriorFirstToken = sink.PriorFirstToken()
 	}
 
 	b, err := json.Marshal(row)

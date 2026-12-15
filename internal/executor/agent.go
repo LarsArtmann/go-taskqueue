@@ -714,6 +714,30 @@ func retrySession(ctx context.Context, t task.Task) string {
 	return sidecarSession(string(body))
 }
 
+// resumeWithProgress applies the ladder's progress rule to the session
+// the ladder picked. A session that never produced model output is not
+// resumed: crush would run it as a fresh run with the prompt sent twice,
+// so going fresh loses nothing. An unreadable session (no project
+// database, a routed run, a read error) keeps the older behavior and is
+// resumed. Returns the session to resume ("" = fresh) and the progress
+// verdict for the calibration row: "yes", "no" or "unknown" ("" when
+// nothing was resumed).
+func resumeWithProgress(ctx context.Context, repoDir, session string) (resume string, priorFirstToken string) {
+	if session == "" {
+		return "", ""
+	}
+
+	made, known := sessionProgressLookup(ctx, repoDir, session)
+	switch {
+	case !known:
+		return session, "unknown"
+	case made:
+		return session, "yes"
+	default:
+		return "", "no"
+	}
+}
+
 // writeFailureSidecar persists a FAILED turn's full output to
 // $TQ_LOG_DIR/<task-id>.log, appending a "session: <id>" trailer when the
 // turn's session is known — the line the session-retry ladder reads on
@@ -892,10 +916,24 @@ func (e *AgentExecutor) runAgentTurn(
 	// fresh — a session that failed twice on real model failures is
 	// itself the prime suspect. A payload-pinned session always wins.
 	// Living here (not in Execute) so the second-opinion executors
-	// (review/status/dlqfix/prioritize) inherit the same ladder.
+	// (review/status/dlqfix/prioritize) inherit the same ladder. A session
+	// the ladder picks is resumed only when it already made progress
+	// (resumeWithProgress).
+	priorFirstToken := ""
 	if p.Session == "" {
-		p.Session = retrySession(ctx, t)
+		p.Session, priorFirstToken = resumeWithProgress(ctx, repoDir, retrySession(ctx, t))
 	}
+
+	// The calibration row records the attempt's resume shape: whether it
+	// resumed, and the progress verdict of the session the ladder picked.
+	// The verdict is kept even when it sent the attempt fresh, so the
+	// dataset can tell "no previous session" from "the previous session
+	// made no progress" (the two tune the resume rule differently).
+	resumeVerdict := priorFirstToken
+	if p.Session != "" && resumeVerdict == "" {
+		resumeVerdict = "unknown" // pinned session: the ladder's verdict does not apply to it
+	}
+	SetSessionResume(ctx, p.Session != "", resumeVerdict)
 
 	// Provider gate: a sibling task just observed the provider refusing
 	// (429/usage limit). Refuse BEFORE spawning crush — a probe into a
@@ -1570,6 +1608,10 @@ var userGlobalCrushConfig = func() bool {
 
 	return false
 }
+
+// sessionProgressLookup is sessionProgress behind a variable so tests
+// can rule the progress verdict without a crush project database.
+var sessionProgressLookup = sessionProgress
 
 // requireRepoAutonomy refuses when an autonomous run is requested but no
 // crush config could grant permissions — neither repo-local nor user-global.

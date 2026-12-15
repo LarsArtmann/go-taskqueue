@@ -187,6 +187,13 @@ type Sink struct {
 	detail  jsontext.Value
 	failure jsontext.Value
 	session string
+
+	// Resume shape of the current attempt, for the calibration dataset:
+	// the retry ladder may resume a dead attempt's session only when that
+	// session had already produced model output, and the rule is tuned
+	// from data, so every row must know how its attempt was shaped.
+	resumedSession  bool
+	priorFirstToken string
 }
 
 // NewSink returns a context carrying the sink and the sink itself.
@@ -223,7 +230,8 @@ func recordRunOutcome[R any, T interface {
 
 	detail, _ := json.Marshal(result)
 	SetResultDetail(ctx, detail)
-	recordCalibration(kind, id, verdict, detail)
+	sink, _ := ctx.Value(sinkKey{}).(*Sink)
+	recordCalibration(sink, kind, id, verdict, detail)
 }
 
 // finishParsedRun is the shared tail of every closeout-free agent turn:
@@ -283,6 +291,37 @@ func (s *Sink) Session() string {
 	defer s.mu.Unlock()
 
 	return s.session
+}
+
+// SetSessionResume records the shape of the current attempt for the
+// calibration dataset: resumed is true when the turn ran with --session,
+// and priorFirstToken says whether the session the retry ladder picked had
+// already produced model output ("yes"), never did ("no") or could not be
+// read ("unknown"). A no-op without a sink.
+func SetSessionResume(ctx context.Context, resumed bool, priorFirstToken string) {
+	if sink, ok := ctx.Value(sinkKey{}).(*Sink); ok {
+		sink.mu.Lock()
+		sink.resumedSession = resumed
+		sink.priorFirstToken = priorFirstToken
+		sink.mu.Unlock()
+	}
+}
+
+// ResumedSession reports whether the attempt resumed a session.
+func (s *Sink) ResumedSession() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.resumedSession
+}
+
+// PriorFirstToken reports the progress verdict on the session the retry
+// ladder picked: "yes", "no", "unknown", or "" when it picked none.
+func (s *Sink) PriorFirstToken() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.priorFirstToken
 }
 
 // SetVerifyFailureEvidence attaches verify-gate forensics with the death
