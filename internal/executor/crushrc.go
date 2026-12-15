@@ -37,7 +37,7 @@ func RepoCrushModel(repoDir string) (model, effort string, ok bool) {
 
 	inBlock := false
 
-	for _, line := range strings.Split(string(raw), "\n") {
+	for line := range strings.SplitSeq(string(raw), "\n") {
 		trimmed := strings.TrimSpace(line)
 
 		switch trimmed {

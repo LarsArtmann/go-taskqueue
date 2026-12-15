@@ -461,8 +461,8 @@ var sidecarSessionRe = regexp.MustCompile(`^session:\s*([A-Za-z0-9][A-Za-z0-9_-]
 // still finds the verbose markers on a fresh run and nothing otherwise.
 func sidecarSession(body string) string {
 	lines := strings.Split(body, "\n")
-	for i := len(lines) - 1; i >= 0; i-- {
-		if m := sidecarSessionRe.FindStringSubmatch(strings.TrimSpace(lines[i])); m != nil {
+	for _, line := range slices.Backward(lines) {
+		if m := sidecarSessionRe.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
 			return m[1]
 		}
 	}

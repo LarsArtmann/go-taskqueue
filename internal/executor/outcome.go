@@ -163,13 +163,7 @@ func crushSession(ctx context.Context, repoDir, sessionID string) (crushdata.Ses
 // only a finish part (the shape a usage-limit death leaves) is not
 // progress.
 func sessionMadeProgress(messages []crushdata.Message) bool {
-	for _, message := range messages {
-		if assistantMadeProgress(message) {
-			return true
-		}
-	}
-
-	return false
+	return slices.ContainsFunc(messages, assistantMadeProgress)
 }
 
 // assistantMadeProgress is the per-message half of sessionMadeProgress,

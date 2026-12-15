@@ -3,6 +3,7 @@ package executor
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -32,8 +33,8 @@ func sessionLost(output string) bool {
 	cleaned := sessionLostANSI.ReplaceAllString(output, "")
 
 	lines := strings.Split(cleaned, "\n")
-	for i := len(lines) - 1; i >= 0; i-- {
-		trimmed := strings.TrimSpace(lines[i])
+	for _, line := range slices.Backward(lines) {
+		trimmed := strings.TrimSpace(line)
 		if trimmed == "" {
 			continue
 		}
