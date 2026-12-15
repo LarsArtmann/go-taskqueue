@@ -105,13 +105,14 @@ func filesInCommits(ctx context.Context, repoDir string, commits []Commit) []str
 	return files
 }
 
-// crushSession looks the run's crush session up through the local projects
-// registry (projects.json in the global crush data dir) and returns its
-// usage row. Read-only and one-shot: open, read, close.
-func crushSession(ctx context.Context, repoDir, sessionID string) (crushdata.Session, error) {
+// withCrushProjectDB runs one session-scoped read against the repo's
+// project database, opened and closed around the call. The sentinel
+// errors (errDeriveDiscover, errDeriveOpenDB, errDeriveProject) keep
+// their meaning.
+func withCrushProjectDB(ctx context.Context, repoDir string, read func(db *crushdata.DB) error) error {
 	projects, err := crushdata.DiscoverProjects(ctx, crushdata.DiscoverOptions{})
 	if err != nil {
-		return crushdata.Session{}, fmt.Errorf("%w: %w", errDeriveDiscover, err)
+		return fmt.Errorf("%w: %w", errDeriveDiscover, err)
 	}
 
 	for _, project := range projects {
@@ -121,18 +122,96 @@ func crushSession(ctx context.Context, repoDir, sessionID string) (crushdata.Ses
 
 		db, err := crushdata.OpenContext(ctx, project.DataDir)
 		if err != nil {
-			return crushdata.Session{}, fmt.Errorf("%w: %w", errDeriveOpenDB, err)
+			return fmt.Errorf("%w: %w", errDeriveOpenDB, err)
 		}
 
-		session, err := db.Session(ctx, sessionID)
+		readErr := read(db)
 		_ = db.Close()
 
-		if err != nil {
-			return crushdata.Session{}, fmt.Errorf("%w: %w", errDeriveSession, err)
-		}
-
-		return session, nil
+		return readErr
 	}
 
-	return crushdata.Session{}, fmt.Errorf("%w: %s", errDeriveProject, repoDir)
+	return fmt.Errorf("%w: %s", errDeriveProject, repoDir)
+}
+
+// crushSession looks the run's crush session up through the local projects
+// registry (projects.json in the global crush data dir) and returns its
+// usage row. Read-only and one-shot: open, read, close.
+func crushSession(ctx context.Context, repoDir, sessionID string) (crushdata.Session, error) {
+	var session crushdata.Session
+
+	err := withCrushProjectDB(ctx, repoDir, func(db *crushdata.DB) error {
+		found, err := db.Session(ctx, sessionID)
+		if err != nil {
+			return fmt.Errorf("%w: %w", errDeriveSession, err)
+		}
+
+		session = found
+
+		return nil
+	})
+	if err != nil {
+		return crushdata.Session{}, err
+	}
+
+	return session, nil
+}
+
+// sessionMadeProgress reports whether a session ever produced model
+// output: one assistant message with a text, reasoning or tool-call
+// part means the provider spent tokens on it. A message that carries
+// only a finish part (the shape a usage-limit death leaves) is not
+// progress.
+func sessionMadeProgress(messages []crushdata.Message) bool {
+	for _, message := range messages {
+		if assistantMadeProgress(message) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// assistantMadeProgress is the per-message half of sessionMadeProgress,
+// shared with sessionProgress so the iterator path can stop at the first
+// message that counts instead of materializing the whole session.
+func assistantMadeProgress(message crushdata.Message) bool {
+	if message.Role != crushdata.RoleAssistant {
+		return false
+	}
+
+	for _, part := range message.Parts {
+		switch part.(type) {
+		case crushdata.TextPart, crushdata.ReasoningPart, crushdata.ToolCallPart:
+			return true
+		}
+	}
+
+	return false
+}
+
+// sessionProgress is sessionMadeProgress over the repo's project
+// database. known is false when the session cannot be read (no project
+// registered for the repo, no such session, a read error): the caller
+// must then keep its older behavior instead of guessing.
+func sessionProgress(ctx context.Context, repoDir, sessionID string) (made bool, known bool) {
+	err := withCrushProjectDB(ctx, repoDir, func(db *crushdata.DB) error {
+		for message, iterErr := range db.IterMessages(ctx, sessionID) {
+			if iterErr != nil {
+				return iterErr
+			}
+
+			if assistantMadeProgress(message) {
+				made = true
+
+				// Returning nil releases the iterator's rows early:
+				// the session's remainder cannot change the answer.
+				return nil
+			}
+		}
+
+		return nil
+	})
+
+	return made, err == nil
 }
