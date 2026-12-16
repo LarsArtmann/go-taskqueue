@@ -1123,7 +1123,12 @@ func TestKeeperEnv(t *testing.T) {
 		{
 			name: "variables whose name merely starts with a stripped name are kept",
 			base: []string{"CRUSH_SPAWNED_SERVER_X=1", "PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT_EXTRA=y"},
-			want: []string{"CRUSH_SPAWNED_SERVER_X=1", "PATH=/bin", "CRUSH_SERVER_IDLE_TIMEOUT_EXTRA=y", "CRUSH_SERVER_IDLE_TIMEOUT=43200"},
+			want: []string{
+				"CRUSH_SPAWNED_SERVER_X=1",
+				"PATH=/bin",
+				"CRUSH_SERVER_IDLE_TIMEOUT_EXTRA=y",
+				"CRUSH_SERVER_IDLE_TIMEOUT=43200",
+			},
 		},
 		{
 			name: "input slice is unchanged after the call",

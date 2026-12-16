@@ -1245,8 +1245,10 @@ func keeperEnv(base []string) []string {
 		if name == "CRUSH_SPAWNED_SERVER" || name == "CRUSH_SERVER_IDLE_TIMEOUT" {
 			continue
 		}
+
 		env = append(env, entry)
 	}
+
 	return append(env, "CRUSH_SERVER_IDLE_TIMEOUT=43200")
 }
 
