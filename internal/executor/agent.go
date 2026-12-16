@@ -940,6 +940,7 @@ func (e *AgentExecutor) runAgentTurn(
 	if p.Session != "" && resumeVerdict == "" {
 		resumeVerdict = "unknown" // pinned session: the ladder's verdict does not apply to it
 	}
+
 	SetSessionResume(ctx, p.Session != "", resumeVerdict)
 
 	// Provider gate: a sibling task just observed the provider refusing
@@ -1193,12 +1194,22 @@ func (e *AgentExecutor) resumePendingCloseout(
 	p.Session = pending.session
 
 	buf := &bytes.Buffer{}
-	if err := e.runCloseoutTurn(ctx, repoDir, pending.session, id, buf, verdictPath, questionPath, p.Model); err != nil {
+	if err := e.runCloseoutTurn(
+		ctx,
+		repoDir,
+		pending.session,
+		id,
+		buf,
+		verdictPath,
+		questionPath,
+		p.Model,
+	); err != nil {
 		// Same degrade as runCloseoutIfNeeded: the resumed close-out's
 		// session is gone, but the work turn it belongs to already
 		// succeeded, so log the skip and complete the attempt.
 		if _, lost := errors.AsType[*CloseoutSessionLostError](err); lost {
 			buf.WriteString("\n[tq] closeout skipped: session " + pending.session + " not found in crush\n")
+
 			p.Session = ""
 
 			return buf.String(), true, nil
@@ -1249,6 +1260,7 @@ func (e *AgentExecutor) runCloseoutIfNeeded(
 		// into the sidecar.
 		if _, lost := errors.AsType[*CloseoutSessionLostError](err); lost {
 			buf.WriteString("\n[tq] closeout skipped: session " + session + " not found in crush\n")
+
 			p.Session = ""
 
 			return buf.String(), nil

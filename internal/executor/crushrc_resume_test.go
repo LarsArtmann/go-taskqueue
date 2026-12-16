@@ -158,6 +158,7 @@ func TestResumeHonorsRepoCrushModel(t *testing.T) {
 			}
 
 			invocations := stubInvocations(t, argvLog)
+
 			wantInvocations := 1
 			if testCase.closeoutPrompt != "" {
 				wantInvocations = 2

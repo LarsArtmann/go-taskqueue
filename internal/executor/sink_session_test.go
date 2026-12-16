@@ -23,16 +23,19 @@ func TestSinkSessionRoundTrip(t *testing.T) {
 	}
 
 	SetSession(ctx, "sess-1")
+
 	if got := sink.Session(); got != "sess-1" {
 		t.Fatalf("Session() after SetSession = %q, want sess-1", got)
 	}
 
 	SetSession(ctx, "")
+
 	if got := sink.Session(); got != "sess-1" {
 		t.Fatalf("empty SetSession changed the session to %q, want sess-1", got)
 	}
 
 	SetSession(ctx, "sess-2")
+
 	if got := sink.Session(); got != "sess-2" {
 		t.Fatalf("Session() after overwrite = %q, want sess-2", got)
 	}
@@ -62,17 +65,20 @@ func TestFailureEvidenceCarriesSinkSession(t *testing.T) {
 	if err := json.Unmarshal(raw, &decoded); err != nil {
 		t.Fatalf("Unmarshal: %v", err)
 	}
+
 	if decoded.Session != "sess-1" {
 		t.Fatalf("decoded Session = %q, want sess-1", decoded.Session)
 	}
 
 	setFailureEvidence(ctx, FailureEvidence{Stage: "agent", Session: "explicit"})
+
 	if got := string(sink.Failure()); !strings.Contains(got, `"session":"explicit"`) {
 		t.Fatalf("explicit session not kept: %s", got)
 	}
 
 	plainCtx, plainSink := NewSink(context.Background())
 	setFailureEvidence(plainCtx, FailureEvidence{Stage: "agent"})
+
 	if got := string(plainSink.Failure()); strings.Contains(got, "session") {
 		t.Fatalf("evidence without a session emits a session key: %s", got)
 	}
@@ -89,6 +95,7 @@ func TestFailureEvidenceSessionJSONLegacy(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"stage":"agent"}`), &legacy); err != nil {
 		t.Fatalf("Unmarshal: %v", err)
 	}
+
 	if legacy.Session != "" {
 		t.Fatalf("legacy fact Session = %q, want empty", legacy.Session)
 	}

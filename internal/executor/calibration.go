@@ -96,8 +96,11 @@ func RecordCalibrationFailure(kind string, id task.ID, evidence *FailureEvidence
 		return
 	}
 
-	var resumed bool
-	var priorFirstToken string
+	var (
+		resumed         bool
+		priorFirstToken string
+	)
+
 	if sink != nil {
 		resumed = sink.ResumedSession()
 		priorFirstToken = sink.PriorFirstToken()

@@ -31,7 +31,11 @@ func TestSessionLost(t *testing.T) {
 		want bool
 	}{
 		{name: "local wording alone", out: "Session not found: 00000000-0000-4000-8000-000000000000.\n", want: true},
-		{name: "thin client wording alone", out: "Session \"00000000-0000-4000-8000-000000000000\" not found.\n", want: true},
+		{
+			name: "thin client wording alone",
+			out:  "Session \"00000000-0000-4000-8000-000000000000\" not found.\n",
+			want: true,
+		},
 		{name: "observed lipgloss block, local wording", out: lipglossLocal, want: true},
 		{
 			name: "lipgloss block with the message line in color codes",
@@ -44,7 +48,11 @@ func TestSessionLost(t *testing.T) {
 			out:  "INFO  Starting run\nI think this session is broken: Session not found: abc.\ndone, exiting 0\n",
 			want: false,
 		},
-		{name: "ambiguous session is a different failure", out: "session ID 'abc' is ambiguous (2 matches)\n", want: false},
+		{
+			name: "ambiguous session is a different failure",
+			out:  "session ID 'abc' is ambiguous (2 matches)\n",
+			want: false,
+		},
 		{name: "no id after the wording", out: "Session not found\n", want: false},
 		{name: "empty", out: "", want: false},
 		{name: "whitespace only", out: "  \n\t\n  \n", want: false},

@@ -43,9 +43,11 @@ func RepoCrushModel(repoDir string) (model, effort string, ok bool) {
 		switch trimmed {
 		case crushManagedStart:
 			inBlock = true
+
 			continue
 		case crushManagedEnd:
 			inBlock = false
+
 			continue
 		}
 
@@ -65,6 +67,7 @@ func RepoCrushModel(repoDir string) (model, effort string, ok bool) {
 		for fieldIdx := 3; fieldIdx+1 < len(fields); fieldIdx++ {
 			if fields[fieldIdx] == "--reasoning-effort" {
 				effort = fields[fieldIdx+1]
+
 				break
 			}
 		}

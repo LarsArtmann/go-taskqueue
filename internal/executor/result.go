@@ -352,6 +352,7 @@ func setFailureEvidence(ctx context.Context, evidence FailureEvidence) {
 		if evidence.Session == "" {
 			evidence.Session = s.session
 		}
+
 		if raw, merr := json.Marshal(evidence); merr == nil {
 			s.failure = raw
 		}

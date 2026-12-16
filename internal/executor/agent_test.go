@@ -1604,7 +1604,7 @@ func TestSessionLostWorkTurnFallsBackFresh(t *testing.T) {
 }
 
 // TestSessionLostWorkTurnFallbackFailureIsFresh pins the failure shape: a
-// fresh fallback run that ALSO fails fails the attempt as usual, but the
+// fresh fallback run that ALSO fails the attempt as usual, but the
 // argv log proves there was no loop, and the sidecar's trailer names the
 // FRESH run's session: the lost id must never be re-pinned, or the next
 // retry would resume the same missing session forever.
@@ -1746,7 +1746,11 @@ func TestSessionLostResumedCloseoutSkipsCloseout(t *testing.T) {
 
 	invocations := stubInvocations(t, argvLog)
 	if len(invocations) != 1 {
-		t.Fatalf("resumed closeout must not re-run the work turn, got %d invocations:\n%v", len(invocations), invocations)
+		t.Fatalf(
+			"resumed closeout must not re-run the work turn, got %d invocations:\n%v",
+			len(invocations),
+			invocations,
+		)
 	}
 
 	if !strings.Contains(invocations[0], "\n--session\nsess-gone\n") {

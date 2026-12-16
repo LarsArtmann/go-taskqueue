@@ -30,7 +30,9 @@ import (
 func TestContractMissingSessionFailsLoudly(t *testing.T) {
 	binary := os.Getenv("TQ_CRUSH_CONTRACT_BIN")
 	if binary == "" {
-		t.Skip("TQ_CRUSH_CONTRACT_BIN is not set: the crush contract smoke is opt-in, set it to a crush binary to run it")
+		t.Skip(
+			"TQ_CRUSH_CONTRACT_BIN is not set: the crush contract smoke is opt-in, set it to a crush binary to run it",
+		)
 	}
 
 	// Every writable location the child could reach is pointed into a throwaway
@@ -41,6 +43,7 @@ func TestContractMissingSessionFailsLoudly(t *testing.T) {
 	cfg := filepath.Join(root, "cfg")
 	data := filepath.Join(root, "data")
 	state := filepath.Join(root, "state")
+
 	cache := filepath.Join(root, "cache")
 	for _, dir := range []string{home, work, cfg, data, state, cache} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -92,17 +95,29 @@ model small tqtest/m-old
 
 	runErr := cmd.Run()
 	if runErr == nil {
-		t.Fatalf("crush run with a lost session exited 0, want exit 1 before any provider call; output:\n%s", output.String())
+		t.Fatalf(
+			"crush run with a lost session exited 0, want exit 1 before any provider call; output:\n%s",
+			output.String(),
+		)
 	}
+
 	exitErr, ok := errors.AsType[*exec.ExitError](runErr)
 	if !ok {
-		t.Fatalf("crush run with a lost session failed without an exit status: %v; output:\n%s", runErr, output.String())
+		t.Fatalf(
+			"crush run with a lost session failed without an exit status: %v; output:\n%s",
+			runErr,
+			output.String(),
+		)
 	}
+
 	if code := exitErr.ExitCode(); code != 1 {
 		t.Fatalf("crush run with a lost session exited %d, want 1; output:\n%s", code, output.String())
 	}
 
 	if !sessionLost(output.String()) {
-		t.Fatalf("crush's session-not-found wording changed: the last line no longer matches \"Session not found: <id>.\" or \"Session \\\"<id>\\\" not found.\", so sessionlost.go must be re-pinned; output:\n%s", output.String())
+		t.Fatalf(
+			"crush's session-not-found wording changed: the last line no longer matches \"Session not found: <id>.\" or \"Session \\\"<id>\\\" not found.\", so sessionlost.go must be re-pinned; output:\n%s",
+			output.String(),
+		)
 	}
 }

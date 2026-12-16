@@ -23,14 +23,20 @@ func TestSessionMadeProgress(t *testing.T) {
 		{
 			name: "assistant reasoning is progress",
 			messages: []crushdata.Message{
-				{Role: crushdata.RoleAssistant, Parts: []crushdata.Part{crushdata.ReasoningPart{Thinking: "considering"}}},
+				{
+					Role:  crushdata.RoleAssistant,
+					Parts: []crushdata.Part{crushdata.ReasoningPart{Thinking: "considering"}},
+				},
 			},
 			want: true,
 		},
 		{
 			name: "assistant tool call is progress",
 			messages: []crushdata.Message{
-				{Role: crushdata.RoleAssistant, Parts: []crushdata.Part{crushdata.ToolCallPart{Name: "bash", Input: "{}"}}},
+				{
+					Role:  crushdata.RoleAssistant,
+					Parts: []crushdata.Part{crushdata.ToolCallPart{Name: "bash", Input: "{}"}},
+				},
 			},
 			want: true,
 		},

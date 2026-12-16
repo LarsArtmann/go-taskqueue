@@ -35,6 +35,7 @@ func runResumeLadder(t *testing.T, facts []journal.Fact, made, known bool) ([]st
 	sessionProgressLookup = func(_ context.Context, _, _ string) (bool, bool) {
 		return made, known
 	}
+
 	t.Cleanup(func() { sessionProgressLookup = restore })
 
 	sinkCtx, sink := NewSink(context.Background())
@@ -137,6 +138,7 @@ func TestResumeRequiresProgress(t *testing.T) {
 // its verdict, and an unreadable one keeps the older resume behavior.
 func TestResumeWithProgress(t *testing.T) {
 	restore := sessionProgressLookup
+
 	t.Cleanup(func() { sessionProgressLookup = restore })
 
 	for _, testCase := range []struct {

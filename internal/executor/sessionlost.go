@@ -53,5 +53,8 @@ type CloseoutSessionLostError struct {
 }
 
 func (e *CloseoutSessionLostError) Error() string {
-	return fmt.Sprintf("closeout session not found in crush [%s]: the close-out is skipped, the work turn stands", e.Session)
+	return fmt.Sprintf(
+		"closeout session not found in crush [%s]: the close-out is skipped, the work turn stands",
+		e.Session,
+	)
 }

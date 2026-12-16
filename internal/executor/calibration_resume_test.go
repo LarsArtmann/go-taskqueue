@@ -75,7 +75,12 @@ func TestCalibrationRowFreshRunOmitsResumeShape(t *testing.T) {
 
 	for _, row := range rows {
 		if row.ResumedSession || row.PriorFirstToken != "" {
-			t.Fatalf("fresh row %s carries resume shape = %v/%q, want absent", row.Kind, row.ResumedSession, row.PriorFirstToken)
+			t.Fatalf(
+				"fresh row %s carries resume shape = %v/%q, want absent",
+				row.Kind,
+				row.ResumedSession,
+				row.PriorFirstToken,
+			)
 		}
 	}
 
