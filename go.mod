@@ -63,8 +63,8 @@ require (
 	github.com/larsartmann/go-taskqueue/internal/queue/postgresv4 v0.4.3 // indirect
 	github.com/larsartmann/go-taskqueue/internal/queue/sqlitev4 v0.4.3 // indirect
 	github.com/larsartmann/go-taskqueue/internal/retryx v0.4.3 // indirect
-	github.com/larsartmann/templ-components/datastar v1.28.0 // indirect
-	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
+	github.com/larsartmann/templ-components/datastar v1.29.0 // indirect
+	github.com/larsartmann/templ-components/htmx v1.29.0 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/mattn/go-colorable v0.1.16 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
@@ -103,8 +103,8 @@ require (
 
 require (
 	github.com/a-h/templ v0.3.1118
-	github.com/chromedp/cdproto v0.160.1
-	github.com/chromedp/chromedp v0.24.0
+	github.com/chromedp/cdproto v0.161.9
+	github.com/chromedp/chromedp v0.24.8
 	github.com/dustin/go-humanize v1.1.0
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-datastar v0.7.0
@@ -127,9 +127,9 @@ require (
 	github.com/larsartmann/go-taskqueue/internal/testastguard v0.4.3
 	github.com/larsartmann/go-taskqueue/internal/worker v0.4.3
 	github.com/larsartmann/httputil/server_timing v1.0.3
-	github.com/larsartmann/templ-components v1.28.0
-	github.com/larsartmann/templ-components/icons v1.28.0
-	github.com/larsartmann/templ-components/utils v1.28.0
+	github.com/larsartmann/templ-components v1.29.0
+	github.com/larsartmann/templ-components/icons v1.29.0
+	github.com/larsartmann/templ-components/utils v1.29.0
 	golang.org/x/sync v0.25.0
 )
 
