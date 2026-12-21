@@ -41,6 +41,7 @@ type agentPoolOptions struct {
 	owner           string
 	yolo            bool
 	reresolveVerify bool
+	verifyWrapper   string
 	maxPerTick      int
 	batchItems      int
 	effortBudget    int
@@ -125,6 +126,7 @@ type agentPoolFlagVals struct {
 	owner             *string
 	yolo              *bool
 	reresolveVerify   *bool
+	verifyWrapper     *string
 	maxPerTick        *int
 	effortBudget      *int
 	jev               *bool
@@ -224,6 +226,15 @@ func newAgentPoolFlagSet() (*flag.FlagSet, *agentPoolFlagVals) {
 		"reresolve-verify",
 		false,
 		"ignore each payload's enqueue-time verify pin and resolve the gate at claim time (.tq-verify file, then auto-detect): a verify-contract change can no longer fire stale pins at queued tasks (tq doctor --hygiene audits the pins)",
+	)
+	v.verifyWrapper = fs.String(
+		"verify-wrapper",
+		"",
+		"start every verify gate and its baseline probe through this command line: split on whitespace, "+
+			"{task} stands for the task id and for the baseline probe <id>-baseline; the gate's "+
+			"sh -c <verify> follows as its arguments. A pool that bounds its own memory starts a "+
+			"heavy gate outside itself (systemd-run -p MemoryMax=...), so the gate can no longer take "+
+			"the pool down; the gate receives TQ_TASK_ID, TQ_RUN_DIR and TQ_BASE_REV",
 	)
 	v.maxPerTick = fs.Int(
 		"max-per-tick",
@@ -606,6 +617,7 @@ func parseAgentPoolOptions(args []string) (agentPoolOptions, error) {
 		owner:           *v.owner,
 		yolo:            *v.yolo,
 		reresolveVerify: *v.reresolveVerify,
+		verifyWrapper:   *v.verifyWrapper,
 		maxPerTick:      *v.maxPerTick,
 		batchItems:      *v.batchItems,
 		effortBudget:    *v.effortBudget,

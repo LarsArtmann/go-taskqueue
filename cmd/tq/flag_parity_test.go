@@ -130,6 +130,7 @@ func TestAgentPoolOptionsFieldParity(t *testing.T) {
 		"owner":           "owner",
 		"yolo":            "yolo",
 		"reresolveVerify": "reresolve-verify",
+		"verifyWrapper":   "verify-wrapper",
 		"maxPerTick":      "max-per-tick",
 		"batchItems":      "batch-items",
 		"effortBudget":    "effort-budget",

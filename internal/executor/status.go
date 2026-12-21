@@ -173,6 +173,7 @@ func (e *StatusExecutor) Execute(ctx context.Context, t task.Task) error {
 		&AgentPayload{Verify: payload.Verify},
 		false,
 		baseRev,
+		withVerifyWrapper(agent.VerifyWrapper),
 	)
 	if err != nil {
 		// Same forensics as the agent path: a reporter gate that dies after

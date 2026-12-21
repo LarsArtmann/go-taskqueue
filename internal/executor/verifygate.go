@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/larsartmann/go-taskqueue/internal/task"
 )
 
 // VerifyGateClass says WHY a verify gate failed without judging the task:
@@ -135,7 +137,18 @@ func IsEnvironmentalDeath(lastError string) bool {
 // It returns nil when the failure is introduced (counts against the task)
 // or when it cannot be classified (missing baseline, probe infrastructure
 // error) — the caller then keeps the plain verify-failure error.
-func classifyVerifyFailure(ctx context.Context, verify, repoDir, baseRev string, gateErr error, tail string) error {
+//
+// The baseline probe starts through the same wrapper as the run's own gate
+// (wrapper): a pool that bounds the gate bounds its probe too. The probe's
+// {task} word is <id>-baseline, so a wrapper that names a unit per gate
+// gives the two runs two names.
+func classifyVerifyFailure(
+	ctx context.Context,
+	verify, repoDir, baseRev, wrapper string,
+	id task.ID,
+	gateErr error,
+	tail string,
+) error {
 	// A cooperative cancel (worker shutdown, operator cancel) is neither
 	// gate-dead nor gate-slow — it must keep the existing cancelled path
 	// (and must NOT trigger a 30-min baseline probe).
@@ -160,7 +173,7 @@ func classifyVerifyFailure(ctx context.Context, verify, repoDir, baseRev string,
 		return nil
 	}
 
-	class, classified, probeErr := baselineVerify(verify, repoDir, baseRev)
+	class, classified, probeErr := baselineVerify(verify, repoDir, baseRev, id, wrapper)
 	if probeErr != nil || !classified {
 		// Probe infrastructure failed or the baseline passed: the failure
 		// is introduced — never mask the real verify error with a probe
@@ -203,7 +216,7 @@ func bufferedProcessGroup(cmd *exec.Cmd) *bytes.Buffer {
 	return &buf
 }
 
-func baselineVerify(verify, repoDir, baseRev string) (VerifyGateClass, bool, error) {
+func baselineVerify(verify, repoDir, baseRev string, id task.ID, wrapper string) (VerifyGateClass, bool, error) {
 	worktree := filepath.Join(os.TempDir(), fmt.Sprintf("tq-verify-baseline-%d", time.Now().UnixNano()))
 
 	if out, err := gitRun(repoDir, "worktree", "add", "--detach", worktree, baseRev); err != nil {
@@ -218,8 +231,7 @@ func baselineVerify(verify, repoDir, baseRev string) (VerifyGateClass, bool, err
 	probeCtx, cancel := context.WithTimeout(context.Background(), defaultAgentTaskTimeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(probeCtx, "sh", "-c", verify)
-	cmd.Dir = worktree
+	cmd := newBaselineProbeCommand(probeCtx, wrapper, verify, worktree, id, baseRev)
 
 	bufferedProcessGroup(cmd)
 

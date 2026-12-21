@@ -129,7 +129,9 @@ TTL + expiry reclaim. Vocabulary: docs/DOMAIN_LANGUAGE.md.
   ENV-SELF-CONTAINED (verifies carry `GOEXPERIMENT=jsonv2` — agents never
   edit their own gate). Model+effort ONLY in the repo `.crushrc` managed
   block. `--task-closeout` resumes the EXACT session for its a)-g) report
-  (`docs/status/tasks/<ts>_task-<id>.md`).
+  (`docs/status/tasks/<ts>_task-<id>.md`). The gate sees its run (`TQ_TASK_ID`,
+  `TQ_RUN_DIR`, `TQ_BASE_REV`) and may start through `--verify-wrapper` (own
+  cgroup; the baseline probe rides it too).
 - **Derived outcomes**: the queue derives what a run did — commits via ONE
   `Task-Queue-ID` footer as LAST trailer (attribution above it is invisible;
   the hook rejects), files via `git diff-tree`, usage via go-crush-data — never

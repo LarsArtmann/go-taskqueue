@@ -8,6 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **`--verify-wrapper`** (`tq agent-pool`, `tq worker --agents`): start every
+  verify gate, and the baseline probe that re-runs it, through a command line
+  of the pool's choosing (split on whitespace, `{task}` = the task id, the
+  gate's `sh -c <verify>` follows as arguments; the baseline probe's `{task}`
+  word is `<id>-baseline`, so a wrapper that names a unit per gate gives it
+  two names). A pool that bounds its own memory keeps a heavy gate from
+  taking it down
+  (`systemd-run --scope -p MemoryMax=…`). Unset: the gate stays a direct
+  child, as before.
+- **The gate sees the run it judges**: every verify command receives
+  `TQ_TASK_ID`, `TQ_RUN_DIR` and, when the queue has a base for the run,
+  `TQ_BASE_REV`, so a repo's `.tq-verify` can scope itself to the attempt's
+  own diff.
 - **`TQ_OTEL` tracing knob** (`tq serve`/`tq api`): set `TQ_OTEL=console`
   to register global OpenTelemetry providers at bootstrap and export the
   readmodel fold's spans (pretty-printed JSON on stderr) — spans such as

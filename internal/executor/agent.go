@@ -128,6 +128,11 @@ type AgentExecutor struct {
 	// the change (09-39 f3). Default false keeps the payload contract:
 	// file > pin > detect.
 	ReresolveVerify bool
+	// VerifyWrapper starts every gate — the run's own and the baseline probe —
+	// through a command line of the pool's choosing (withVerifyWrapper), so a
+	// pool that bounds its memory can start a heavy gate in a cgroup of its
+	// own. Empty runs the gate as a direct child of the pool.
+	VerifyWrapper string
 	// Worktrees opts the executor into worktree-per-agent delivery: every
 	// agent task runs in a linked checkout on branch tq/<task-id> forked
 	// from HEAD, so the human's WIP never parks the pool and N tasks of one
@@ -399,7 +404,9 @@ func (e *AgentExecutor) Execute(ctx context.Context, t task.Task) error {
 		return &CrushServerDeathError{}
 	}
 
-	verifyOut, err := runVerify(runCtx, t.ID, runDir, &p, e.ReresolveVerify, baseRev)
+	verifyOut, err := runVerify(
+		runCtx, t.ID, runDir, &p, e.ReresolveVerify, baseRev, withVerifyWrapper(e.VerifyWrapper),
+	)
 	if err != nil {
 		SetVerifyFailureEvidence(ctx, verifyOut, err)
 		EnrichFailureEvidenceFiles(ctx, runDir, t.ID)
@@ -1493,6 +1500,9 @@ type VerifyOutcome struct {
 // deadline before a verdict becomes a VerifyGateError — the worker requeues
 // WITHOUT burning an attempt. Only an introduced failure (baseline green,
 // post-attempt red) returns the plain verify-failed error.
+//
+// The gate command receives the run it judges as TQ_TASK_ID, TQ_RUN_DIR and
+// TQ_BASE_REV (newVerifyCommand), and opts may start it through a wrapper.
 func runVerify(
 	ctx context.Context,
 	id task.ID,
@@ -1500,10 +1510,17 @@ func runVerify(
 	p *AgentPayload,
 	reresolve bool,
 	baseRev string,
+	opts ...verifyOption,
 ) (VerifyOutcome, error) {
 	verify := verifyFor(repoDir, p, reresolve)
 	if verify == "" {
 		return VerifyOutcome{}, nil // nothing to verify (unknown stack, no explicit command)
+	}
+
+	var cfg verifyConfig
+
+	for _, opt := range opts {
+		opt(&cfg)
 	}
 
 	// The declarations are captured at GATE time, beside the command that
@@ -1511,8 +1528,7 @@ func runVerify(
 	// re-read after the fact would let the declaration drift into agreement.
 	repoVerify := readTQVerify(repoDir)
 
-	cmd := exec.CommandContext(ctx, "sh", "-c", verify)
-	cmd.Dir = repoDir
+	cmd := newVerifyCommand(ctx, cfg.wrapper, verify, repoDir, id, baseRev)
 
 	buf := bufferedProcessGroup(cmd)
 
@@ -1551,7 +1567,7 @@ func runVerify(
 
 		out := outcome(tail, stage, exitCode(err))
 
-		if gateErr := classifyVerifyFailure(ctx, verify, repoDir, baseRev, err, tail); gateErr != nil {
+		if gateErr := classifyVerifyFailure(ctx, verify, repoDir, baseRev, cfg.wrapper, id, err, tail); gateErr != nil {
 			return out, gateErr
 		}
 

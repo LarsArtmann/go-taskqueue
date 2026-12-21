@@ -61,7 +61,8 @@ const usage = `tq — projects-aware task work queue
 Usage:
   tq enqueue --type TYPE [--project P] [--payload JSON] [--deps id,...] [--priority N]
             [--max-attempts N] [--delay DUR] [--db PATH]
-  tq worker [--concurrency N] [--agents [--yolo] [--reresolve-verify]] [--db PATH] [--store PATH|DSN] [--poll DUR] [--lease DUR]
+  tq worker [--concurrency N] [--agents [--yolo] [--reresolve-verify] [--verify-wrapper CMD]]
+           [--db PATH] [--store PATH|DSN] [--poll DUR] [--lease DUR]
            [--task-timeout DUR] [--alert-url URL [--alert-api-key K]]
   tq harvest --projects-dir DIR [--repos a,b] [--max-per-tick N] [--allow-dirty]
             [--prune-stale] [--dry-run] [--db PATH]
@@ -71,7 +72,7 @@ Usage:
               autonomy + .tq-verify, commits them, previews the harvest,
               then runs agent-pool — or installs the systemd unit)
   tq agent-pool --projects-dir DIR [--repos a,b] [--interval DUR] [--concurrency N]
-               [--yolo] [--reresolve-verify] [--max-per-tick N] [--task-timeout DUR]
+               [--yolo] [--reresolve-verify] [--verify-wrapper CMD] [--max-per-tick N] [--task-timeout DUR]
                [--cqa-url URL [--cqa-owner ID] [--cqa-token T]] [--db PATH] [--store PATH|DSN]
   tq stats [--project P] [--status S] [--daily-budget N] [--read-model] [--since DUR] [--db PATH] [--json]   (--read-model is the default; --read-model=false reads the store; --since adds the windowed session-volume band)
   tq tasks [--project P] [--status S] [--type T] [--since DUR] [--limit N] [--count] [--json] [--db PATH]
@@ -665,6 +666,7 @@ type workerOpts struct {
 	agents          *bool
 	yolo            *bool
 	reresolveVerify *bool
+	verifyWrapper   *string
 	exclusive       *bool
 	projectsDir     *string
 	alertURL        *string
@@ -697,6 +699,14 @@ func newWorkerFlagSet() (*flag.FlagSet, *workerOpts) {
 		"reresolve-verify",
 		false,
 		"with --agents: ignore each payload's enqueue-time verify pin and resolve the gate at claim time (.tq-verify file, then auto-detect) — a verify-contract change can no longer fire stale pins at queued tasks",
+	)
+	o.verifyWrapper = fs.String(
+		"verify-wrapper",
+		"",
+		"with --agents: start every verify gate and its baseline probe through this command line "+
+			"(split on whitespace, {task} = the task id and <id>-baseline for the probe; "+
+			"the gate's sh -c <verify> follows) — a worker that bounds its own memory keeps a "+
+			"heavy gate from taking it down",
 	)
 	o.exclusive = fs.Bool(
 		"project-exclusive",
@@ -739,6 +749,7 @@ func cmdWorker(args []string) error {
 
 	conc, poll, lease, timeout := o.conc, o.poll, o.lease, o.timeout
 	owner, agents, yolo, reresolveVerify := o.owner, o.agents, o.yolo, o.reresolveVerify
+	verifyWrapper := o.verifyWrapper
 	exclusive, projectsDir := o.exclusive, o.projectsDir
 	alertURL, alertKey, alertPoll := o.alertURL, o.alertKey, o.alertPoll
 	once, redact, db, storeVal := o.once, o.redact, o.db, o.store
@@ -773,7 +784,12 @@ func cmdWorker(args []string) error {
 
 		registerAgentExecutors(
 			reg,
-			&executor.AgentExecutor{ProjectsDir: *projectsDir, Yolo: *yolo, ReresolveVerify: *reresolveVerify},
+			&executor.AgentExecutor{
+				ProjectsDir:     *projectsDir,
+				Yolo:            *yolo,
+				ReresolveVerify: *reresolveVerify,
+				VerifyWrapper:   *verifyWrapper,
+			},
 		)
 	}
 
@@ -1192,6 +1208,7 @@ func cmdAgentPool(args []string) error {
 		Yolo:            poolOpts.yolo,
 		MaxConcurrent:   poolOpts.maxAgents,
 		ReresolveVerify: poolOpts.reresolveVerify,
+		VerifyWrapper:   poolOpts.verifyWrapper,
 		Worktrees:       poolOpts.worktrees,
 		CrushServer:     poolOpts.crushServer,
 		// TQ_ASK_DB injection (the dispatched ask channel — see

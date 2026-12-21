@@ -201,6 +201,21 @@ checkbox, commit, never push). The executor enforces the safety rails:
   # in the repo: pin exactly how agents must prove their work
   echo 'go vet ./... && go test ./... -count=1' > .tq-verify
   ```
+- **The gate can run outside the pool** — every gate receives the run it
+  judges (`TQ_TASK_ID`, `TQ_RUN_DIR`, `TQ_BASE_REV`, the last one empty when
+  the queue has no base for the run), so a repo's `.tq-verify` may scope
+  itself to the attempt's own diff; and `--verify-wrapper CMD` starts each
+  gate, and the baseline probe that re-runs it, through `CMD` (split on
+  whitespace, `{task}` = the task id, the gate's `sh -c <verify>` follows as
+  arguments; the baseline probe's `{task}` word is `<id>-baseline`, so a
+  wrapper that names a unit per gate gives it two names). A pool that bounds
+  its own memory keeps a heavy gate from taking it down:
+
+  ```sh
+  # a scope keeps the caller's environment, stdio and exit status
+  --verify-wrapper 'systemd-run --user --scope --quiet --collect \
+    --unit=tq-verify-{task} -p MemoryMax=32G -p MemorySwapMax=0 -p RuntimeMaxSec=45min --'
+  ```
 - **Fail fast, not fail often** — input mistakes (bad payload, missing repo,
   unknown type) are dead-lettered after ONE attempt instead of burning the
   retry budget; environment problems (dirty tree, missing autonomy config)
