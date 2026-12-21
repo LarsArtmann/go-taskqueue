@@ -204,6 +204,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **`scripts/ci-local.sh` could not run on this fleet's Go form**: the
+  battery pinned `GOTOOLCHAIN=go<floor>` from the shared `go` directive,
+  and since the directives returned to minor form (`go 1.27`) that name is
+  not a toolchain ("a language version but not a toolchain version"): every
+  later `go env` printed nothing and the GOROOT probe read that as a
+  half-extracted toolchain, so the battery stopped at 6 seconds. The pin is
+  now taken only from a patch-level floor; a minor-form or unreadable floor
+  falls back to `GOTOOLCHAIN=auto` and says so.
 - **`tq serve` dark-mode + fact-tone contrast**: the detail page's journal
   browser tag rendered the LIGHT info tone in dark mode (blue-700 at
   3.1:1 on the gray-900 pane — an unlayered light-only retune in

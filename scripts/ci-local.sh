@@ -39,13 +39,17 @@ export GOEXPERIMENT=jsonv2
 # the same advisories the pinned CI runner sees (2026-10-25: a bare auto
 # left local govulncheck on the host toolchain and hid the post-fix
 # truth until a manual GOTOOLCHAIN=go1.27.3). Falls back to auto if the
-# floor cannot be read rather than blocking the gate on a broken tree.
+# floor cannot be read, or is minor-form (`go 1.27`, the fleet directive
+# form since 2026-11-24): a toolchain name needs a patch version, and
+# `go1.27` is refused ("a language version but not a toolchain version"),
+# which left every `go env` below empty and the GOROOT probe reading the
+# refusal as a half-extracted toolchain.
 ci_local_floor="$(./scripts/check-toolchain-pins.sh --print-floor 2>/dev/null || true)"
-if [ -n "$ci_local_floor" ]; then
+if [[ "$ci_local_floor" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 	export GOTOOLCHAIN="go$ci_local_floor"
 	echo "GOTOOLCHAIN pinned to go$ci_local_floor (go.mod floor == setup-go pin, one source)"
 else
-	echo "check-toolchain-pins --print-floor returned nothing; falling back to GOTOOLCHAIN=auto" >&2
+	echo "check-toolchain-pins --print-floor gave '${ci_local_floor:-nothing}' (a toolchain name needs major.minor.patch); falling back to GOTOOLCHAIN=auto" >&2
 	export GOTOOLCHAIN=auto
 fi
 
