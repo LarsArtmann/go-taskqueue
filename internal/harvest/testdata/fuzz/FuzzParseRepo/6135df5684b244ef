@@ -1,0 +1,2 @@
+go test fuzz v1
+string("[X]\u06dd\u05fd\u0085\u00850")
