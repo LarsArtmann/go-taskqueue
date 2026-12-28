@@ -163,18 +163,19 @@ CHANGELOG/TODO_LIST gates.
    this session) and consider its shape as the model for enqueue-time finding dedup (row 1651).
 
 ## f) Up to 50 next things (minted subset appended to TODO_LIST, dedup-checked; see the
-   appended block for the 7 survivors — everything below either already has a live row
-   or was judged noise)
 
-1. commit-task.sh `--amend` hint on own-footer HEAD *(minted)*.
-2. tq-bash-guard footer-literal-vs-envelope advisory *(minted)*.
-3. Document the claim-time reviewfix preflight channel *(minted)*.
-4. heal-daemon-sweep nearest-bounded-span mode — BLOCKED on owner span semantics *(minted)*.
+appended block for the 7 survivors — everything below either already has a live row
+or was judged noise)
+
+1. commit-task.sh `--amend` hint on own-footer HEAD _(minted)_.
+2. tq-bash-guard footer-literal-vs-envelope advisory _(minted)_.
+3. Document the claim-time reviewfix preflight channel _(minted)_.
+4. heal-daemon-sweep nearest-bounded-span mode — BLOCKED on owner span semantics _(minted)_.
 5. Push the unpushed CI-cure span so the green-origin-run ticks become observable — BLOCKED
-   on the owner (push forbidden to agents) *(minted)*.
-6. Calibration retention cap value/surface — BLOCKED on owner *(minted)*.
-7. `verify-mismatch` dead-task disposition (requeue/mint vs terminal) — BLOCKED on owner *(minted)*.
-8-50. Already rowed live (verified by grep this session, NOT re-minted): binaryRunner
+   on the owner (push forbidden to agents) _(minted)_.
+6. Calibration retention cap value/surface — BLOCKED on owner _(minted)_.
+7. `verify-mismatch` dead-task disposition (requeue/mint vs terminal) — BLOCKED on owner _(minted)_.
+   8-50. Already rowed live (verified by grep this session, NOT re-minted): binaryRunner
    stderr/timeout diagnostics (49), Sweep gocognit/mint-loop refactor (50), comments-are-claims
    audit (51), docs-gates freshness matcher false-negative (62), scripted-doc-mutation rail (64),
    wire-or-exclude the two smoke-guard orphans, facade-parity pre-commit wiring (1861),

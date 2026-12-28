@@ -25,13 +25,13 @@ The need it would fill — a listing that "can never drift from what is actually
 
 ## 2. Capability inventory (fit)
 
-| Capability | Status | Evidence |
-| --- | --- | --- |
-| Single-declaration route mount + record | 🟡 partial overlap | webui's `routeBindings` slice is the same pattern, test-driven (webui.go:293–313); httpapi's 4 inline routes are small enough to see at a glance |
-| Self-describing `GET /endpoints` (JSON/HTML negotiated) | 🔴 MISSING-BUT-RELEVANT (marginal: 4 routes, documented in ADR-0008) | httpapi.go:195–198 |
-| Drift-proof listing (mount IS the record) | ⚪ N/A (ADR-0008 is the accepted source of truth for the machine API) | docs/adr/0008-http-api.md |
-| Concurrent-safe registry | ⚪ N/A (routes registered once at startup in both tq surfaces) | endpoints/README.md:81–83 |
-| CSP-safe HTML listing | ⚪ N/A (nothing to render) | README:88 |
+| Capability                                              | Status                                                                | Evidence                                                                                                                                         |
+| ------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Single-declaration route mount + record                 | 🟡 partial overlap                                                    | webui's `routeBindings` slice is the same pattern, test-driven (webui.go:293–313); httpapi's 4 inline routes are small enough to see at a glance |
+| Self-describing `GET /endpoints` (JSON/HTML negotiated) | 🔴 MISSING-BUT-RELEVANT (marginal: 4 routes, documented in ADR-0008)  | httpapi.go:195–198                                                                                                                               |
+| Drift-proof listing (mount IS the record)               | ⚪ N/A (ADR-0008 is the accepted source of truth for the machine API) | docs/adr/0008-http-api.md                                                                                                                        |
+| Concurrent-safe registry                                | ⚪ N/A (routes registered once at startup in both tq surfaces)        | endpoints/README.md:81–83                                                                                                                        |
+| CSP-safe HTML listing                                   | ⚪ N/A (nothing to render)                                            | README:88                                                                                                                                        |
 
 ## 3. Findings (buy vs cost)
 

@@ -29,19 +29,19 @@ The tq code each piece would touch — all exist, all ADR-pinned:
 
 ## 2. Capability inventory (fit)
 
-| Capability | Status | Evidence |
-| --- | --- | --- |
-| Service lifecycle + graceful drain | 🟡 partial — runactor + webui.go:596-611 already own exactly this, deliberately framework-free (ADR-0004) | ADR-0004 Decisions:1 |
-| Default middleware stack | ⚪ N/A — the stack's pieces are either ruled against (httputil NOT adopted, AGENTS.md §Relation) or already owned (token gate, CSRF, lockout — see httputil.md review) | docs/review/libs/httputil.md §2 |
-| Health + live health dashboard wiring | 🟡 partial — go-health + go-health-dashboard are ADOPTED at /health inside the token gate | AGENTS.md §Relation (go-health-dashboard ADOPTED) |
-| realtime SSE hub (replay/heartbeat/Last-Event-ID) | 🟡 partial — go-sse Broadcaster already pinned; hub carries watermark IDs (Last-Event-ID semantics preserved); no replay wanted: clients re-snapshot | hub.go:13-57, tailer.go:67-75 |
-| cqrs module | ⚪ N/A — double-wrapping the platform tq already consumes directly (ADR-0019); the proprietary `internal/journal/cqrs` adapter stays read-only | AGENTS.md §Relation (go-cqrs-lite IS the platform) |
-| security module (CSRF/rate-limit/CSP nonce) | ⚪ N/A — same overlap ruled in the httputil review: tq's auth plane is a pinned contract, not a middleware swap | httputil.md §3 |
-| systemd sd_notify module | ⚪ N/A — unit is Type=simple; runactor owns signals | bootstrap.go:39-74 |
-| errorpages / charmbracelet/log / go-error-family | ⚪ N/A — tq uses slog + templ rendering + stdlib errors (erraudit rules legacy shapes; no error-code family) | AGENTS.md erraudit section |
-| docs (OpenAPI/AsyncAPI generation) | ⚪ N/A — the machine API is 4 routes (httpapi.go:195-198), documented in ADR-0008 | httpapi.go:195-198 |
-| otel / flightrecorder | ⚪ N/A — no telemetry pipeline in tq (loopback, single-operator posture) | — |
-| Pure Go, `CGO_ENABLED=0` | compatible — httputil/go-error-family/charmbracelet stack is pure Go; Go floors now align: go.work `go 1.27.4` = tq root go.mod:3 | go-appkit/go.mod, go.work |
+| Capability                                        | Status                                                                                                                                                                 | Evidence                                           |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Service lifecycle + graceful drain                | 🟡 partial — runactor + webui.go:596-611 already own exactly this, deliberately framework-free (ADR-0004)                                                              | ADR-0004 Decisions:1                               |
+| Default middleware stack                          | ⚪ N/A — the stack's pieces are either ruled against (httputil NOT adopted, AGENTS.md §Relation) or already owned (token gate, CSRF, lockout — see httputil.md review) | docs/review/libs/httputil.md §2                    |
+| Health + live health dashboard wiring             | 🟡 partial — go-health + go-health-dashboard are ADOPTED at /health inside the token gate                                                                              | AGENTS.md §Relation (go-health-dashboard ADOPTED)  |
+| realtime SSE hub (replay/heartbeat/Last-Event-ID) | 🟡 partial — go-sse Broadcaster already pinned; hub carries watermark IDs (Last-Event-ID semantics preserved); no replay wanted: clients re-snapshot                   | hub.go:13-57, tailer.go:67-75                      |
+| cqrs module                                       | ⚪ N/A — double-wrapping the platform tq already consumes directly (ADR-0019); the proprietary `internal/journal/cqrs` adapter stays read-only                         | AGENTS.md §Relation (go-cqrs-lite IS the platform) |
+| security module (CSRF/rate-limit/CSP nonce)       | ⚪ N/A — same overlap ruled in the httputil review: tq's auth plane is a pinned contract, not a middleware swap                                                        | httputil.md §3                                     |
+| systemd sd_notify module                          | ⚪ N/A — unit is Type=simple; runactor owns signals                                                                                                                    | bootstrap.go:39-74                                 |
+| errorpages / charmbracelet/log / go-error-family  | ⚪ N/A — tq uses slog + templ rendering + stdlib errors (erraudit rules legacy shapes; no error-code family)                                                           | AGENTS.md erraudit section                         |
+| docs (OpenAPI/AsyncAPI generation)                | ⚪ N/A — the machine API is 4 routes (httpapi.go:195-198), documented in ADR-0008                                                                                      | httpapi.go:195-198                                 |
+| otel / flightrecorder                             | ⚪ N/A — no telemetry pipeline in tq (loopback, single-operator posture)                                                                                               | —                                                  |
+| Pure Go, `CGO_ENABLED=0`                          | compatible — httputil/go-error-family/charmbracelet stack is pure Go; Go floors now align: go.work `go 1.27.4` = tq root go.mod:3                                      | go-appkit/go.mod, go.work                          |
 
 ## 3. Findings (buy vs cost)
 

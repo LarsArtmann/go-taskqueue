@@ -92,10 +92,10 @@ reachable twin, and **every citing report already knew the mapping** — it was
 written as "local X vs origin Y", "X/Y", "rode sweep X" instead of the gate's
 `old→new` form. Resolution was proof, not assertion:
 
-| fork record | proof |
-| --- | --- |
-| `631e7e08→9aea94ee` | `git diff 631e7e08 9aea94ee` → **empty** (identical trees) |
-| `ef3fd1f8→9eaf55d6` | same subject + same tree modulo a later fuzz corpus |
+| fork record         | proof                                                       |
+| ------------------- | ----------------------------------------------------------- |
+| `631e7e08→9aea94ee` | `git diff 631e7e08 9aea94ee` → **empty** (identical trees)  |
+| `ef3fd1f8→9eaf55d6` | same subject + same tree modulo a later fuzz corpus         |
 | `b2c611bb→f0c4560e` | same delta; `f0c4560e` is the commit that ADDed that report |
 
 Repaired in `631e7e08→9aea94ee`, `ef3fd1f8→9eaf55d6`, `b2c611bb→f0c4560e` at
@@ -105,23 +105,23 @@ rows ticked with DONE notes). `check-dead-sha-refs.sh` rc=0
 
 ### a4. Full battery green, with a receipt
 
-| gate | receipt |
-| --- | --- |
-| `ci-local.sh` | **rc=0**, 450 `==` steps, `ALL CI GATES GREEN — this exact tree is what CI will see` |
-| `scripts/smoke/worktree.sh` | rc=0 (standalone + twice inside ci-local) |
-| `check-daemon-attribution.sh` | rc=0 `ok (1580 baselined, 0 new)`; self-test 13/13 |
-| `audit-daemon-attribution.sh --self-test` | 17/17 |
-| `check-dead-sha-refs.sh` | rc=0 (1752 baselined, 0 new) |
-| `check-script-syntax.sh` | 127 checks, shellcheck 0 findings |
-| `check-fixture-attribution.sh` | 82 heredocs, all `pins:`-attributed |
-| `check-smoke-coverage.sh` | 31 legs indexed, 0 unindexed |
-| `check-guard-wiring.sh` | 88 scripts wired, 0 orphaned |
-| `check-doc-refs.sh` / `check-status-index.sh` / `check-todo-list.sh` | rc=0 each |
-| `check-agents-size.sh` | 24398/24400 B |
-| `check-mirror-clones.sh` | 0 cross-backend clone groups |
-| `scripts/fuzz/nightly.sh` | rc=0, 443→464 seeds, 20 committed in `37abcc78` |
-| `nix build .#checks.x86_64-linux.{treefmt,module-eval,version-sync,format}` | rc=0 ×4 |
-| CI | run **41359093781** on `4c84be60` **success**; run **41360408738** on `38f745e2` **success** |
+| gate                                                                        | receipt                                                                                      |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `ci-local.sh`                                                               | **rc=0**, 450 `==` steps, `ALL CI GATES GREEN — this exact tree is what CI will see`         |
+| `scripts/smoke/worktree.sh`                                                 | rc=0 (standalone + twice inside ci-local)                                                    |
+| `check-daemon-attribution.sh`                                               | rc=0 `ok (1580 baselined, 0 new)`; self-test 13/13                                           |
+| `audit-daemon-attribution.sh --self-test`                                   | 17/17                                                                                        |
+| `check-dead-sha-refs.sh`                                                    | rc=0 (1752 baselined, 0 new)                                                                 |
+| `check-script-syntax.sh`                                                    | 127 checks, shellcheck 0 findings                                                            |
+| `check-fixture-attribution.sh`                                              | 82 heredocs, all `pins:`-attributed                                                          |
+| `check-smoke-coverage.sh`                                                   | 31 legs indexed, 0 unindexed                                                                 |
+| `check-guard-wiring.sh`                                                     | 88 scripts wired, 0 orphaned                                                                 |
+| `check-doc-refs.sh` / `check-status-index.sh` / `check-todo-list.sh`        | rc=0 each                                                                                    |
+| `check-agents-size.sh`                                                      | 24398/24400 B                                                                                |
+| `check-mirror-clones.sh`                                                    | 0 cross-backend clone groups                                                                 |
+| `scripts/fuzz/nightly.sh`                                                   | rc=0, 443→464 seeds, 20 committed in `37abcc78`                                              |
+| `nix build .#checks.x86_64-linux.{treefmt,module-eval,version-sync,format}` | rc=0 ×4                                                                                      |
+| CI                                                                          | run **41359093781** on `4c84be60` **success**; run **41360408738** on `38f745e2` **success** |
 
 `gosec` and `erraudit` ran inside `ci-local` (both green); they were the two
 owed gates from the previous report, now covered.
@@ -421,9 +421,9 @@ All inherited from §f of the 22:00 report and still valid, none attempted:
    hex task per owner session, the class should be deleted and the session
    should `tq enqueue` one — that is a workflow decision, not a code one.
 
-*(Still open from the previous report and NOT re-asked here: the trust tier
+_(Still open from the previous report and NOT re-asked here: the trust tier
 A/B/C recommendation at `docs/planning/2026-11-01_21-05_trust-tier-ruling-brief.md`
-— option A, no stored tier, remains my recommendation.)*
+— option A, no stored tier, remains my recommendation.)_
 
 ---
 
@@ -448,16 +448,16 @@ was to make claims checkable, not to make them look clean.
 
 **Gate state at close (measured, and it moved while I measured it):**
 
-| check | 00:32 result |
-| --- | --- |
-| `check-doc-refs.sh` | ok |
-| `check-todo-list.sh` | ok |
-| `check-research-note-shape.sh` | ok |
-| `check-daemon-attribution.sh` | ok (1580 baselined, 0 new) |
-| `check-agents-size.sh` / `check-mirror-clones.sh` / `check-guard-wiring.sh` | ok / 0 groups / 88 wired |
-| `check-status-index.sh` | ok (was rc=1 at 00:29 on a concurrent report's header, which its author fixed at 00:31) |
-| `check-dead-sha-refs.sh` | **rc=1 at 00:32** — but only on a fresh (now-unreachable) sha inside the concurrent session's `2026-11-02_00-25_battery-tail-heal-drifts-citation-peer-closed-green.md:11` and its index row; that file is its author's live work (mtime 00:31:03), and repairing it from here would race the writer |
-| `ci-local.sh` | rc=0 earlier on this tree minus this report |
+| check                                                                       | 00:32 result                                                                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check-doc-refs.sh`                                                         | ok                                                                                                                                                                                                                                                                                                   |
+| `check-todo-list.sh`                                                        | ok                                                                                                                                                                                                                                                                                                   |
+| `check-research-note-shape.sh`                                              | ok                                                                                                                                                                                                                                                                                                   |
+| `check-daemon-attribution.sh`                                               | ok (1580 baselined, 0 new)                                                                                                                                                                                                                                                                           |
+| `check-agents-size.sh` / `check-mirror-clones.sh` / `check-guard-wiring.sh` | ok / 0 groups / 88 wired                                                                                                                                                                                                                                                                             |
+| `check-status-index.sh`                                                     | ok (was rc=1 at 00:29 on a concurrent report's header, which its author fixed at 00:31)                                                                                                                                                                                                              |
+| `check-dead-sha-refs.sh`                                                    | **rc=1 at 00:32** — but only on a fresh (now-unreachable) sha inside the concurrent session's `2026-11-02_00-25_battery-tail-heal-drifts-citation-peer-closed-green.md:11` and its index row; that file is its author's live work (mtime 00:31:03), and repairing it from here would race the writer |
+| `ci-local.sh`                                                               | rc=0 earlier on this tree minus this report                                                                                                                                                                                                                                                          |
 
 Every gate that reads a file THIS window wrote is green. The one red at 00:32 is
 another window's heal residue, which is exactly the class this session spent its

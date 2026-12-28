@@ -187,43 +187,43 @@ re-research of unrelated subsystems.
 
 ## f) Top ~35 things to get done next (session-grounded, sorted by impact; beyond ~25 these are brainstorm/ROADMAP fuel per the skill)
 
-| # | item | impact | effort |
-| --- | --- | --- | --- |
-| 1 | Run full `scripts/ci-local.sh` on the folded tree | high | M |
-| 2 | `git log` citations for the 2 hidden mirrors; then home in companion (accepts-≈-0 ruling) or baseline with provenance | high | M |
-| 3 | `lint-baseline.sh --check --clean-cache` growth check over the sweep's diff | med | S |
-| 4 | gosec triage over `internal/slogcapture` | med | S |
-| 5 | Owner ruling → build the art-dupl accept-list gate (`baseline`/`check` in ci-local) from this sweep's hash table | high | M |
-| 6 | Machine-readable accept table (hash+class+verdict) committed under docs/ | med | S |
-| 7 | Row 761: repoint hardcoded art-dupl invocations at `scripts/art-dupl.json` | med | S |
-| 8 | Row 1812: pin `--suggest-generics` in AGENTS prose (prune 100+ bytes elsewhere first — only 10 B headroom) | med | S |
-| 9 | Monthly status-index digest ritual (405/400 warning is live) | med | M |
-| 10 | Root-cause `open dev.mod` line in test-cmd-tq.sh output (expected chatter vs bug) | low | S |
-| 11 | Wire the css-regen-after-daemon-fold lesson into AGENTS convention line or a script guard | med | S |
-| 12 | `-t 1 --min-tokens 3` experiment; quantify the floor's effect on the idiom tail | low | S |
-| 13 | art-dupl #9 upstream tracking → retire HTML-comment directives in fragments.templ when fixed | low | S |
-| 14 | Directive-class → ruling-doc ledger table under docs/ (prior open row) | med | M |
-| 15 | Decide `tq verdict` policy for interactive sweeps (see question 3) | med | S |
-| 16 | Re-verify the 5 canonical accept classes after the next behavior-change wave (sweep cadence precedent: `-t 3` after behavior changes) | med | M |
-| 17 | conform suite: extract skip guards (`testing.Short` ×2, postgres-spike skip ×2) if a third appears (accepted class today) | low | S |
-| 18 | calibration_read map-init guard twin — revisit at third site | low | S |
-| 19 | postgresv4 same-file open-error-wrap pair — fold into the adapter-delegator home at next adapter touch | low | S |
-| 20 | Excerpt/payloadOrEmpty fallback pair — revisit only if literals converge | low | S |
-| 21 | defaultDB/parkBy env-fallback shape — a shared envx helper candidate at third occurrence | low | S |
-| 22 | templ `tq-panel` Table twins — revisit during the next webui table touch | low | M |
-| 23 | Add the `-c scripts/art-dupl.json` canonical invocation to AGENTS Commands block (byte budget again) | low | S |
-| 24 | Run `check-dead-exports.sh --self-test` variant once to pin gate behavior for interface-only methods (slogcapture pattern) | low | S |
-| 25 | Annotate the 21-01 sweep report if/when items 1-4 above change its §d scope claims (docs-health ANNOTATE, never rewrite) | low | S |
-| 26 | Bake the `-t 1` tail classes into the dedup ledger doc so the next sweep triages by lookup, not re-reading | med | M |
-| 27 | Verify `TestAgentsDocSizeGuard` failure message top-sections output still names the right prune targets after this session's rewrite | low | S |
-| 28 | Sweep the LSP baseline: the `dupl` pair in dlqfix sweep_test 1257/1294 (sibling refusal-gate pins) — table-drive them or directive them at next dlqfix test touch | low | S |
-| 29 | Ask upstream art-dupl for per-group suppression reasons in `--json` (this session bisected hashes by hand — prior upstream-feedback row still open) | med | S |
-| 30 | Consider `"minTokens"`/`"minLines"` in scripts/art-dupl.json as the governed floor once question 1 is answered | low | S |
-| 31 | Re-run the full `-t 1` scan after the mirror row lands (set-diff against `.crush/shell-output/dedup-t1-after.json`) | low | S |
-| 32 | Move `.crush/shell-output/dedup-*.json` scan artifacts into an evidence archive if they're worth keeping (check-ghost-archives gate first) | low | S |
-| 33 | Fold the "5th harvest prolog kept deliberately" rationale into the harvest test file header so the next dedup sweep doesn't re-litigate it | low | S |
-| 34 | Same for the gofmt probe's non-process-group variant (verifygate comment) | low | S |
-| 35 | After any future templ edit: `templ generate` → daemon fold → `nix run .#webui-css`, in that order — encode in the workflow, not memory | med | S |
+| #  | item                                                                                                                                                              | impact | effort |
+| -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ |
+| 1  | Run full `scripts/ci-local.sh` on the folded tree                                                                                                                 | high   | M      |
+| 2  | `git log` citations for the 2 hidden mirrors; then home in companion (accepts-≈-0 ruling) or baseline with provenance                                             | high   | M      |
+| 3  | `lint-baseline.sh --check --clean-cache` growth check over the sweep's diff                                                                                       | med    | S      |
+| 4  | gosec triage over `internal/slogcapture`                                                                                                                          | med    | S      |
+| 5  | Owner ruling → build the art-dupl accept-list gate (`baseline`/`check` in ci-local) from this sweep's hash table                                                  | high   | M      |
+| 6  | Machine-readable accept table (hash+class+verdict) committed under docs/                                                                                          | med    | S      |
+| 7  | Row 761: repoint hardcoded art-dupl invocations at `scripts/art-dupl.json`                                                                                        | med    | S      |
+| 8  | Row 1812: pin `--suggest-generics` in AGENTS prose (prune 100+ bytes elsewhere first — only 10 B headroom)                                                        | med    | S      |
+| 9  | Monthly status-index digest ritual (405/400 warning is live)                                                                                                      | med    | M      |
+| 10 | Root-cause `open dev.mod` line in test-cmd-tq.sh output (expected chatter vs bug)                                                                                 | low    | S      |
+| 11 | Wire the css-regen-after-daemon-fold lesson into AGENTS convention line or a script guard                                                                         | med    | S      |
+| 12 | `-t 1 --min-tokens 3` experiment; quantify the floor's effect on the idiom tail                                                                                   | low    | S      |
+| 13 | art-dupl #9 upstream tracking → retire HTML-comment directives in fragments.templ when fixed                                                                      | low    | S      |
+| 14 | Directive-class → ruling-doc ledger table under docs/ (prior open row)                                                                                            | med    | M      |
+| 15 | Decide `tq verdict` policy for interactive sweeps (see question 3)                                                                                                | med    | S      |
+| 16 | Re-verify the 5 canonical accept classes after the next behavior-change wave (sweep cadence precedent: `-t 3` after behavior changes)                             | med    | M      |
+| 17 | conform suite: extract skip guards (`testing.Short` ×2, postgres-spike skip ×2) if a third appears (accepted class today)                                         | low    | S      |
+| 18 | calibration_read map-init guard twin — revisit at third site                                                                                                      | low    | S      |
+| 19 | postgresv4 same-file open-error-wrap pair — fold into the adapter-delegator home at next adapter touch                                                            | low    | S      |
+| 20 | Excerpt/payloadOrEmpty fallback pair — revisit only if literals converge                                                                                          | low    | S      |
+| 21 | defaultDB/parkBy env-fallback shape — a shared envx helper candidate at third occurrence                                                                          | low    | S      |
+| 22 | templ `tq-panel` Table twins — revisit during the next webui table touch                                                                                          | low    | M      |
+| 23 | Add the `-c scripts/art-dupl.json` canonical invocation to AGENTS Commands block (byte budget again)                                                              | low    | S      |
+| 24 | Run `check-dead-exports.sh --self-test` variant once to pin gate behavior for interface-only methods (slogcapture pattern)                                        | low    | S      |
+| 25 | Annotate the 21-01 sweep report if/when items 1-4 above change its §d scope claims (docs-health ANNOTATE, never rewrite)                                          | low    | S      |
+| 26 | Bake the `-t 1` tail classes into the dedup ledger doc so the next sweep triages by lookup, not re-reading                                                        | med    | M      |
+| 27 | Verify `TestAgentsDocSizeGuard` failure message top-sections output still names the right prune targets after this session's rewrite                              | low    | S      |
+| 28 | Sweep the LSP baseline: the `dupl` pair in dlqfix sweep_test 1257/1294 (sibling refusal-gate pins) — table-drive them or directive them at next dlqfix test touch | low    | S      |
+| 29 | Ask upstream art-dupl for per-group suppression reasons in `--json` (this session bisected hashes by hand — prior upstream-feedback row still open)               | med    | S      |
+| 30 | Consider `"minTokens"`/`"minLines"` in scripts/art-dupl.json as the governed floor once question 1 is answered                                                    | low    | S      |
+| 31 | Re-run the full `-t 1` scan after the mirror row lands (set-diff against `.crush/shell-output/dedup-t1-after.json`)                                               | low    | S      |
+| 32 | Move `.crush/shell-output/dedup-*.json` scan artifacts into an evidence archive if they're worth keeping (check-ghost-archives gate first)                        | low    | S      |
+| 33 | Fold the "5th harvest prolog kept deliberately" rationale into the harvest test file header so the next dedup sweep doesn't re-litigate it                        | low    | S      |
+| 34 | Same for the gofmt probe's non-process-group variant (verifygate comment)                                                                                         | low    | S      |
+| 35 | After any future templ edit: `templ generate` → daemon fold → `nix run .#webui-css`, in that order — encode in the workflow, not memory                           | med    | S      |
 
 ## g) Three questions I can NOT figure out myself
 

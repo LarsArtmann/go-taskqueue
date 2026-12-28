@@ -142,11 +142,12 @@ self-test + delta, deploy cadence ×2); T17-T32 (P2); T33-T35 (P3). The
    all reports in-session?
 
 ---
-*Receipts this window (/tmp/pareto-battery/): pre-push battery (io-surface
+
+_Receipts this window (/tmp/pareto-battery/): pre-push battery (io-surface
 0e/0w rc=0, vendor-sync rc=0, dead-sha rc=0, go-mods 53/53, css rc=0,
 cmd/tq gate ok 22.9s, root build/vet rc=0); verify-fork-record 12/12 pairs;
 shrink snapshot 680 rows rc=0; docs-gates ALL PASS; guard-wiring self-test
 5 pins + real 97/0 rc=0; heal-daemon-sweep 36 checks; root-gate rc=0.
 CI runs: 44169685755 green (dependabot), 44169456753 RED (guard-wiring
 only). Pushes: 9d321e1d..0067c328 landed; two later attempts refused by
-timing guard.*
+timing guard._

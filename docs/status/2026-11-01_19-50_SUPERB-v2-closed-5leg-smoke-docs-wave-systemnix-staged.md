@@ -9,7 +9,7 @@ active throughout; every gate below ran on the swept tree.
 
 - **V2.10 mid-run kill leg GREEN (run12)** — the six-run mystery closed
   with TWO root causes, neither being the handoff's standing theory:
-  1. *The standing "inert mock" diagnosis was WRONG.* Run9's own
+  1. _The standing "inert mock" diagnosis was WRONG._ Run9's own
      artifacts disprove it: the task completed EXACTLY MOCK_STALL
      (25.18 s) after enqueue — the tool branch DID fire and the stall
      DID arm. The real bug was a marker-rm race: with claim-wake, the
@@ -18,7 +18,7 @@ active throughout; every gate below ran on the swept tree.
      running-id poll) ERASED the marker; the poll then waited 60 s for
      a second stall that never comes. Fix: rm BEFORE the item commit.
      REQ_LOG instrumentation (the "missing instrument") added too.
-  2. *A REAL product bug the leg was built to catch*: routed work turns
+  2. _A REAL product bug the leg was built to catch_: routed work turns
      ran `crush run --quiet`, which suppresses the severed-stream WARN
      ENTIRELY — probe-observed quiet severed run = rc 0, 1-byte output
      — so a mid-run server death completed tasks silently (run11: task
@@ -142,6 +142,7 @@ active throughout; every gate below ran on the swept tree.
   channel is a future option, not today's problem.
 
 ## f) NEXT (owner-prioritized; NOT harvested into TODO_LIST — this repo's
+
 pool dispatches TODO rows as paid agent tasks, and most items below are
 owner actions or owner-gated)
 

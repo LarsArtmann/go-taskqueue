@@ -49,8 +49,8 @@ rows. Battery `docs-gates run .` GREEN end-to-end after heals.
 5. **Rule-F spacing heals** (3 living-doc sites): RELEASE.md "`go get` s" →
    "performs `go get` on", architecture doc "`Option` s" → "`Option`
    values", research note "`enqueue` s" → "`enqueue` calls". TODO_LIST (4)
-   + CHANGELOG (2) sites deliberately NOT touched — TODO rows are dedup
-   keys (prune-stale/cancel hazard), CHANGELOG is append-only.
+   - CHANGELOG (2) sites deliberately NOT touched — TODO rows are dedup
+     keys (prune-stale/cancel hazard), CHANGELOG is append-only.
 6. **`scripts/check-docs-gates.sh`** (new countable gate): runs the battery
    machine face, jq-decodes the verdict matrix, FAIL rows named with
    rc/timeout, rc=2-with-0-FAILs and non-JSON both fail loud, missing
@@ -62,9 +62,9 @@ rows. Battery `docs-gates run .` GREEN end-to-end after heals.
    shellcheck clean.
 7. **AGENTS.md §Relation rows** + budget twin reset: docs-gates ADOPTED
    row (gate, tuned doctrine, sweep-only skips, §f harvest-or-skip rule)
-   + BuildFlow deliberate-non-coverage row. `check-agents-size.sh`
-   26,183/26,400; `cmd/tq` TestAgentsDocSizeGuard PASS (twin const
-   25_400 → 26_400, reset rationale dated in both comment blocks).
+   - BuildFlow deliberate-non-coverage row. `check-agents-size.sh`
+     26,183/26,400; `cmd/tq` TestAgentsDocSizeGuard PASS (twin const
+     25_400 → 26_400, reset rationale dated in both comment blocks).
 
 ## b) PARTIALLY DONE
 

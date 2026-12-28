@@ -13,8 +13,8 @@ a different question).
 ## The question
 
 OKF v0.2 derives a **trust tier** from its `verified` list: no `verified` key ⇒
-*unverified*, machine-only entries ⇒ *machine-confirmed*, any `human:<id>` entry
-⇒ *human-reviewed* — and the spec is explicit that the tiers are "advisory
+_unverified_, machine-only entries ⇒ _machine-confirmed_, any `human:<id>` entry
+⇒ _human-reviewed_ — and the spec is explicit that the tiers are "advisory
 signals, not access control".
 
 tq derives what a run DID (footer commits, diff-tree files, go-crush-data
@@ -26,15 +26,15 @@ usage) and, since this window, what its GATE proved (`VerifyReceipt` +
 
 ## What exists today (so the decision is about a delta, not a vacuum)
 
-| Confirmation | Where it lives now | Machine-readable? |
-| --- | --- | --- |
-| The gate passed | `AgentResult.Verify` + `.Attestation` (completion detail) | Yes |
-| A reviewer approved | `review` executor's verdict (`tq verdict '<json>'`) on its own task | Yes, but on a DIFFERENT task |
-| A human merged it | nothing — the merge is a git fact, not a queue fact | No |
-| The report was written | `docs/status/tasks/…` file existence | No |
+| Confirmation           | Where it lives now                                                  | Machine-readable?            |
+| ---------------------- | ------------------------------------------------------------------- | ---------------------------- |
+| The gate passed        | `AgentResult.Verify` + `.Attestation` (completion detail)           | Yes                          |
+| A reviewer approved    | `review` executor's verdict (`tq verdict '<json>'`) on its own task | Yes, but on a DIFFERENT task |
+| A human merged it      | nothing — the merge is a git fact, not a queue fact                 | No                           |
+| The report was written | `docs/status/tasks/…` file existence                                | No                           |
 
 So the raw material for a tier already exists, spread across two task records
-and one unrecorded git event. A tier would be a *join*, not new data.
+and one unrecorded git event. A tier would be a _join_, not new data.
 
 ## Option A — no tier (recommended)
 
@@ -86,7 +86,7 @@ twin is pinned — the same shape as `cmd/tq/verifyreceipt.go`.
 **Option A now, Option C when a consumer appears, Option B never.**
 
 The reason is the one the OKF spec itself gives: a trust signal is worth
-building when something *filters* on it. Today nothing does — the reviewer
+building when something _filters_ on it. Today nothing does — the reviewer
 sweeper reads the review task, the operator reads `tq show`, and no surface
 asks "show me only human-reviewed completions". Option C is the cheap version
 of the answer and it stays available; Option B pre-pays for a fold.

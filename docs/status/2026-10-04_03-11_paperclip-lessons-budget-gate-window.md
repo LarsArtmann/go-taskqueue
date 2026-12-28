@@ -63,10 +63,14 @@ Nothing at the code or tree level — HEAD is green across every gate this windo
 ## f) Up to 50 things we should get done next (brainstorm — HARVEST routing required, most are ROADMAP fuel)
 
 1. Design + ship the wake-trace fact (the rowed TODO item): fact shape first, then harvest skip wiring, then journalaudit + webui consumers.
-2. ~~~~`tq audit --journal`: add a budget-class hint block (like the rate-limit hint) + budget streak callout.~~~~ — RESOLVED 2026-11-23: landed — budget hint in journalaudit output (cmd/tq/journalaudit.go:663).
+2. ````tq audit --journal`: add a budget-class hint block (like the rate-limit hint) + budget streak callout.~~~~ — RESOLVED 2026-11-23: landed — budget hint in journalaudit output (cmd/tq/journalaudit.go:663).
+   ```
+   ```
 3. PapDashboard bridge: alert class for budget-BLOCKED claims (distinct from enqueue-refusal exhaustion alerts).
 4. ~~Webui: render `parked: budget` (class from fact detail) on task cards; status-sweep style badge.~~ — RESOLVED 2026-11-23: landed — card-budget-parked (internal/webui/components.go:155-156, "paid turns parked by the budget gate… no attempt burn").
-5. ~~~~`tq top`/`tq tasks`: budget-parked filter chip.~~~~ — RESOLVED 2026-11-23: landed — requeue-class filter incl. budget (cmd/tq/tasks.go:43) + BudgetParked counts in top (cmd/tq/top.go:47,137).
+5. ````tq top`/`tq tasks`: budget-parked filter chip.~~~~ — RESOLVED 2026-11-23: landed — requeue-class filter incl. budget (cmd/tq/tasks.go:43) + BudgetParked counts in top (cmd/tq/top.go:47,137).
+   ```
+   ```
 6. ~~e2e test: task enqueued before the cap must not run after the cap (the exact money lesson, currently pinned only at worker level).~~ — RESOLVED 2026-11-23: pinned — TestBudgetClaimGateParksOverCapSubprocess (internal/e2e/budget_claim_test.go:19-20: "work enqueued BEFORE the cap bit must never run AFTER it"); sibling budget_serialization_test.go.
 7. BudgetCmd result caching (short TTL) — avoid `sh -c` per claim on the cmd-gated path.
 8. Pin the midnight computation against DST (23/25h days) with a table test.
@@ -94,7 +98,9 @@ Nothing at the code or tree level — HEAD is green across every gate this windo
 30. Pre-commit ordering for facade parity (run `check-facade-parity.sh` before staging, not post-hoc like this window).
 31. ~~Release window: cut v0.3.x with the budget gate; module tags for `queue`/`worker`; proxy checks per docs/release flow.~~ — RESOLVED 2026-11-23: superseded — released at v0.4.2 with proxy checks green (TODO_LIST.md:21 `[x]`, 2026-11-23).
 32. DOMAIN_LANGUAGE.md: add "wake" vocabulary when the fact ships.
-33. ~~~~`docs/DOMAIN_LANGUAGE.md` sweep for "budget" terms introduced by the gate (cap vs guard vs gate).~~~~ — RESOLVED 2026-11-23: budget vocabulary present — docs/DOMAIN_LANGUAGE.md:22 (budgets as pacing unit), :30 (budget projection replay), :38 (attempt budget).
+33. ````docs/DOMAIN_LANGUAGE.md` sweep for "budget" terms introduced by the gate (cap vs guard vs gate).~~~~ — RESOLVED 2026-11-23: budget vocabulary present — docs/DOMAIN_LANGUAGE.md:22 (budgets as pacing unit), :30 (budget projection replay), :38 (attempt budget).
+    ```
+    ```
 34. ~~Devmod self-check: `scripts/build-tq.sh` should fail with a clear message when `cmd/tq/go.mod` loses its module line (this window's cryptic foreign break).~~ — RESOLVED 2026-11-23: preflight shipped — scripts/lib/cmd-tq-devmod.sh:27 ("Preflight (M17.2): the committed go.mod losing its module declaration…").
 35. journalaudit `--json`: expose budget-class requeue counts.
 36. Readmodel projection: budget-class requeues in stats projections.

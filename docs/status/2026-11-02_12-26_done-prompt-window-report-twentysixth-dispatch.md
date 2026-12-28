@@ -95,7 +95,7 @@ running `tq serve`); TODO dedup-checked against 615 open rows.
 
 1. The two owner-gated SECURITY.md rows (no agent may force them) — still
    the oldest BLOCKED pair from this window.
-2. Both zero-footer reviewer tickets' *finding* was already cured by
+2. Both zero-footer reviewer tickets' _finding_ was already cured by
    siblings, so nothing of theirs was left to start (verified by the
    preflight dismissal detail in the journal).
 3. Window §f follow-ups were exhaustively rowed; the concurrent T13-T27

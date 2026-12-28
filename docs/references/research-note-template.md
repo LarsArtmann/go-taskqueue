@@ -35,8 +35,8 @@ foreign `path:line` and will refuse it (2026-11-23 crush-v0.102.0 note §d:
 every upstream row had to use the tag form). Example of the upstream row
 shape (from that note):_
 
-| # | Path (`<repo>@<sha>`, verified <date>) | What it actually says |
-| - | -------------------------------------- | --------------------- |
+| # | Path (`<repo>@<sha>`, verified <date>)                                           | What it actually says                                                                                                   |
+| - | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | 1 | `crush@v0.102.0 internal/backend/channels.go` (lines 25-33), verified 2026-11-23 | Server-mode channel pushes are processed once per workspace "no matter how many clients are attached — including zero." |
 
 ## Lesson table — what <source> does, where tq stands

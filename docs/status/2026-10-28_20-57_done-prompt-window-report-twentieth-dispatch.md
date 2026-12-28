@@ -27,22 +27,22 @@ claims at HEAD and adds what only the delta can teach. Nothing re-derived.
    lease-expiry batch-aware footer signal, fixture-attribution smoke
    extension + canary layer, canary FLEET sweep, report-body secret gate +
    widening, and the poisoned-repo DLQ backoff family (`internal/dlqbackoff`
-   + pool-health + `tq dlq` + webui panel + netns tri-state). All five
-   window test pins grepped present this pass:
-   `TestParkedJSONSurfacesProvider` (cmd/tq/parked_test.go),
-   `TestDirtyTreePreflightNeverBurnsAttempt` (internal/worker/worker_test.go),
-   `TestDonePreflightBatchFooterRequiresAllMembersLanded`
-   (internal/harvest/donepreflight_test.go),
-   `TestReportBodiesCarryNoSecretShapedStrings`
-   (internal/executor/redact_reports_test.go),
-   `TestDLQBackoffPanelRenders` (internal/webui/backoff_test.go).
+   - pool-health + `tq dlq` + webui panel + netns tri-state). All five
+     window test pins grepped present this pass:
+     `TestParkedJSONSurfacesProvider` (cmd/tq/parked_test.go),
+     `TestDirtyTreePreflightNeverBurnsAttempt` (internal/worker/worker_test.go),
+     `TestDonePreflightBatchFooterRequiresAllMembersLanded`
+     (internal/harvest/donepreflight_test.go),
+     `TestReportBodiesCarryNoSecretShapedStrings`
+     (internal/executor/redact_reports_test.go),
+     `TestDLQBackoffPanelRenders` (internal/webui/backoff_test.go).
 2. **The window's docs pass landed and holds**: README command-table rows
    for `tq dlq`/`tq pool-health` (4 refs at HEAD), FEATURES
    FULLY_FUNCTIONAL rows for pool-health `--dlq-backoff` + serve
    backoff surface with test-pin citations, AGENTS.md dirty-tree exemption
-   + `internal/dlqbackoff` architecture row, CHANGELOG Added/Internal
-   entries, index rows, and the 2026-10-20 done-prompt chain archived with
-   the `digest 2026-10` row (14252455).
+   - `internal/dlqbackoff` architecture row, CHANGELOG Added/Internal
+     entries, index rows, and the 2026-10-20 done-prompt chain archived with
+     the `digest 2026-10` row (14252455).
 3. **Delta since 17-50 (concurrent agents, all verified this pass)**:
    - **`internal/retryx` graduated WITH attribution**: readmodel wiring +
      nil-Host pump demotion pin (34b703ba, b32214da), root module graph

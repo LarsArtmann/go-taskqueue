@@ -104,6 +104,7 @@ window. Concurrent agents + daemon active throughout.
   owner call.
 
 ## f) NEXT (owner-prioritized; not harvested into TODO_LIST — most are
+
 owner-gated; the pool dispatches TODO rows as paid tasks)
 
 1. Owner: SystemNix lock float + uncomment the staged socket line +

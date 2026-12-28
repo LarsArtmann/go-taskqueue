@@ -62,14 +62,14 @@ sweeps per the interactive-sweep precedent.
 
 Final canonical scan: **8 groups / 22 clones**, every survivor verdicted:
 
-| group | class | ruling |
-| --- | --- | --- |
-| fff31d74 | worker test 3-line setup prolog ×8 | idiomatic divergent-body setup; abstraction ≈ duplication |
-| 418ee1e5 | prioritize onClaimed/onEnqueued fold twin | sweeper-shell mirror class; extracting delegates mints a smaller clone |
-| 7c199632 + 979d46ed | seqid.go ↔ readmodel/host.go seq-codec mirror | deliberate parity mirror pinned by TestSeqIDCodecParity (docs/review/libs/go-cqrs-lite.md) |
-| 3e0fac97 | cmd/tq FlagSet+Bool registration shape ×2 | CLI flag idiom; literals differ (alpha-normalized group) |
-| f1507bd0 + d2c3383a | fragments.templ card-badge row twins | templ view twins — directives cannot live in templ markup (art-dupl#9 open) |
-| e3ae1d68 | readmodel loop skeletons ×2 | the drift hazard (the filter rule) is now ONE copy; further folding takes more params than lines |
+| group               | class                                         | ruling                                                                                           |
+| ------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| fff31d74            | worker test 3-line setup prolog ×8            | idiomatic divergent-body setup; abstraction ≈ duplication                                        |
+| 418ee1e5            | prioritize onClaimed/onEnqueued fold twin     | sweeper-shell mirror class; extracting delegates mints a smaller clone                           |
+| 7c199632 + 979d46ed | seqid.go ↔ readmodel/host.go seq-codec mirror | deliberate parity mirror pinned by TestSeqIDCodecParity (docs/review/libs/go-cqrs-lite.md)       |
+| 3e0fac97            | cmd/tq FlagSet+Bool registration shape ×2     | CLI flag idiom; literals differ (alpha-normalized group)                                         |
+| f1507bd0 + d2c3383a | fragments.templ card-badge row twins          | templ view twins — directives cannot live in templ markup (art-dupl#9 open)                      |
+| e3ae1d68            | readmodel loop skeletons ×2                   | the drift hazard (the filter rule) is now ONE copy; further folding takes more params than lines |
 
 Died on read (NOT extracted, deliberately): the "TQ_DB twin" (park.go is
 `parkBy()` — USER-env fallback, a different policy), the excerpt/no-output

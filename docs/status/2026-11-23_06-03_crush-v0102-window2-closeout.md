@@ -58,7 +58,7 @@
 13. Lesson entry (crush-config repo, by commit): named-stash handoff etiquette for concurrent sessions (from §e5).
 14. Lesson entry: mid-gate daemon sweeps of EDIT-in-flight files — the only cure is edit+stage+commit in one breath; consider a pre-commit hook advisory when a repo-scope gate ran within N minutes of the last edit.
 15. Monitor the foreign deploy's post-battery: the 03:56 deploy's nh hung ~1h on media-atlas-backup and its post-deploy phases resumed after — confirm its exit record eventually landed in /var/log/systemnix-deploys/.
-16–50. The standing fleet residue is unchanged and owned elsewhere (dead-sha census row, dedup-receipt backfill rows 1919/1920, DEDUP-CLAIM triage, stale-batch-header annotations — 147 advisory warns in the TODO gate); the tq-mcp BUILD rows (2026-09-29 agent-autonomy section) own M8+; no NEW rows were minted this window (plan rail 3: zero-new-rows held).
+    16–50. The standing fleet residue is unchanged and owned elsewhere (dead-sha census row, dedup-receipt backfill rows 1919/1920, DEDUP-CLAIM triage, stale-batch-header annotations — 147 advisory warns in the TODO gate); the tq-mcp BUILD rows (2026-09-29 agent-autonomy section) own M8+; no NEW rows were minted this window (plan rail 3: zero-new-rows held).
 
 ## g) OWNER QUESTIONS (cannot self-resolve)
 

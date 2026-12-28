@@ -12,13 +12,13 @@ reader semantics in `internal/executor/calibration_read.go`.
 
 ## a) Observed verdict→outcome rates per kind (raw counts, not claims)
 
-| kind | rows | verdict distribution | approve→0-commits | attestations | failure classes |
-| --- | --- | --- | --- | --- | --- |
-| agent | 1015 | 991 no-verdict (plain work turns), 24 verdict bodies without a `verdict` key (summary-only) | n/a (agent has no approve verdict) | 158 carried, 17 refused (16 `command-mismatch`, 1 `head-mismatch`) | 9 transient |
-| review | 113 | 74 approve / 39 request_changes | **74/74 = 100%** | **0** | 0 |
-| status | 92 | 85 verdict bodies without a `verdict` key, 7 none | n/a | 34 (all ok) | 7 transient |
-| dlqfix | 69 | 35 fixed / 34 wontfix (51% fixed) | n/a | **0** | 0 |
-| class-as-kind strays | 21 | — | — | 0 | permanent 16, transient 5 (`broken` 3, `mystery` 3, `flaky` 6, `panic` 3, `gate` 3, `slow` 3 — see §c1; `sh` 10 and the remaining singletons are legit driver kinds) |
+| kind                 | rows | verdict distribution                                                                        | approve→0-commits                  | attestations                                                       | failure classes                                                                                                                                                      |
+| -------------------- | ---- | ------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| agent                | 1015 | 991 no-verdict (plain work turns), 24 verdict bodies without a `verdict` key (summary-only) | n/a (agent has no approve verdict) | 158 carried, 17 refused (16 `command-mismatch`, 1 `head-mismatch`) | 9 transient                                                                                                                                                          |
+| review               | 113  | 74 approve / 39 request_changes                                                             | **74/74 = 100%**                   | **0**                                                              | 0                                                                                                                                                                    |
+| status               | 92   | 85 verdict bodies without a `verdict` key, 7 none                                           | n/a                                | 34 (all ok)                                                        | 7 transient                                                                                                                                                          |
+| dlqfix               | 69   | 35 fixed / 34 wontfix (51% fixed)                                                           | n/a                                | **0**                                                              | 0                                                                                                                                                                    |
+| class-as-kind strays | 21   | —                                                                                           | —                                  | 0                                                                  | permanent 16, transient 5 (`broken` 3, `mystery` 3, `flaky` 6, `panic` 3, `gate` 3, `slow` 3 — see §c1; `sh` 10 and the remaining singletons are legit driver kinds) |
 
 Zero-cost completions: 984/1015 agent rows, 100% of review/status/dlqfix
 rows — the known sessionUsage join gap (TODO row "Investigate zero-cost
@@ -57,10 +57,10 @@ calibration rows", 2026-11-13 closeout §e10); not re-litigated here.
    `exit 61`. That is receipt-vs-pin drift on a single verify recipe (the
    GOEXPERIMENT=jsonv2 + gofmt-gate + nested-module loop recipe), not 16
    independent misbehaviors. **Tuning candidate:** treat `command-mismatch`
-   + receipt-rc 61 as its own evidence-stage alias in the DLQ surface so
-   these don't masquerade as per-task verify failures; also check whether
-   the attestation comparator unescapes shell quoting before string-
-   matching (16/16 look like pure escaping diffs).
+   - receipt-rc 61 as its own evidence-stage alias in the DLQ surface so
+     these don't masquerade as per-task verify failures; also check whether
+     the attestation comparator unescapes shell quoting before string-
+     matching (16/16 look like pure escaping diffs).
 5. **review request_changes severity mix is anchor-complete and
    severity-usable:** 39 request_changes verdicts carried 50 findings —
    19 high / 26 medium / 5 low, 50/50 with a verbatim anchor (the REJECT

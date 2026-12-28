@@ -129,7 +129,7 @@ benign). Foreign sessions interleaved `ade9b0c3→d34502a9`/`cb7c23d4→b5867749
 - **Cache concurrency invariant is tribal**: `EffortCache` has no mutex; safe
   only because the harvest loop is sequential. Nothing documents or enforces
   it; a future concurrent caller data-races silently (race detector covers
-   current paths only).
+  current paths only).
 - **Operator visibility gap**: estimates exist (sidecar + payload) but `tq
   show`/webui never display them — an operator cannot see WHY a batch was
   sized. One `tq show` line closes the loop.
@@ -204,6 +204,6 @@ benign). Foreign sessions interleaved `ade9b0c3→d34502a9`/`cb7c23d4→b5867749
 - Re-checked at `89eeb6d7→608f7a60`+foreign: tree clean; agents-size OK 25,384/25,400;
   status-index ok (414 rows, pre-existing bloat warn); TODO row-506 note
   present exactly once (rode the benign daemon sweep `12838836→8361ee38`); race battery
-  + test-cmd-tq + vendor-sync/go-mods/erraudit green as itemized in §a (run
-  against the final code content; receipts read from captured tool output,
-  not tee'd files — the §b caveat applies to all of them).
+  - test-cmd-tq + vendor-sync/go-mods/erraudit green as itemized in §a (run
+    against the final code content; receipts read from captured tool output,
+    not tee'd files — the §b caveat applies to all of them).

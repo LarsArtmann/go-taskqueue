@@ -153,7 +153,7 @@ swap — the pool's own DB on sda read ~5 MB cumulative in 3.2 h.
 1. Are the deployed unit overrides (`MemoryMax=8G`, `IOSchedulingPriority=7`,
    `CPUQuota=400%`) intentional policy you set, or leftover tuning I should
    propose replacing wholesale?
-2. Is llama-vlm-cap.service *supposed* to stream model weights continuously
+2. Is llama-vlm-cap.service _supposed_ to stream model weights continuously
    (cold-cache inference loop), or is it stuck reload-looping? Its config and
    logs live outside everything I can read meaningfully here.
 3. Do you want agent-run builds isolated into their own systemd scopes so

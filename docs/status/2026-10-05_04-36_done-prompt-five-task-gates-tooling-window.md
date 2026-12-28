@@ -26,14 +26,14 @@ All five window tasks closed their TODO rows, carry the exact `Task-Queue-ID` fo
 ## b) PARTIALLY DONE
 
 1. **The verify wrapper is a prepared cure with zero production callers.** `.tq-verify` still points at the raw battery; the one-line flip is an owner ruling (agents must never edit their own verify gate). Until it lands, the motivating failure mode — an agent verify gate dying single-shot on a known load-flake, burning an attempt + a re-dispatch cycle — is NOT cured, only cure-ready. Same for the queue-side minted payload verifies (owner-owned config).
-~~2. **verify.sh's own retry path has never executed anything but green-first-try in situ.** The LIB's behavior cases pass; the FILE's in-situ flake-heal coverage is zero (rowed as row 135).~~ — RESOLVED 2026-11-23: closed — pin 5 in-situ flake-heal green at HEAD (scripts/check-verify.sh)
-~~3. **Full ci-local was never run end-to-end in any of the five windows.** Each stated a scoped-battery ruling; the 04-10 adjacent window counts itself the FIFTH consecutive data point of skip-by-prose. The ruling is sound each time; the pattern is not.~~ — RESOLVED 2026-11-23: full ci-local ran 2026-11-23 (TODO_LIST.md:20)
-4. **`tq show <id>` skipped at window start in at least three of the windows** (01-09 §d1, 03-13 §d1 "AGAIN", 03-47 §b4). Zero damage each time; the ritual wants to be mechanical, not remembered.
-5. **Evidence archiving landed in exactly one of five windows** (task 5). The other four's /tmp receipts died with their sessions — a four-window confessed gap before task 5 finally practiced it.
-6. **The attribution baseline is bare-sha** (no per-sha subject/file annotations) and has **no shrink regime** — rows whose sweeps gain footers/markers stay in the 1076 forever unless hand-pruned (02-53 §b4/§f6, carried).
-7. **check-dead-sha-refs is rc=1 at HEAD with 92 dead cites across 22 files** (re-counted this pass; unchanged by the window). Foreign fallout of the 03:43 filter-branch heal — every history rewrite mints new casualties, and the chore is unmechanized (rows 418/487). The adjacent 04-10 window fixed one row on sight and deliberately did not mass-baseline.
-8. **CHANGELOG has no entry for the secrets-pass identity pin + growth policy** (01-44 §f9 flagged it; the existing "Secrets-pass smoke" and 02-37-era pin entries do not cover the 2026-10-04 identity pin). Rowed this pass.
-~~9. **The status index keeps bloating**: 207 live rows vs the 100 threshold (was 197 at 01-09, 205 at 03-47). The ANNOTATE archive sweep stays undispatched (row 138 owns one slice of it).~~ — RESOLVED 2026-11-23: digest ritual adopted 2026-10-26 (TODO_LIST.md:1070)
+   ~~2. **verify.sh's own retry path has never executed anything but green-first-try in situ.** The LIB's behavior cases pass; the FILE's in-situ flake-heal coverage is zero (rowed as row 135).~~ — RESOLVED 2026-11-23: closed — pin 5 in-situ flake-heal green at HEAD (scripts/check-verify.sh)
+   ~~3. **Full ci-local was never run end-to-end in any of the five windows.** Each stated a scoped-battery ruling; the 04-10 adjacent window counts itself the FIFTH consecutive data point of skip-by-prose. The ruling is sound each time; the pattern is not.~~ — RESOLVED 2026-11-23: full ci-local ran 2026-11-23 (TODO_LIST.md:20)
+2. **`tq show <id>` skipped at window start in at least three of the windows** (01-09 §d1, 03-13 §d1 "AGAIN", 03-47 §b4). Zero damage each time; the ritual wants to be mechanical, not remembered.
+3. **Evidence archiving landed in exactly one of five windows** (task 5). The other four's /tmp receipts died with their sessions — a four-window confessed gap before task 5 finally practiced it.
+4. **The attribution baseline is bare-sha** (no per-sha subject/file annotations) and has **no shrink regime** — rows whose sweeps gain footers/markers stay in the 1076 forever unless hand-pruned (02-53 §b4/§f6, carried).
+5. **check-dead-sha-refs is rc=1 at HEAD with 92 dead cites across 22 files** (re-counted this pass; unchanged by the window). Foreign fallout of the 03:43 filter-branch heal — every history rewrite mints new casualties, and the chore is unmechanized (rows 418/487). The adjacent 04-10 window fixed one row on sight and deliberately did not mass-baseline.
+6. **CHANGELOG has no entry for the secrets-pass identity pin + growth policy** (01-44 §f9 flagged it; the existing "Secrets-pass smoke" and 02-37-era pin entries do not cover the 2026-10-04 identity pin). Rowed this pass.
+   ~~9. **The status index keeps bloating**: 207 live rows vs the 100 threshold (was 197 at 01-09, 205 at 03-47). The ANNOTATE archive sweep stays undispatched (row 138 owns one slice of it).~~ — RESOLVED 2026-11-23: digest ritual adopted 2026-10-26 (TODO_LIST.md:1070)
 
 ## c) NOT STARTED (skipped by the window; still open)
 
@@ -41,11 +41,11 @@ All five window tasks closed their TODO rows, carry the exact `Task-Queue-ID` fo
 2. Dead-sha mass heal (row 418: 92 cites, grew 13→92 in three days) and the `--emit-baseline` generator (row 487).
 3. Batch-heal of the ~1076 historical unattributed sweeps — mechanism proven (markers), cost real, owner ruling pending.
 4. The footer-visibility family (rows 95/173/188/189/282/310/370/361): daemon footers, GitLogScanner trailer visibility, message-shape rulings — the systemic root of the 1076-sweep mountain, untouched.
-~~5. WILL-FIRE-class `--json` assertion + positive control in doctor-hygiene smoke (00-48 §f1/§f2, carried through three reports, never rowed — added this pass).~~ — RESOLVED 2026-11-23: landed (scripts/smoke/doctor-hygiene.sh:56,112,147; TODO_LIST.md:737)
-6. Multi-sweep marker fixture in the audit self-test (one marker citing N sweeps must resolve all N; 01-52 §e6, never rowed — added this pass).
-7. Baseline shrink sweep for daemon-sweep-baseline.txt (02-53 §f6, never rowed — added this pass).
-8. heal-daemon-sweep fork-record false old-side sha fix (row 482) and the malformed-row fail-closed fixture (row 483) — both rowed by the window, neither started.
-9. Archive-evidence `--help` negation carve-out documentation + the smoke self-verify leg (04-10 §c1/§c3, adjacent window's leftovers).
+   ~~5. WILL-FIRE-class `--json` assertion + positive control in doctor-hygiene smoke (00-48 §f1/§f2, carried through three reports, never rowed — added this pass).~~ — RESOLVED 2026-11-23: landed (scripts/smoke/doctor-hygiene.sh:56,112,147; TODO_LIST.md:737)
+5. Multi-sweep marker fixture in the audit self-test (one marker citing N sweeps must resolve all N; 01-52 §e6, never rowed — added this pass).
+6. Baseline shrink sweep for daemon-sweep-baseline.txt (02-53 §f6, never rowed — added this pass).
+7. heal-daemon-sweep fork-record false old-side sha fix (row 482) and the malformed-row fail-closed fixture (row 483) — both rowed by the window, neither started.
+8. Archive-evidence `--help` negation carve-out documentation + the smoke self-verify leg (04-10 §c1/§c3, adjacent window's leftovers).
 
 ## d) TOTALLY FUCKED UP
 
@@ -63,40 +63,40 @@ All five window tasks closed their TODO rows, carry the exact `Task-Queue-ID` fo
 2. **Mechanize the re-dispatch first batch** (`tq show <id>` + newest prior report + `git log -5` as one command/wrapper). Three windows skipped `tq show` while citing the convention that mandates it — conventions that survive only careful reading don't survive.
 3. **Receipt discipline: the citation pattern must mean the claim.** Pass counts from `^ok` against a `go list ./...` denominator; FAIL-absence from `^--- FAIL`; never re-verify a number with the pattern that produced it (02-11 §d3). The 04-10 `tail -1` incident is the read-side twin: captured rc files get grep-counted or catted, never tailed (rowed this window by the adjacent report).
 4. **Archive evidence in the same command chain as capture** — four windows of dead /tmp receipts before task 5 got it right.
-~~5. **Cheap skips should be re-earned by running, not ruled.** ci-local is ~10 minutes; five windows spent more than that writing prose rulings about why not to run it. Either the skip becomes a pinned convention ("shell-only delta ⇒ this gate list") or it dies.~~ — RESOLVED 2026-11-23: --emit-baseline landed (scripts/check-dead-sha-refs.sh:684)
-6. **Close the dead-sha loop mechanically**: `--emit-baseline` (row 487) + fork-record-at-rewrite-time are the two candidate cures for a red that grows with every heal; the owner policy question is queued (§g).
-~~7. **Scoped dead-sha battery legs on TODO_LIST can never go green while foreign cites live there** — every docs-touching window's own-file leg returns rc=1 regardless of its hygiene, which trains ignore-red. Needs the baseline/escape-flag ruling (03-13 §g1).~~ — RESOLVED 2026-11-23: pin 6 landed (bidirectional) (scripts/check-verify.sh; TODO_LIST.md:316)
-8. **KNOWN_FLAKY ↔ AGENTS.md Known Issues is a split-brain by construction** (row 136's grep gate closes it for ~15 lines).
-~~9. **AGENTS.md byte budget is nearly exhausted**: 15,358 B against the 15,400 guard — 42 B of headroom. Any "one-liner" improvement (e.g. which-retry-cure-applies-where, 03-47 §e3) needs a prune first; several window §e items died on exactly this.~~ — RESOLVED 2026-11-23: digest ritual adopted (TODO_LIST.md:1070)
-10. **The archive sweep keeps losing dispatch priority while the index grows ~10 rows/day** (207 vs 100). Row 138 owns the oldest slice; a dedicated sweep window is the only way the INDEX BLOAT WARNING ever clears.
+   ~~5. **Cheap skips should be re-earned by running, not ruled.** ci-local is ~10 minutes; five windows spent more than that writing prose rulings about why not to run it. Either the skip becomes a pinned convention ("shell-only delta ⇒ this gate list") or it dies.~~ — RESOLVED 2026-11-23: --emit-baseline landed (scripts/check-dead-sha-refs.sh:684)
+5. **Close the dead-sha loop mechanically**: `--emit-baseline` (row 487) + fork-record-at-rewrite-time are the two candidate cures for a red that grows with every heal; the owner policy question is queued (§g).
+   ~~7. **Scoped dead-sha battery legs on TODO_LIST can never go green while foreign cites live there** — every docs-touching window's own-file leg returns rc=1 regardless of its hygiene, which trains ignore-red. Needs the baseline/escape-flag ruling (03-13 §g1).~~ — RESOLVED 2026-11-23: pin 6 landed (bidirectional) (scripts/check-verify.sh; TODO_LIST.md:316)
+6. **KNOWN_FLAKY ↔ AGENTS.md Known Issues is a split-brain by construction** (row 136's grep gate closes it for ~15 lines).
+   ~~9. **AGENTS.md byte budget is nearly exhausted**: 15,358 B against the 15,400 guard — 42 B of headroom. Any "one-liner" improvement (e.g. which-retry-cure-applies-where, 03-47 §e3) needs a prune first; several window §e items died on exactly this.~~ — RESOLVED 2026-11-23: digest ritual adopted (TODO_LIST.md:1070)
+7. **The archive sweep keeps losing dispatch priority while the index grows ~10 rows/day** (207 vs 100). Row 138 owns the oldest slice; a dedicated sweep window is the only way the INDEX BLOAT WARNING ever clears.
 
 ## f) NEXT (grounded; deduped against live TODO rows this pass — existing rows 133/135/136/138/141/482/483/487 already own their items)
 
 1. **Owner: flip `.tq-verify` to `scripts/verify.sh`** — the single act that converts the window's main deliverable from prepared to active cure; decide the env-delta intent at the same time (03-47 §g1). BLOCKED row added.
 2. Owner ruling on queue-side payload-verify convergence onto the wrapper (03-47 §g2) — folded into the flip row.
-~~3. Row 135: in-situ verify.sh flake-heal pin (verify.sh's retry path executed only green-first-try).~~ — RESOLVED 2026-11-23: landed — pin 5 (scripts/check-verify.sh; TODO_LIST.md:317)
-~~4. Row 136: KNOWN_FLAKY vs AGENTS.md Known Issues grep gate.~~ — RESOLVED 2026-11-23: landed — pin 6 (scripts/check-verify.sh; TODO_LIST.md:316)
-5. Row 482 + 483: heal fork-record true-pre-rewrite sha fix; malformed-row fail-closed fixture.
-6. Rows 418 + 487: the dead-sha mass heal and its `--emit-baseline` generator — the highest-leverage green-as-default fix available.
-7. Row 133: harvest-hygiene convention (ruling-bearing rows born BLOCKED or pre-split).
-~~8. NEW: doctor-hygiene smoke hardening — WILL-FIRE-class `--json` assertion + a positive control (a current-pin repo asserting `verify-pins` ok) so the smoke cannot pass vacuously (00-48 §f1/§f2). Row added.~~ — RESOLVED 2026-11-23: landed (scripts/smoke/doctor-hygiene.sh:56,112,147; TODO_LIST.md:737)
-9. NEW: multi-sweep marker fixture in audit self-test (one marker citing N sweeps resolves all N; 01-52 §e6). Row added.
-10. NEW: baseline shrink sweep for daemon-sweep-baseline.txt — drop rows whose sweeps gained footers/markers since the freeze, keeping the 1076 honest and shrinking (02-53 §f6). Row added.
-11. NEW: mechanize the re-dispatch first batch (`tq show` + prior-report + git-log as one recipe/wrapper; three windows confessed the skip). Row added.
-12. NEW: CHANGELOG entry for the secrets-pass identity pin + growth policy (01-44 §f9; repo precedent documents new executor pins). Row added.
-13. Row 201: history-rewrite heals must re-run dead-sha in their own battery.
-14. Row 216: ci.yml parity sweep for the ci-local-only gates (subsumes the doctor-hygiene registration question, 00-48 §f3).
-~~15. Row 138: the 2026-09-15 triplet archive sweep — first slice of the 207-row index bloat.~~ — RESOLVED 2026-11-23: sweeps ran (batch 1+2; digest ritual standing) (TODO_LIST.md:327,1070)
-16. Row 95 (BLOCKED): teach the daemon footers — the root fix behind §d1's entire tax class.
-17. Rows 188/189: GitLogScanner trailer visibility + e2e pin (attribution correctness beneath the whole window).
-18. `run_with_flake_retry`: trap-based temp-file cleanup on SIGINT/SIGTERM (carried pre-existing gap; fold into any next lib touch).
-19. `verify_gate` line: the one-line "do not reformat; sed-pinned" comment (03-47 §e7).
-20. After the flip lands: watch one real agent window through verify.sh and record whether FLAKE-RETRY ever fires in production (the value claim is lab-proven, not field-proven).
-~~21. Row 141: `closeoutPending` lifetime audit (parked-while-cancelled leak).~~ — RESOLVED 2026-11-23: audited 2026-10-13 — residue bounded and harmless (TODO_LIST.md:330)
-~~22. Row 40: `tq pool-health` one-shot summarizer.~~ — RESOLVED 2026-11-23: landed 2026-10-11 (cmdPoolHealth, --since/--json) (TODO_LIST.md:333)
-23. ADR-0019 S1→S4 flips (rows 31–34) — the big carried platform work, untouched this window, unchanged in priority.
-~~24. One full quiet-tree ci-local pass exercising the two attribution steps + check-verify in situ — the only remaining closure for the inherited §b1 chain (five windows and counting).~~ — RESOLVED 2026-11-23: full ci-local ran 2026-11-23 with both attribution steps + check-verify in situ, gates green (TODO_LIST.md:20)
-25. Row 282/310 (BLOCKED/open): footer-vs-attribution message-shape ruling + footer-placement conflict fix.
+   ~~3. Row 135: in-situ verify.sh flake-heal pin (verify.sh's retry path executed only green-first-try).~~ — RESOLVED 2026-11-23: landed — pin 5 (scripts/check-verify.sh; TODO_LIST.md:317)
+   ~~4. Row 136: KNOWN_FLAKY vs AGENTS.md Known Issues grep gate.~~ — RESOLVED 2026-11-23: landed — pin 6 (scripts/check-verify.sh; TODO_LIST.md:316)
+3. Row 482 + 483: heal fork-record true-pre-rewrite sha fix; malformed-row fail-closed fixture.
+4. Rows 418 + 487: the dead-sha mass heal and its `--emit-baseline` generator — the highest-leverage green-as-default fix available.
+5. Row 133: harvest-hygiene convention (ruling-bearing rows born BLOCKED or pre-split).
+   ~~8. NEW: doctor-hygiene smoke hardening — WILL-FIRE-class `--json` assertion + a positive control (a current-pin repo asserting `verify-pins` ok) so the smoke cannot pass vacuously (00-48 §f1/§f2). Row added.~~ — RESOLVED 2026-11-23: landed (scripts/smoke/doctor-hygiene.sh:56,112,147; TODO_LIST.md:737)
+6. NEW: multi-sweep marker fixture in audit self-test (one marker citing N sweeps resolves all N; 01-52 §e6). Row added.
+7. NEW: baseline shrink sweep for daemon-sweep-baseline.txt — drop rows whose sweeps gained footers/markers since the freeze, keeping the 1076 honest and shrinking (02-53 §f6). Row added.
+8. NEW: mechanize the re-dispatch first batch (`tq show` + prior-report + git-log as one recipe/wrapper; three windows confessed the skip). Row added.
+9. NEW: CHANGELOG entry for the secrets-pass identity pin + growth policy (01-44 §f9; repo precedent documents new executor pins). Row added.
+10. Row 201: history-rewrite heals must re-run dead-sha in their own battery.
+11. Row 216: ci.yml parity sweep for the ci-local-only gates (subsumes the doctor-hygiene registration question, 00-48 §f3).
+    ~~15. Row 138: the 2026-09-15 triplet archive sweep — first slice of the 207-row index bloat.~~ — RESOLVED 2026-11-23: sweeps ran (batch 1+2; digest ritual standing) (TODO_LIST.md:327,1070)
+12. Row 95 (BLOCKED): teach the daemon footers — the root fix behind §d1's entire tax class.
+13. Rows 188/189: GitLogScanner trailer visibility + e2e pin (attribution correctness beneath the whole window).
+14. `run_with_flake_retry`: trap-based temp-file cleanup on SIGINT/SIGTERM (carried pre-existing gap; fold into any next lib touch).
+15. `verify_gate` line: the one-line "do not reformat; sed-pinned" comment (03-47 §e7).
+16. After the flip lands: watch one real agent window through verify.sh and record whether FLAKE-RETRY ever fires in production (the value claim is lab-proven, not field-proven).
+    ~~21. Row 141: `closeoutPending` lifetime audit (parked-while-cancelled leak).~~ — RESOLVED 2026-11-23: audited 2026-10-13 — residue bounded and harmless (TODO_LIST.md:330)
+    ~~22. Row 40: `tq pool-health` one-shot summarizer.~~ — RESOLVED 2026-11-23: landed 2026-10-11 (cmdPoolHealth, --since/--json) (TODO_LIST.md:333)
+17. ADR-0019 S1→S4 flips (rows 31–34) — the big carried platform work, untouched this window, unchanged in priority.
+    ~~24. One full quiet-tree ci-local pass exercising the two attribution steps + check-verify in situ — the only remaining closure for the inherited §b1 chain (five windows and counting).~~ — RESOLVED 2026-11-23: full ci-local ran 2026-11-23 with both attribution steps + check-verify in situ, gates green (TODO_LIST.md:20)
+18. Row 282/310 (BLOCKED/open): footer-vs-attribution message-shape ruling + footer-placement conflict fix.
 
 (Remaining §f slots intentionally unfilled — the carried backlog already exceeds drain capacity; refuses padding.)
 

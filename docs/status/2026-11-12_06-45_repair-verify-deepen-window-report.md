@@ -80,7 +80,7 @@ T13, T15, T20 landed; T10-T12, T14, T16-T24 remain with the plan unchanged.
    with safe defaults) + the 3 per-site nolints dropped. Verified: config
    verify OK; zero exhaustruct findings in scoped executor/retryx runs;
    executor 17.9 s / worker 4.8 s / retryx gates green.
-10. **T07 — store-busy classifier** (daemon-swept; worker.go + 
+10. **T07 — store-busy classifier** (daemon-swept; worker.go +
     busy_classify_test.go): init-registered errorfamily classifier maps the
     SQLITE_BUSY family to Transient at the source; the worker's own retry
     hook stays busy-only (Classify's fail-open default must never widen the
@@ -198,8 +198,8 @@ T13, T15, T20 landed; T10-T12, T14, T16-T24 remain with the plan unchanged.
 5. T14 status-index digest sweep (ANNOTATE 2026-09/10 clusters, archive,
    digest row, <400 live).
 6. T16-T19 polish tier; T21-T24 closures/memo/watchlist/harvest.
-(fresh:skip: items 2-6 mirror the approved plan's remaining tiers verbatim;
-nothing new was discovered this window beyond item 1)
+   (fresh:skip: items 2-6 mirror the approved plan's remaining tiers verbatim;
+   nothing new was discovered this window beyond item 1)
 
 ## g) QUESTIONS FOR THE OWNER
 

@@ -14,21 +14,21 @@ This is now the **fifth dispatch over one window in a single day** (12:26, 17:16
 
 All 13 window work commits re-verified as ancestors of HEAD (`git merge-base --is-ancestor`, rc 0 each):
 
-| Task | Commit | Landing (per its closeout, spot-verified) |
-| --- | --- | --- |
-| …b0ce201 serve-429 duplicate row collapse | `df2addff` | serve429Row direct check + favicon hoist |
-| …b1a9a232 header-matrix split | `cb85ee51` | six per-surface funcs, gocognit clear |
-| …b317d28d Content-Type per surface | `c5fa8f9d` | surface.withContentType wiring |
-| …b317e429 reviewer finding | `4d2ac0f4` | BLOCKED-annotation cure (ae43dff0 lineage) |
-| …b317e9d0 reviewer finding | `d1ae7a60` | residual overclaim cure |
-| …b486056d shared failure-evidence reader | `12c3049a` | executor.LastFailureEvidence |
-| …b6cff639 --evidence-stage set spec | `e9168c2c` | MatchesEvidenceStageSet `!`-negation |
-| …b6d0061a reviewer finding | `ef2f843e` | finding cure |
-| …b8d0aff5 index path-existence gate | `df3ce1c0` | row_path_violations + self-test |
-| …b9ac5f8e raw sample-count pin | `ce417938` | TestSecretPatternSamplesRawCountExactlyOne |
-| …ba890359 dry-run-first convention | `9b90487f` | AGENTS §Conventions + size raise 23900→24400 |
-| …ba892a70 reviewer finding | `4aa9ceee` | vacuous-negative-path fix, mutation-proven |
-| …fe3eac52 prospective digest row | `1b5a7825` | digest 2026-11 empty-accrual shape pinned |
+| Task                                      | Commit     | Landing (per its closeout, spot-verified)    |
+| ----------------------------------------- | ---------- | -------------------------------------------- |
+| …b0ce201 serve-429 duplicate row collapse | `df2addff` | serve429Row direct check + favicon hoist     |
+| …b1a9a232 header-matrix split             | `cb85ee51` | six per-surface funcs, gocognit clear        |
+| …b317d28d Content-Type per surface        | `c5fa8f9d` | surface.withContentType wiring               |
+| …b317e429 reviewer finding                | `4d2ac0f4` | BLOCKED-annotation cure (ae43dff0 lineage)   |
+| …b317e9d0 reviewer finding                | `d1ae7a60` | residual overclaim cure                      |
+| …b486056d shared failure-evidence reader  | `12c3049a` | executor.LastFailureEvidence                 |
+| …b6cff639 --evidence-stage set spec       | `e9168c2c` | MatchesEvidenceStageSet `!`-negation         |
+| …b6d0061a reviewer finding                | `ef2f843e` | finding cure                                 |
+| …b8d0aff5 index path-existence gate       | `df3ce1c0` | row_path_violations + self-test              |
+| …b9ac5f8e raw sample-count pin            | `ce417938` | TestSecretPatternSamplesRawCountExactlyOne   |
+| …ba890359 dry-run-first convention        | `9b90487f` | AGENTS §Conventions + size raise 23900→24400 |
+| …ba892a70 reviewer finding                | `4aa9ceee` | vacuous-negative-path fix, mutation-proven   |
+| …fe3eac52 prospective digest row          | `1b5a7825` | digest 2026-11 empty-accrual shape pinned    |
 
 The three footer-less/free tasks, per prior verification (not re-litigated):
 

@@ -93,8 +93,8 @@ todo-list, facade-agnostic gates all rc=0; receipts under
     the 425-row bloat warning: 28 window reports from the live 2026-09
     cluster banner-archived with manifest rows, 12 legacy root closeouts
     routed to tasks/ (O7), digest 2026-11 row landed (e09b3404). Index
-    + ghost-archives gates green; the bloat warning is silent. One
-    CHANGELOG cite repointed at an archived path (gate-caught).
+    - ghost-archives gates green; the bloat warning is silent. One
+      CHANGELOG cite repointed at an archived path (gate-caught).
 
 ## b) Findings (things discovered, not scheduled)
 

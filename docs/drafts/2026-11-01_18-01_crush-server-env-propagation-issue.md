@@ -8,7 +8,7 @@ Filed: (pending) · Title: `Server mode: bash tool runs without the workspace's 
 
 ## Body
 
-```markdown
+````markdown
 > [!NOTE]
 > This filing was drafted by GLM-4.6 via Crush from an AI-run investigation of crush's client/server mode; the filing itself is a step in an owner-ratified adoption plan for that mode. When the failure traces to an external report, that source is linked in the body.
 >
@@ -37,6 +37,7 @@ if env == nil {
     env = os.Environ()
 }
 ```
+````
 
 Meanwhile the interactive `$` shell command DOES merge the workspace env:
 
@@ -58,14 +59,14 @@ Thread the workspace env into tool exec the way `RunShellCommand` already does �
 Repro: two-sided env probe (client var vs server var) at https://github.com/LarsArtmann/go-taskqueue/blob/master/scripts/smoke/crush-server-route.sh — the env-gap canary leg; it flips red the moment propagation starts working.
 
 💘 Generated with Crush
-```
 
+````
 ## Filing
 
 ```bash
 gh issue create --repo charmbracelet/crush \
   --title "Server mode: the bash tool sees only the server's env, not the client-forwarded workspace env" \
   --body-file <extracted-body-file>
-```
+````
 
 Extract the fenced body (split on the fence markers), byte-count it, post with a REAL file (never `--body-file -`), verify with `gh issue view`.

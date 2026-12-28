@@ -6,11 +6,11 @@
 
 ## Gate receipts (this session, captured)
 
-| Receipt | Result |
-| --- | --- |
-| `tq facts -db ~/.local/state/tq/tasks.db -type task.reprioritized` | 0 facts (band-drift §h) |
-| `gh run list` + `gh run view 40999208406` | master CI run at HEAD-adjacent push (b8befe0d, 03:46): **X consumer** (Facade adopter on-ramp, examples/embed), **X nix** (Nix build); test-postgres/govulncheck/gosec green |
-| TODO_LIST open-row census | 633 unchecked rows |
+| Receipt                                                            | Result                                                                                                                                                                       |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tq facts -db ~/.local/state/tq/tasks.db -type task.reprioritized` | 0 facts (band-drift §h)                                                                                                                                                      |
+| `gh run list` + `gh run view 40999208406`                          | master CI run at HEAD-adjacent push (b8befe0d, 03:46): **X consumer** (Facade adopter on-ramp, examples/embed), **X nix** (Nix build); test-postgres/govulncheck/gosec green |
+| TODO_LIST open-row census                                          | 633 unchecked rows                                                                                                                                                           |
 
 ## a) FULLY DONE
 
@@ -86,4 +86,5 @@
 `tq facts -type task.reprioritized` over the production journal (`~/.local/state/tq/tasks.db`) returns **0 facts** — no priority moves recorded in the window or the journal's lifetime. **None recorded.**
 
 ---
-*Verdict recorded in-shell at close. Window: 6/6 tasks landed and verified; 2 new TODO rows appended (deduped against 1165/1336/1320 and all twentythird/twentyfourth appends).*
+
+_Verdict recorded in-shell at close. Window: 6/6 tasks landed and verified; 2 new TODO rows appended (deduped against 1165/1336/1320 and all twentythird/twentyfourth appends)._

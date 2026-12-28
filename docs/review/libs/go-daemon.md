@@ -24,16 +24,16 @@ The tq code it would touch:
 
 ## 2. Capability inventory (fit)
 
-| Capability | Status | Evidence |
-| --- | --- | --- |
-| `SocketServer` unix-socket lifecycle (stale cleanup, hooks, drain) | ⚪ N/A — tq serves TCP loopback (`--addr 127.0.0.1:…`), no unix-socket server exists | webui.go:559, httpapi.go:515 |
-| sd_notify READY/STOPPING/Watchdog | ⚪ N/A — the deployed unit is default Type=simple with KillSignal=SIGINT; runactor answers signals directly | bootstrap.go:39-60, runactor.go:1-14 |
-| Supervision/forking | 🔴 MISSING from the library itself — it is not a daemonizer; supervision stays systemd's job, which is the documented deployment (README "systemd-adjacent") | `rg -i 'fork\|daemonize'` over checkout → no hits |
-| `ParseSSEData` (WPT/Chromium-corpus SSE parsing) | 🟡 partial overlap — would replace harvest's 40-line scanWatchStream, which is already pinned by internal/harvest/watch_test.go | watch.go:204-247; go-daemon README:31 |
-| `NewHTTPClientNoTimeout` (unix-socket transport for SSE) | 🟡 partial overlap — `unixSocketClient` already solves the no-`Client.Timeout`-for-streams problem with a documented rationale | discovery.go:186-204 |
-| JSON/CBOR negotiation | ⚪ N/A — both surfaces speak JSON only (jsonv2); the API's contract is 4 fixed routes | httpapi.go:193-201 |
-| FlightRecorder + Prometheus | ⚪ N/A — tq has no metrics endpoint; health/alerting ride go-health-dashboard and the PapDashboard bridge | AGENTS.md §Relation (go-health-dashboard ADOPTED) |
-| Pure Go, `CGO_ENABLED=0` | compatible — go-systemd, go-codec, sseparse, prometheus client are pure Go | go-daemon/go.mod |
+| Capability                                                         | Status                                                                                                                                                       | Evidence                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `SocketServer` unix-socket lifecycle (stale cleanup, hooks, drain) | ⚪ N/A — tq serves TCP loopback (`--addr 127.0.0.1:…`), no unix-socket server exists                                                                         | webui.go:559, httpapi.go:515                      |
+| sd_notify READY/STOPPING/Watchdog                                  | ⚪ N/A — the deployed unit is default Type=simple with KillSignal=SIGINT; runactor answers signals directly                                                  | bootstrap.go:39-60, runactor.go:1-14              |
+| Supervision/forking                                                | 🔴 MISSING from the library itself — it is not a daemonizer; supervision stays systemd's job, which is the documented deployment (README "systemd-adjacent") | `rg -i 'fork\|daemonize'` over checkout → no hits |
+| `ParseSSEData` (WPT/Chromium-corpus SSE parsing)                   | 🟡 partial overlap — would replace harvest's 40-line scanWatchStream, which is already pinned by internal/harvest/watch_test.go                              | watch.go:204-247; go-daemon README:31             |
+| `NewHTTPClientNoTimeout` (unix-socket transport for SSE)           | 🟡 partial overlap — `unixSocketClient` already solves the no-`Client.Timeout`-for-streams problem with a documented rationale                               | discovery.go:186-204                              |
+| JSON/CBOR negotiation                                              | ⚪ N/A — both surfaces speak JSON only (jsonv2); the API's contract is 4 fixed routes                                                                        | httpapi.go:193-201                                |
+| FlightRecorder + Prometheus                                        | ⚪ N/A — tq has no metrics endpoint; health/alerting ride go-health-dashboard and the PapDashboard bridge                                                    | AGENTS.md §Relation (go-health-dashboard ADOPTED) |
+| Pure Go, `CGO_ENABLED=0`                                           | compatible — go-systemd, go-codec, sseparse, prometheus client are pure Go                                                                                   | go-daemon/go.mod                                  |
 
 ## 3. Findings (buy vs cost)
 

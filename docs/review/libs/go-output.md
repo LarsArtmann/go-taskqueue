@@ -25,14 +25,14 @@ What cmd/tq hand-rolls today (all stdlib):
 
 ## 2. Capability inventory (fit)
 
-| Capability | Status | Evidence |
-| --- | --- | --- |
-| Multi-format table render (CSV/Markdown/HTML/…) | 🔴 MISSING-BUT-RELEVANT (low: no consumer has asked; JSON covers scripts) | 10 hand-rolled `--json` flags, zero `--format` flags |
-| Zero-config color + NO_COLOR/CI detection | 🔴 MISSING-BUT-RELEVANT (low: monochrome output is a deliberate lean style) | top.go:221 is the only ANSI in cmd/tq |
-| `Format` enum for CLI flag parsing | ⚪ N/A (tq's dual mode is a boolean, pinned by tests) | tasks.go:51 etc. |
-| JSON serialization of tables | 🟡 partial overlap (per-command encoders, shape-stable wire contracts) | main.go statsPayload:2295, dlqJSONRow:3423, factJSONView:3605 |
-| NOM-style live progress | ⚪ N/A (tq top's interval redraw + screen clear is sufficient; serve has SSE) | top.go:195–240 |
-| Trees/graphs/D2/Mermaid | ⚪ N/A (no graph output exists or is requested) | — |
+| Capability                                      | Status                                                                        | Evidence                                                      |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Multi-format table render (CSV/Markdown/HTML/…) | 🔴 MISSING-BUT-RELEVANT (low: no consumer has asked; JSON covers scripts)     | 10 hand-rolled `--json` flags, zero `--format` flags          |
+| Zero-config color + NO_COLOR/CI detection       | 🔴 MISSING-BUT-RELEVANT (low: monochrome output is a deliberate lean style)   | top.go:221 is the only ANSI in cmd/tq                         |
+| `Format` enum for CLI flag parsing              | ⚪ N/A (tq's dual mode is a boolean, pinned by tests)                         | tasks.go:51 etc.                                              |
+| JSON serialization of tables                    | 🟡 partial overlap (per-command encoders, shape-stable wire contracts)        | main.go statsPayload:2295, dlqJSONRow:3423, factJSONView:3605 |
+| NOM-style live progress                         | ⚪ N/A (tq top's interval redraw + screen clear is sufficient; serve has SSE) | top.go:195–240                                                |
+| Trees/graphs/D2/Mermaid                         | ⚪ N/A (no graph output exists or is requested)                               | —                                                             |
 
 ## 3. Findings (buy vs cost)
 

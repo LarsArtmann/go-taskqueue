@@ -1,11 +1,9 @@
 # AGENTS.md size-budget reset history
 
-
 Moved out of `cmd/tq/facts_json_test.go` (window-3 §f21/§f31: the
 in-code reset log grew three-deep in one day; the history file is the
 memory, the const comment names it). Each entry: the reset, its trigger,
 and the twin (`scripts/check-agents-size.sh`) re-sync state at the time.
-
 
 agentsDocMaxBytes pins the AGENTS.md budget at the plan M89 value:
 the 2026-09-09 file measured 14,904 B; the 2026-10 prune restored the

@@ -100,8 +100,8 @@ the same 15/15 landing state — zero regressions found.
 12. **Report-body secret gate (task 000001a180325195, 5344d9b9 + widened
     5acaa708)**: `TestReportBodiesCarryNoSecretShapedStrings` (pin
     re-grepped present) walks docs/status + docs/problems + docs/planning
-    + README through the SAME `RedactSecrets` table as output tails;
-    sweep clean at HEAD.
+    - README through the SAME `RedactSecrets` table as output tails;
+      sweep clean at HEAD.
 13. **Poisoned-repo DLQ backoff family (tasks 000001a180e08acd,
     000001a18120854c)**: `tq pool-health --dlq-backoff` + `--config`
     seeding (01e2442f, 0c76d861); boundary pin
@@ -246,9 +246,9 @@ the same 15/15 landing state — zero regressions found.
    operated on exactly that basis).
 4. **Abandoned claims need a liveness-based reclaim path.** Lease-expiry
    reclaim today fires only when a competing claim arrives; a hung claimant
-   + an idle/budget-gated pool = indefinite exclusivity (the 18.6 h hold).
-   A heartbeat-staleness reaper, or a max-lease cap for status-type tasks,
-   would have re-dispatched this window a day earlier.
+   - an idle/budget-gated pool = indefinite exclusivity (the 18.6 h hold).
+     A heartbeat-staleness reaper, or a max-lease cap for status-type tasks,
+     would have re-dispatched this window a day earlier.
 5. **The mechanical fixes for the recurring classes remain unbuilt after
    being reported N times each**: span guard (1319), retitling (1289),
    history-rewrite guard (726), verdict receipt (1335), SC1007 (1330).

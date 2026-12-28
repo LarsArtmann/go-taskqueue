@@ -9,24 +9,24 @@ docs/planning/2026-11-01_06-08_SUPERB-CRUSH-SERVER-ADOPTION.md).
 
 ## The decision
 
-| Question | Answer slot |
-| --- | --- |
+| Question              | Answer slot                             |
+| --------------------- | --------------------------------------- |
 | Route all pools (L4)? | GO / NO-GO / GO-with-conditions: ______ |
-| Date ruled | ______ |
-| Conditions (if any) | ______ |
+| Date ruled            | ______                                  |
+| Conditions (if any)   | ______                                  |
 
 ## Evidence slots (fill from the dogfood pool)
 
-| # | Metric | Source | Threshold intuition | Observed |
-| --- | --- | --- | --- | --- |
-| 1 | Server RSS, 7-day max | `crush-server-rss.log` → `tq pool-health` (`crushServerRss.maxKB`) | < 2 GiB band, no sustained climb (leak shape) | ______ |
-| 2 | `[crush-server]` requeue count vs total agent runs | `tq dlq --json` + task facts | rare; every one should have re-run cleanly after restart | ______ |
-| 3 | Attempt-burn regressions traced to routing | DLQ autopsies | zero (the no-burn contract held) | ______ |
-| 4 | Stall detector hits (`/agents/live` stall lines) | webui feed + pool-health | real stalls surface; no false-positive storms | ______ |
-| 5 | Routed vs local run success rate (same period) | `tq tasks --json` | no routed-vs-local gap | ______ |
-| 6 | Verdict/question rails: recording failures | closeout reports + `tq show` | zero "no verdict channel" refusals | ______ |
-| 7 | Operator pane usage | serve logs / owner impression | the pane answered "what is it doing" at least once mid-incident | ______ |
-| 8 | Server restarts (keeper ladder) | pool log `restart N` | occasional, self-healed, never orphaned | ______ |
+| # | Metric                                             | Source                                                             | Threshold intuition                                             | Observed |
+| - | -------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- | -------- |
+| 1 | Server RSS, 7-day max                              | `crush-server-rss.log` → `tq pool-health` (`crushServerRss.maxKB`) | < 2 GiB band, no sustained climb (leak shape)                   | ______   |
+| 2 | `[crush-server]` requeue count vs total agent runs | `tq dlq --json` + task facts                                       | rare; every one should have re-run cleanly after restart        | ______   |
+| 3 | Attempt-burn regressions traced to routing         | DLQ autopsies                                                      | zero (the no-burn contract held)                                | ______   |
+| 4 | Stall detector hits (`/agents/live` stall lines)   | webui feed + pool-health                                           | real stalls surface; no false-positive storms                   | ______   |
+| 5 | Routed vs local run success rate (same period)     | `tq tasks --json`                                                  | no routed-vs-local gap                                          | ______   |
+| 6 | Verdict/question rails: recording failures         | closeout reports + `tq show`                                       | zero "no verdict channel" refusals                              | ______   |
+| 7 | Operator pane usage                                | serve logs / owner impression                                      | the pane answered "what is it doing" at least once mid-incident | ______   |
+| 8 | Server restarts (keeper ladder)                    | pool log `restart N`                                               | occasional, self-healed, never orphaned                         | ______   |
 
 ## Known costs accepted at L1-L3 (already shipped + pinned)
 

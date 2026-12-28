@@ -8,7 +8,7 @@ legs, then to the edge of a fully-unbypassed local battery.
 ## a) FULLY DONE
 
 1. **f1 diagnosed and closed** (the window-2 open diagnostic): the gate-fixture lib's two
-   `SELF-TEST FAIL` lines are its *deliberate negative-pin diagnostics* — `bash scripts/lib/gate-fixture.sh --self-test` exits **0**. The battery's rc=1 was never that leg: it was docs-gates
+   `SELF-TEST FAIL` lines are its _deliberate negative-pin diagnostics_ — `bash scripts/lib/gate-fixture.sh --self-test` exits **0**. The battery's rc=1 was never that leg: it was docs-gates
    freshness failing on the window-2 report's own open §f rows 2+11 (self-referential, the f6
    class). Rows 1+11 annotated DONE (58281eb3).
 2. **f11 (AGENTS convention line)**: "a session that grows AGENTS.md resets the size budget in the
@@ -153,83 +153,89 @@ legs, then to the edge of a fully-unbypassed local battery.
 2. One full ci-local run with CI_CHECK ON → expect rc=0 → cite as the window's final receipt.
 3. Fold the battery outcome + last cures into the window-2 report and the index row (one docs
    delta).
- — DONE 2026-11-24: fetched before every push all session; the FF discipline held (the only origin moves were the Dependabot branches, not master).
- — DONE 2026-11-24: the io-surface row minted AND the leg landed beside check-cleanroom-install (de7442c8); guard-wiring + fixture-attribution verified already-live — no CI-only gates remain.
- — DONE 2026-11-24: the fork-record-file row minted (TODO_LIST, window-3 §f mints); the tooling work stays open there.
- — DONE 2026-11-24: row 829 SUPERSEDED-TICKED (the 20-35 §b2 ruling + the Dependabot-evidence correction, receipts in the row).
+   — DONE 2026-11-24: fetched before every push all session; the FF discipline held (the only origin moves were the Dependabot branches, not master).
+   — DONE 2026-11-24: the io-surface row minted AND the leg landed beside check-cleanroom-install (de7442c8); guard-wiring + fixture-attribution verified already-live — no CI-only gates remain.
+   — DONE 2026-11-24: the fork-record-file row minted (TODO_LIST, window-3 §f mints); the tooling work stays open there.
+   — DONE 2026-11-24: row 829 SUPERSEDED-TICKED (the 20-35 §b2 ruling + the Dependabot-evidence correction, receipts in the row).
    local run, with the Dependabot-evidence correction noted.
-8. Verify the foreign proxy-surface gate's probe fixtures still compile after my pins: comments
+4. Verify the foreign proxy-surface gate's probe fixtures still compile after my pins: comments
    (run check-proxy-surface standalone). — DONE 2026-11-23: standalone rc=0 — 5 facades verified, 0 skipped, 0 failed (worker sentinel PROBE-OK). <!-- fresh:skip --> one-shot verification, receipt inline.
- — DONE 2026-11-24: the targeting note landed on the standing digest ritual row.
+   — DONE 2026-11-24: the targeting note landed on the standing digest ritual row.
    canonical exists).
- <!-- fresh:skip --> rides the next archive sweep via the standing digest ritual row.
+
+<!-- fresh:skip --> rides the next archive sweep via the standing digest ritual row.
+
     archive sweep.
- — DONE 2026-11-24: doctor at HEAD — crush-version ok 0.102.0 (proven pin); sole WARN the documented v0.4.2 orphaned-tag class (row 91, owner-gated).
+
+— DONE 2026-11-24: doctor at HEAD — crush-version ok 0.102.0 (proven pin); sole WARN the documented v0.4.2 orphaned-tag class (row 91, owner-gated).
 12. Re-run the two crush smokes after today's host churn (route + supervisor, 14/11 PASS
-    baseline). — DONE 2026-11-23: route 14 PASS rc=0 + supervisor 11 PASS rc=0 (receipts /var/tmp/route-f12.log + /var/tmp/supervisor-f12.log) — baseline held exactly. <!-- fresh:skip --> one-shot verification, receipt inline.
- — DONE 2026-11-24: TQ_SMOKE_KEEP=1 landed in ratelimit-e2e.sh (de7442c8) — scratch kept on exit for race diagnosis.
- — DONE 2026-11-24: cqrs-lite's floor is `go 1.27`; ours 1.27.4 ≥ it — the dependency-ordered flip holds.
-    sibling floor — confirm the dependency-ordered flip story still holds).
- — DONE 2026-11-24: one named retry on the HTTP-000000 class landed INSIDE check-pkg-proxy.sh (de7442c8); the ci-local wrapper stays as the outer net.
-    ci-local wrapper retries).
+baseline). — DONE 2026-11-23: route 14 PASS rc=0 + supervisor 11 PASS rc=0 (receipts /var/tmp/route-f12.log + /var/tmp/supervisor-f12.log) — baseline held exactly. <!-- fresh:skip --> one-shot verification, receipt inline.
+— DONE 2026-11-24: TQ_SMOKE_KEEP=1 landed in ratelimit-e2e.sh (de7442c8) — scratch kept on exit for race diagnosis.
+— DONE 2026-11-24: cqrs-lite's floor is `go 1.27`; ours 1.27.4 ≥ it — the dependency-ordered flip holds.
+sibling floor — confirm the dependency-ordered flip story still holds).
+— DONE 2026-11-24: one named retry on the HTTP-000000 class landed INSIDE check-pkg-proxy.sh (de7442c8); the ci-local wrapper stays as the outer net.
+ci-local wrapper retries).
 16. Io-surface: wire `check --root .` into ci-local beside check-cleanroom-install.
 17. Guard-wiring: same (it ran in CI's test job, not ci-local — wait, it DID fail in CI's test
-    job; verify ci-local has the live leg, not just the self-test). — DONE 2026-11-23: the live leg exists — ci-local.sh:1013-1017 (self-test + live check-guard-wiring.sh); the CI-test-job red was the gate catching real orphan wiring, since cured.
+job; verify ci-local has the live leg, not just the self-test). — DONE 2026-11-23: the live leg exists — ci-local.sh:1013-1017 (self-test + live check-guard-wiring.sh); the CI-test-job red was the gate catching real orphan wiring, since cured.
 18. Fixture-attribution: same check. — DONE 2026-11-23: live leg exists — ci-local.sh:559-561 (self-test + live meta-gate).
- — DONE 2026-11-24: the negative pin landed in the self-test (de7442c8) — the fixture passes --receipt <dir>/ on purpose; the header must carry no doubled slash.
- — DONE 2026-11-24: the 6 findings drained (verdict markers + the quad-tilde strike repair) and annotate_max ratcheted 144→0 — any new finding now trips.
-    the current count per the doctrine (only if the doctrine's letter allows for new-class
-    findings).
- — DONE 2026-11-24: the ~115-line reset log moved to docs/agents-size-resets.md; the const comment pruned to a pointer + the last reset; TestAgentsDocSizeGuard green via scripts/test-cmd-tq.sh.
-    reset log to the last entry (size guard on the guard).
- — DONE 2026-11-24: the targeting note landed on the standing digest ritual row.
- — DONE 2026-11-24: d6873805 verified HEAD-ancestor; every dangling cite from today's rebuild waves fork-recorded (dead-sha gate 0 new, twice).
- — DONE 2026-11-24 no-action: the server declares no extensions — the empty probe IS the honest contract (server.go documents the shape).
-    crush may probe differently against a declaring server).
- — DONE 2026-11-24: the Channels Phase 2 prep section minted in ROADMAP.md (outbox/flush point, flag-form ruling pointer, discover-contract note).
-    boundary — design the buffered push for tq mcp.
- — DONE 2026-11-24 verified: zero mcpserver exclusions in .golangci.yml.
- — DONE 2026-11-24 verified: row 2182 names exactly the `pkg/path.Func` shape — the prefix-collision case is the row's own example.
-    minted by a foreign session — verify it covers the `path.Symbol` prefix-collision case).
- — 2026-11-24: row 708 DONE (the lockout fake-clock suite landed, de7442c8 — 11 tests, -race green, row ticked); rows 709/711 stay with the active webui design pass.
- — DONE 2026-11-24: measured 3.2s standalone — acceptable in the battery profile.
-    acceptable in the battery profile.
- — DONE 2026-11-24 verified: scripts/smoke/COVERAGE.md:64 already names budget-meter.sh.
- — DONE 2026-11-24 (with §f21): docs/agents-size-resets.md carries the lineage.
-    expensive — consider a docs/ file for reset history instead of the const comment.
+— DONE 2026-11-24: the negative pin landed in the self-test (de7442c8) — the fixture passes --receipt <dir>/ on purpose; the header must carry no doubled slash.
+— DONE 2026-11-24: the 6 findings drained (verdict markers + the quad-tilde strike repair) and annotate_max ratcheted 144→0 — any new finding now trips.
+the current count per the doctrine (only if the doctrine's letter allows for new-class
+findings).
+— DONE 2026-11-24: the ~115-line reset log moved to docs/agents-size-resets.md; the const comment pruned to a pointer + the last reset; TestAgentsDocSizeGuard green via scripts/test-cmd-tq.sh.
+reset log to the last entry (size guard on the guard).
+— DONE 2026-11-24: the targeting note landed on the standing digest ritual row.
+— DONE 2026-11-24: d6873805 verified HEAD-ancestor; every dangling cite from today's rebuild waves fork-recorded (dead-sha gate 0 new, twice).
+— DONE 2026-11-24 no-action: the server declares no extensions — the empty probe IS the honest contract (server.go documents the shape).
+crush may probe differently against a declaring server).
+— DONE 2026-11-24: the Channels Phase 2 prep section minted in ROADMAP.md (outbox/flush point, flag-form ruling pointer, discover-contract note).
+boundary — design the buffered push for tq mcp.
+— DONE 2026-11-24 verified: zero mcpserver exclusions in .golangci.yml.
+— DONE 2026-11-24 verified: row 2182 names exactly the `pkg/path.Func` shape — the prefix-collision case is the row's own example.
+minted by a foreign session — verify it covers the `path.Symbol` prefix-collision case).
+— 2026-11-24: row 708 DONE (the lockout fake-clock suite landed, de7442c8 — 11 tests, -race green, row ticked); rows 709/711 stay with the active webui design pass.
+— DONE 2026-11-24: measured 3.2s standalone — acceptable in the battery profile.
+acceptable in the battery profile.
+— DONE 2026-11-24 verified: scripts/smoke/COVERAGE.md:64 already names budget-meter.sh.
+— DONE 2026-11-24 (with §f21): docs/agents-size-resets.md carries the lineage.
+expensive — consider a docs/ file for reset history instead of the const comment.
 32. `heal-daemon-sweep.sh --self-test` after today's mass: confirm the tool still pins its rails
-    (nothing in my session touched it, but the daemon did). — DONE 2026-11-23: SELF-TEST OK (45 checks), rc=0. <!-- fresh:skip --> one-shot verification, receipt inline.
- — DONE 2026-11-24 (this note is the naming): check-proxy-surface.sh rode 78d90f22 content-wise; the foreign session extended it (sweep b6fcf5b2, content reverted 6a93c041 and re-landed footered bd5816ba) and fixed the probe rc (8a43609d) — attribution recorded here; all four shas HEAD-reachable (re-resolved 2026-11-24 by the fork-record-file batch, patch-id/tree walk).
-    the ride (attribution hygiene).
- — DONE 2026-11-24: the afcd5f7c push succeeded first try — no rate limit hit.
+(nothing in my session touched it, but the daemon did). — DONE 2026-11-23: SELF-TEST OK (45 checks), rc=0. <!-- fresh:skip --> one-shot verification, receipt inline.
+— DONE 2026-11-24 (this note is the naming): check-proxy-surface.sh rode 78d90f22 content-wise; the foreign session extended it (sweep b6fcf5b2, content reverted 6a93c041 and re-landed footered bd5816ba) and fixed the probe rc (8a43609d) — attribution recorded here; all four shas HEAD-reachable (re-resolved 2026-11-24 by the fork-record-file batch, patch-id/tree walk).
+the ride (attribution hygiene).
+— DONE 2026-11-24: the afcd5f7c push succeeded first try — no rate limit hit.
 35. tag `cmd/tq` module? No — the v0.4.3 train owns module tags; mcpserver v0.4.2 was the only
-    cmd/tq-blocker (done).
- — DONE 2026-11-24: no open Dependabot PRs at check; the branches force-updated themselves — no conflict with the 1.27.4 floors.
-    may conflict with the 1.27.4 floor raise.
+cmd/tq-blocker (done).
+— DONE 2026-11-24: no open Dependabot PRs at check; the branches force-updated themselves — no conflict with the 1.27.4 floors.
+may conflict with the 1.27.4 floor raise.
 37. The `20-39` report's struck verdict mentions `root go mod vendor clean` — vendor/ is deleted
-    now; historical prose, leave struck.
+now; historical prose, leave struck.
 38. Keep `internal/mcpserver` go.sum minimal (no lint-toolchain entries — gomod-sync gate — DONE 2026-11-24 verified: mcpserver go.sum carries zero lint entries.
-    already pins this).
- — DONE 2026-11-24: --print-floor already exists (check-toolchain-pins.sh:40 + the self-test battery :251) — landed elsewhere.
- — harvested: TODO_LIST row (archive the green receipt once battery rc=0 lands).
-    /var/tmp; consider the archive-evidence flow for the GREEN receipt once captured.
- — DONE 2026-11-24: row 203 narrowed (exact-consumer re-pointing only; the tailer is a signal consumer per ADR-0003).
-    tailer piece; worth a narrowing annotation.
+already pins this).
+— DONE 2026-11-24: --print-floor already exists (check-toolchain-pins.sh:40 + the self-test battery :251) — landed elsewhere.
+— harvested: TODO_LIST row (archive the green receipt once battery rc=0 lands).
+/var/tmp; consider the archive-evidence flow for the GREEN receipt once captured.
+— DONE 2026-11-24: row 203 narrowed (exact-consumer re-pointing only; the tailer is a signal consumer per ADR-0003).
+tailer piece; worth a narrowing annotation.
 42. Row 694 (size-guard protocol) cited by agents twice — verify it's current. — DONE 2026-11-23: current in substance (owner budget call still BLOCKED; today's three resets 27_900→28_100→28_250 prove it alive); its 15,000/~15,500 B figures were stale — refreshed to the 28,250 lineage in this change.
 43. The `--channels` per-launch flag exists in crush; Phase 2's bootstrap could emit the flag
-    form (plan §6 F43 already rules this — unchanged). <!-- fresh:skip --> no-action: plan §6 F43 rules the flag form; Phase 2 bootstrap owner-gated (§c1).
- — DONE 2026-11-24 verified: `go list -m -versions` resolves internal/mcpserver v0.4.2 on the proxy.
-    facades only; the module tag isn't in its roster).
- — DONE 2026-11-24: check-version-agreement ok (flake 0.4.2 = ldflags = CHANGELOG).
-    both agree at 1.27.4-era (the version attr is 0.4.2; unrelated to floors).
- <!-- fresh:skip --> covered by the live TUI-parse receipt (window-2 §M5); hermetic CI cannot run the crush binary — the golden emission test stays the automated half.
+form (plan §6 F43 already rules this — unchanged). <!-- fresh:skip --> no-action: plan §6 F43 rules the flag form; Phase 2 bootstrap owner-gated (§c1).
+— DONE 2026-11-24 verified: `go list -m -versions` resolves internal/mcpserver v0.4.2 on the proxy.
+facades only; the module tag isn't in its roster).
+— DONE 2026-11-24: check-version-agreement ok (flake 0.4.2 = ldflags = CHANGELOG).
+both agree at 1.27.4-era (the version attr is 0.4.2; unrelated to floors).
+
+<!-- fresh:skip --> covered by the live TUI-parse receipt (window-2 §M5); hermetic CI cannot run the crush binary — the golden emission test stays the automated half.
+
     test covers emission, not crush's parse — the TUI probe DID parse it live, receipt exists).
- — DONE 2026-11-24: the sub-agent etiquette lesson is already filed in crush-config (3036120, 2026-11-23); the lineage-rebuild fork-record lesson filed there this session.
+
+— DONE 2026-11-24: the sub-agent etiquette lesson is already filed in crush-config (3036120, 2026-11-23); the lineage-rebuild fork-record lesson filed there this session.
 48. The `.tq-verify` wrapper flip (owner ruling) — untouched, still blocked on owner. <!-- fresh:skip --> harvested at TODO_LIST row 736 (BLOCKED owner — freshness-matcher false-negative class, row 99).
- (already annotated DONE above).
-    annotations already cite the new names; done, no action. — DONE 2026-11-23 (no-action verified). <!-- fresh:skip --> one-shot verification, no standing row.
- — DONE 2026-11-24 superseded: the owner's GET-SHIT-DONE directive resumed execution past the WAIT point; this §f list became that session's working list.
-    f-list item 1 (the tick-claims fix commit).
+(already annotated DONE above).
+annotations already cite the new names; done, no action. — DONE 2026-11-23 (no-action verified). <!-- fresh:skip --> one-shot verification, no standing row.
+— DONE 2026-11-24 superseded: the owner's GET-SHIT-DONE directive resumed execution past the WAIT point; this §f list became that session's working list.
+f-list item 1 (the tick-claims fix commit).
 
 ## g) OWNER QUESTIONS (cannot self-resolve)
 

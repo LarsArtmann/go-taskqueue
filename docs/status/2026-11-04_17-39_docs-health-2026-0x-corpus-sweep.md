@@ -32,7 +32,7 @@ ruling. One sub-agent claim was falsified before it could do damage (`tq.exe`
 
 1. **O7 routing** — 57 root 2026-09 `task-*` closeouts `git mv`'d to `docs/status/tasks/`
    (`2ee8c7e0`), all 57 index rows repointed to `` `tasks/<file>` `` (32 via the
-   ``| `f` `` shape, 25 via the ``|`f`|`` no-space shape), `check-status-index.sh`
+   `` | `f` `` shape, 25 via the ``|`f`|`` no-space shape), `check-status-index.sh`
    green after.
 2. **24/24 narrative reports annotated** — every remaining root 2026-09 report
    carries the 4-Nov banner: per-item dispositions with concrete citations
@@ -178,82 +178,82 @@ Priority-ordered; the first block is this session's direct residue.
 
 1. Row 550 deep pass: per-line `~~` strikethroughs over the 24 reports I
    banner-annotated (the banner is the triage; the strike pass is the proof).
-2-7. **The 6 minted rows** (docs-health corpus-sweep harvest section): mirror-gate
+   2-7. **The 6 minted rows** (docs-health corpus-sweep harvest section): mirror-gate
    widening + adapter-pair baseline pins; `mustMarshalDetail` → `companion` fold +
    doc.go:12 split-brain fix; runGo deadline-clamp unit test; AGENTS channels
    one-liner (trigger already met, host crush v0.98.1); the two standing nix
    receipts (`nix run .#test`, `nix flake check --all-systems`); dedup-ledger
    trigger-site pins in AGENTS.
-8. Index bloat 415>400: run the digest ritual over the 2026-10-01..31 root corpus
+2. Index bloat 415>400: run the digest ritual over the 2026-10-01..31 root corpus
    (annotate → archive candidates → digest accrual), the direct successor sweep.
-9. Annotate the ~30 live 2026-10 root window reports (same fan-out pattern; the
+3. Annotate the ~30 live 2026-10 root window reports (same fan-out pattern; the
    10-31 pass covered only 09-16..09-25).
-10. Triage `tasks/` 2026-09..11 closeouts for open-§f rows never harvested into
-    TODO_LIST (queue-derivable, so low priority — but the done-prompt harvests
-    assume they were read at dispatch time).
-11. Ratify (or heal) the id-less docs-session daemon-sweep fate: either bless
-    grandfathering as the convention (b5867749 + this session = precedent ×2) or
-    give `heal-daemon-sweep.sh` a `--subject <s>` mode that folds without a
-    Task-Queue-ID.
-12. Row 656 stale-wording sweep ("agent reported"/"crush (v0.92)" cites — my
-    banners hit it three times; it is the single most-recurring OPEN item).
-13. Row 209/599: the SQLITE_BUSY store-open retry fix + repro harness (tracked
-    since 09-27, still the biggest tracked-but-unbuilt reliability item my banners
-    surfaced).
-14. Row 111 ADR-0019 S2 (UNBLOCKED since 2026-10-05, still open).
-15. Row 371 upstream enqueued-detail enrich — gated on row 112's M4 ratification
-    memo; the memo is the unlock, chase it.
-16. Row 1096: cleanroom-install gate RED verification (go 1.27.2 floor).
-17. Row 210: the confidentiality gate (AGENTS.md line) — still unlanded.
-18. Row 189: unknown-project 404 + per-project budget view (owner UX ruling).
-19. Row 340: webui-health bundle legs (dark-mode /health, chromedp test, knobs ADR).
-20. Row 218: curl-level header asserts.
-21. Row 652: `tq serve --daily-budget` flag + role=meter a11y (the meter is still
+4. Triage `tasks/` 2026-09..11 closeouts for open-§f rows never harvested into
+   TODO_LIST (queue-derivable, so low priority — but the done-prompt harvests
+   assume they were read at dispatch time).
+5. Ratify (or heal) the id-less docs-session daemon-sweep fate: either bless
+   grandfathering as the convention (b5867749 + this session = precedent ×2) or
+   give `heal-daemon-sweep.sh` a `--subject <s>` mode that folds without a
+   Task-Queue-ID.
+6. Row 656 stale-wording sweep ("agent reported"/"crush (v0.92)" cites — my
+   banners hit it three times; it is the single most-recurring OPEN item).
+7. Row 209/599: the SQLITE_BUSY store-open retry fix + repro harness (tracked
+   since 09-27, still the biggest tracked-but-unbuilt reliability item my banners
+   surfaced).
+8. Row 111 ADR-0019 S2 (UNBLOCKED since 2026-10-05, still open).
+9. Row 371 upstream enqueued-detail enrich — gated on row 112's M4 ratification
+   memo; the memo is the unlock, chase it.
+10. Row 1096: cleanroom-install gate RED verification (go 1.27.2 floor).
+11. Row 210: the confidentiality gate (AGENTS.md line) — still unlanded.
+12. Row 189: unknown-project 404 + per-project budget view (owner UX ruling).
+13. Row 340: webui-health bundle legs (dark-mode /health, chromedp test, knobs ADR).
+14. Row 218: curl-level header asserts.
+15. Row 652: `tq serve --daily-budget` flag + role=meter a11y (the meter is still
     not live-visible).
-22. Row 344: webui P2 batch — and NAME the two items my 11-41 banner flagged as
+16. Row 344: webui P2 batch — and NAME the two items my 11-41 banner flagged as
     named-vs-generic gaps: server-side `#frag-filters` skip (`render.go:1281`
     re-renders per tick) and the bare-`http.Error` 500 page (`webui.go:428`).
-23. Row 211: UX batch scope sign-off (owner).
-24. Row 507: `tq mcp` stdio read-mostly build.
-25. Row 508: channels phase 2 (owner-blocked prereqs).
-26. Row 471: subtest addressing.
-27. Row 906: pg role provisioning (owner).
-28. Row 664: doctor/stats log-dir surfaces.
-29. Row 850: XDG_STATE_HOME honoring + the user-directed-session ritual bundle.
-30. Row 662: `scripts/check-statix.sh` gate (tracked, still absent).
-31. Row 838: `scripts/run-gate.sh` + transient `-race` scoped-rerun protocol.
-32. TODO-deletion convention line in AGENTS/CONTRIBUTING (17-15 banner OPEN item).
-33. The 09-44 banner's two micro-items: `go run pkg@version` note in AGENTS
+17. Row 211: UX batch scope sign-off (owner).
+18. Row 507: `tq mcp` stdio read-mostly build.
+19. Row 508: channels phase 2 (owner-blocked prereqs).
+20. Row 471: subtest addressing.
+21. Row 906: pg role provisioning (owner).
+22. Row 664: doctor/stats log-dir surfaces.
+23. Row 850: XDG_STATE_HOME honoring + the user-directed-session ritual bundle.
+24. Row 662: `scripts/check-statix.sh` gate (tracked, still absent).
+25. Row 838: `scripts/run-gate.sh` + transient `-race` scoped-rerun protocol.
+26. TODO-deletion convention line in AGENTS/CONTRIBUTING (17-15 banner OPEN item).
+27. The 09-44 banner's two micro-items: `go run pkg@version` note in AGENTS
     Commands; ci-local phase timestamps.
-34. The 01-09 banner OPEN set: fixture-release harness, SHA256SUMS in release
+28. The 01-09 banner OPEN set: fixture-release harness, SHA256SUMS in release
     `--push`, tag-ancestry unit test.
-35. Record the deliberate lint-baseline-absent-from-ci.yml decision (advisory by
+29. Record the deliberate lint-baseline-absent-from-ci.yml decision (advisory by
     design — today it reads as an untracked gap; one sentence in AGENTS closes it). <!-- fresh:skip: resolved 2026-11-07 — the decision IS recorded in AGENTS.md §Known Issues: golangci-lint advisory, growth gated by scripts/lint-baseline.sh --check (opt-in, regen-always-cleans-cache) -->
-36. ROADMAP raw-ideas triage (payload-file / env-file / tail-to-Discord): graduate,
+30. ROADMAP raw-ideas triage (payload-file / env-file / tail-to-Discord): graduate,
     park, or kill explicitly — they have ridden the raw list since 09-08.
-37. Verify `tq harvest --help` renders the new flags' defaults as documented
+31. Verify `tq harvest --help` renders the new flags' defaults as documented
     (README bullet says default 5; the parse pins exist — one smoke-level check).
-38. Add the anchor-text-plus-number convention line for row citations to AGENTS
+32. Add the anchor-text-plus-number convention line for row citations to AGENTS
     §Conventions (my §e3, before the next banner pass bakes in more rot).
-39. Banner-shape checker (my §e6): presence + placement + reachable-HEAD cite +
+33. Banner-shape checker (my §e6): presence + placement + reachable-HEAD cite +
     OPEN-items-must-cite rule, `--self-test`, wired advisory into ci-local.
-40. Digest-row length budget or sub-row convention (my §e5).
-41. Re-run `./scripts/ci-local.sh` end-to-end before any push — my battery was
+34. Digest-row length budget or sub-row convention (my §e5).
+35. Re-run `./scripts/ci-local.sh` end-to-end before any push — my battery was
     doc-gates + root build/vet, NOT the full pre-push gate.
-42. The 42-vs-origin push decision: master is ahead (3 new commits here atop the
+36. The 42-vs-origin push decision: master is ahead (3 new commits here atop the
     standing line); the push-master task remains owner-gated.
-43. The f26 trailer-warning pair (standing, owner ruling pending).
-44. Row 844: bootstrap `--reasoning xhigh` default flip.
-45. Row 839: `--crush-min` flag + WARN-path smoke.
-46. Row 543: crush#3857 upstream follow-through.
-47. Row 727: v0.2.0 mixed-graph hazard verification.
-48. Row 1157-style cadence check: confirm the digest ritual tick lands for THIS
+37. The f26 trailer-warning pair (standing, owner ruling pending).
+38. Row 844: bootstrap `--reasoning xhigh` default flip.
+39. Row 839: `--crush-min` flag + WARN-path smoke.
+40. Row 543: crush#3857 upstream follow-through.
+41. Row 727: v0.2.0 mixed-graph hazard verification.
+42. Row 1157-style cadence check: confirm the digest ritual tick lands for THIS
     accrual (row 1157 was ticked for the last one — the next owner should verify
     the pattern held).
-49. Battery-preflight premise-check habit (AGENTS §Verify-window): my session
+43. Battery-preflight premise-check habit (AGENTS §Verify-window): my session
     skipped the cheap HEAD gate battery before planning the fan-out; cost one
     rate-limit round trip.
-50. Sweep-coverage assertion habit: every bulk-write script this session got a
+44. Sweep-coverage assertion habit: every bulk-write script this session got a
     post-hoc coverage grep — promote that to a required step in the sweep recipe
     (the "done N" print is not evidence).
 

@@ -31,21 +31,21 @@ in the repo, and I did not add one (see §c/§f).
 
 ## Before / after (same journal, 1440×1200 light theme)
 
-| Measure | Before | After |
-| --- | --- | --- |
-| `document.scrollHeight` | **26,927 px** | **4,068 px** |
-| Dead-letter table rows in DOM | **537** (`store.List` unbounded) | **25** (`deadTableLimit`) + honest "25 newest of 537" line |
-| `#sec-dlq` height | **25,147 px** | 1,016 px |
-| `#sec-tasks` top offset | 1,420 px (below a 1,200 px viewport) | **707 px** (visible on first screen) |
-| `<h1>` count | **0** | 1 (the wordmark) |
-| Section headings | `div`/`span` styled as headings | 6 real `<h2>` + `aria-labelledby` |
-| `<header>` landmark | inside `<main>` (not a banner) | outside, page owns `<main id="main-content">` |
-| Page horizontal overflow @390 | n/a (not measured before) | none |
-| Connection lamp position | jumps to the wordmark after the first SSE tick | stays right (`ms-auto` preserved) |
-| Task ids in tables | `…00000000` for every task | `…ed4cff21`, `…a7a525e4` (zero padding stripped) |
-| Questions pane | 4 × ~150 px walls of mono prose | 3 compact cards + `<details>` expansion |
-| Fact-rate chart with zero facts | empty `0…1` plot (reads as broken) | "no facts in the last hour — the journal is idle." |
-| Hourly `<meta http-equiv=refresh>` | present (wiped scroll/focus/folds/typing) | removed |
+| Measure                            | Before                                         | After                                                      |
+| ---------------------------------- | ---------------------------------------------- | ---------------------------------------------------------- |
+| `document.scrollHeight`            | **26,927 px**                                  | **4,068 px**                                               |
+| Dead-letter table rows in DOM      | **537** (`store.List` unbounded)               | **25** (`deadTableLimit`) + honest "25 newest of 537" line |
+| `#sec-dlq` height                  | **25,147 px**                                  | 1,016 px                                                   |
+| `#sec-tasks` top offset            | 1,420 px (below a 1,200 px viewport)           | **707 px** (visible on first screen)                       |
+| `<h1>` count                       | **0**                                          | 1 (the wordmark)                                           |
+| Section headings                   | `div`/`span` styled as headings                | 6 real `<h2>` + `aria-labelledby`                          |
+| `<header>` landmark                | inside `<main>` (not a banner)                 | outside, page owns `<main id="main-content">`              |
+| Page horizontal overflow @390      | n/a (not measured before)                      | none                                                       |
+| Connection lamp position           | jumps to the wordmark after the first SSE tick | stays right (`ms-auto` preserved)                          |
+| Task ids in tables                 | `…00000000` for every task                     | `…ed4cff21`, `…a7a525e4` (zero padding stripped)           |
+| Questions pane                     | 4 × ~150 px walls of mono prose                | 3 compact cards + `<details>` expansion                    |
+| Fact-rate chart with zero facts    | empty `0…1` plot (reads as broken)             | "no facts in the last hour — the journal is idle."         |
+| Hourly `<meta http-equiv=refresh>` | present (wiped scroll/focus/folds/typing)      | removed                                                    |
 
 ---
 
@@ -200,8 +200,8 @@ in the repo, and I did not add one (see §c/§f).
    owner asked for a UX review. That is a monitoring/guard failure, not just a code bug: there
    is no render-budget assertion anywhere.
 2. **I fragmented this session's history across six footer-less daemon sweeps.** The repo's own
-   convention is *edit → commit → battery*, with an explicit warning that a modified-unstaged
-   tree is "daemon-food". The harness rule is *never commit without an explicit request*. I
+   convention is _edit → commit → battery_, with an explicit warning that a modified-unstaged
+   tree is "daemon-food". The harness rule is _never commit without an explicit request_. I
    obeyed the harness and ignored the repo convention, so the work is now split across
    `898d6e3f … bd360ad5` with no `Task-Queue-ID` and no attribution, and the HEAD pin in this
    report describes a tree that moved while I was measuring it. I should have surfaced the
@@ -351,7 +351,7 @@ in the repo, and I did not add one (see §c/§f).
 35. Give the completion histogram an axis unit ("tasks") and a caption; verify the mobile x-axis
     labels do not collide.
 36. File (or land) the templ-components chart accessibility improvement: `role="img"` + `<title>`
-    + a described-by hook instead of `aria-hidden`.
+    - a described-by hook instead of `aria-hidden`.
 
 **Live client**
 

@@ -51,9 +51,9 @@ gates green.
 3. **Surface updates**: `queue.RequeueClassNetwork`; facade aliases in
    `queue/` + `executor/` (parity 7/7 OK); pool-health skip lane;
    `tq audit --journal` explanatory line; DOMAIN_LANGUAGE **Network park**
-   + **Session resume** terms; AGENTS.md park-contract bullet (budget
-   consciously reset 27_200→27_600, twin script re-synced); CHANGELOG
-   [Unreleased] entry with `(BEHAVIOR CHANGE …)` flag.
+   - **Session resume** terms; AGENTS.md park-contract bullet (budget
+     consciously reset 27_200→27_600, twin script re-synced); CHANGELOG
+     [Unreleased] entry with `(BEHAVIOR CHANGE …)` flag.
 4. **Tests**: detector table (observed strings + negatives: 429, auth,
    refused-port); end-to-end park pin (`TestNetworkOutageParkKeepsSession`:
    stub dies on DNS → `*NetworkOutageError`, sidecar ends with the trailer,
@@ -118,14 +118,14 @@ gates green.
 
 - Autopsy minting has no provider-health gate: during an outage,
   PRE-EXISTING dead tasks still mint autopsies that can only fail. The park
-  fix stops the *inflow* of outage-deaths; consider a reachability probe
+  fix stops the _inflow_ of outage-deaths; consider a reachability probe
   before minting.
 - Session-usage attribution for historical quiet runs is unrecoverable
   (no session ids in 140/155 sidecars); going forward verbose-always fixes
   it — calibration rows finally join runs to sessions.
 - A long outage grows each parked session by ~2 parts per cycle (user turn
-  + error finish) — bounded by the 15m ladder cap, but worth remembering
-  when reading post-outage sessions.
+  - error finish) — bounded by the 15m ladder cap, but worth remembering
+    when reading post-outage sessions.
 - Sidecar volume rises with verbose-always (INFO lines); the retention
   sweep (`--log-dir-max-age` 168h) already bounds it.
 

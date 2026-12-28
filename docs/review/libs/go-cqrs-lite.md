@@ -18,15 +18,15 @@
 
 25 repo files import go-cqrs-lite (verified 2026-11-08 by the grep above): 18 production files across 8 packages (cmd/tq, composition, readmodel, sqlitev4, postgresv4, companion, journal, journal/cqrs) + 7 test files (httpapi's only import is a test). Per-module map:
 
-| Repo module | cqrs-lite modules | Key symbols (file:line) |
-| --- | --- | --- |
-| internal/journal | queue/v4 | `facts.FactType`/`facts.Fact` — tq vocabulary is TYPE-ALIASED to upstream (journal.go:39,44; identity re-exports :47-58) |
-| internal/journal/cqrs (ADR-0014, read-only, proprietary) | event/v4, id/v4 | `FactJournal` = `event.Journal`+`event.SeekableJournal` (journal.go:36-43); seq-encoded `id.EventID` (seqid.go); codec-stamped payloads (journal.go:149) |
-| internal/queue/{sqlitev4,postgresv4} (S1) | queue/v4, queue/sqlite/v4, queue/postgres/v4, queue/v4/task | `usqlite.OpenDB[[]byte]` + `IdentityCodec` (sqlitev4/adapter.go:152,201); token-fenced finalizes (`uqueue.ErrLeaseNotHeld`…:146-154); `engine.WithFacts` same-tx sink (:408); DAG deps (`utask.ID`:31) |
-| internal/queue/companion | queue/v4 (+facts, +task) | shared tq surfaces (claims, enqueue deps, reads) over the SAME db; `ufacts.Fact` mappers (core.go:12) |
-| internal/readmodel (S3) | metaengine/v4, sqliteengine/v4, record/v4, event/v4, id/v4, projection/v4, projectionhost/v4 | `metaengine.Plan` (model.go:260), `Query[TaskList,TaskRow]` + `WithColumnarLayout` (queries.go:60,133), Delta counters via `ExecuteTyped` (stats.go:30-40), `ScanPage`+`WithCursor` (model.go:604), `Watcher`+`ServeSSE` (model.go:278,640), `projectionhost.New` + `WatermarkCheckpoints` (host.go:300), `SQLiteDeadLetterStore` (dlq.go:88), `WithMetrics` worker-death marker (host.go:276) |
-| internal/composition (S4) | system/v4, metaengine/sqliteengine/v4 | `system.New(DomainConfig{}, DeploymentConfig)` (compose.go:94); `ProjectionRuntime` with fold-lock election + `NewSQLiteEngineFromDSN` (projection_runtime.go:97) |
-| cmd/tq | system/v4 (+ readmodel/composition re-exports) | `sys.GracefulClose` close ordering (main.go:4363); `tq facts --cqrs` render (main.go:3786); projection health in stats/api (main.go:2152, httpapi.go:479) |
+| Repo module                                              | cqrs-lite modules                                                                            | Key symbols (file:line)                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| internal/journal                                         | queue/v4                                                                                     | `facts.FactType`/`facts.Fact` — tq vocabulary is TYPE-ALIASED to upstream (journal.go:39,44; identity re-exports :47-58)                                                                                                                                                                                                                                                                       |
+| internal/journal/cqrs (ADR-0014, read-only, proprietary) | event/v4, id/v4                                                                              | `FactJournal` = `event.Journal`+`event.SeekableJournal` (journal.go:36-43); seq-encoded `id.EventID` (seqid.go); codec-stamped payloads (journal.go:149)                                                                                                                                                                                                                                       |
+| internal/queue/{sqlitev4,postgresv4} (S1)                | queue/v4, queue/sqlite/v4, queue/postgres/v4, queue/v4/task                                  | `usqlite.OpenDB[[]byte]` + `IdentityCodec` (sqlitev4/adapter.go:152,201); token-fenced finalizes (`uqueue.ErrLeaseNotHeld`…:146-154); `engine.WithFacts` same-tx sink (:408); DAG deps (`utask.ID`:31)                                                                                                                                                                                         |
+| internal/queue/companion                                 | queue/v4 (+facts, +task)                                                                     | shared tq surfaces (claims, enqueue deps, reads) over the SAME db; `ufacts.Fact` mappers (core.go:12)                                                                                                                                                                                                                                                                                          |
+| internal/readmodel (S3)                                  | metaengine/v4, sqliteengine/v4, record/v4, event/v4, id/v4, projection/v4, projectionhost/v4 | `metaengine.Plan` (model.go:260), `Query[TaskList,TaskRow]` + `WithColumnarLayout` (queries.go:60,133), Delta counters via `ExecuteTyped` (stats.go:30-40), `ScanPage`+`WithCursor` (model.go:604), `Watcher`+`ServeSSE` (model.go:278,640), `projectionhost.New` + `WatermarkCheckpoints` (host.go:300), `SQLiteDeadLetterStore` (dlq.go:88), `WithMetrics` worker-death marker (host.go:276) |
+| internal/composition (S4)                                | system/v4, metaengine/sqliteengine/v4                                                        | `system.New(DomainConfig{}, DeploymentConfig)` (compose.go:94); `ProjectionRuntime` with fold-lock election + `NewSQLiteEngineFromDSN` (projection_runtime.go:97)                                                                                                                                                                                                                              |
+| cmd/tq                                                   | system/v4 (+ readmodel/composition re-exports)                                               | `sys.GracefulClose` close ordering (main.go:4363); `tq facts --cqrs` render (main.go:3786); projection health in stats/api (main.go:2152, httpapi.go:479)                                                                                                                                                                                                                                      |
 
 **How the conform suite works** (internal/queue/companion/conform/suite.go:1-19): every S1 backend (sqlitev4, postgresv4) runs the SAME sequential `StoreSuite` through a thin harness — the backend owns `FreshDSN`/`OpenOn`/raw seeding (`Exec`/`Begin`, dialed via `Dialect`), while capability knobs (`Caps`) carry the S1 divergences (e.g. `Caps.EnqueuedSnapshot=false` pinned, per AGENTS.md) instead of per-backend skip edits. It exercises the tq contract SUPERSET (queue.Store + companion extras: facts reads, watermarks, priority scores, questions, archive, project counts — suite.go:29-80). This is tq's own suite; the upstream `queue/conformance` suite is not imported (verified: zero hits).
 
@@ -36,60 +36,60 @@
 
 Status legend: 🟢 FULL, 🟡 PARTIAL, 🔴 MISSED, ⚠️ MISUSED, ⚪ N/A (reason inline). No ⚠️ rows found.
 
-| # | Capability (family) | Status | One-line reason / evidence |
-| --- | --- | --- | --- |
-| 1 | system.New runtime + DeploymentConfig engines/instances | 🟢 | one engine, RoleProjections instance (compose.go:76-94) |
-| 2 | system GracefulClose close ordering | 🟢 | after runactor actors stop (cmd/tq/main.go:4363) |
-| 3 | system DomainConfig domain wiring | 🟡 | empty BY DESIGN — no second journal (ADR-0019 P4); upstream adapter seam still pending (finding 6) |
-| 4 | system HealthCheckDetailed | 🔴 | equivalent info read via readmodel.ProjectionHealth (httpapi.go:479) — system's own surface unused |
-| 5 | system checkpoint engine | ⚪ | cursor homes in the queue watermarks table — ONE checkpoint home (ADR-0009; host.go:91-135) |
-| 6 | system timers (scheduling integration) | ⚪ | sweeper ticking stays runactor until a timer-shaped feature lands (§4a ruling) |
-| 7 | system.Standard canonical topology (v4.18.0) | 🔴 | ships in the un-pinned v4.18.0; tq's single-home shape differs anyway (§5) |
-| 8 | metaengine planned tables + columnar layout | 🟢 | LayoutPlan via WithColumnarLayout — typed SQL columns (queries.go:57-60,133) |
-| 9 | declarative filter/sort pushdown | 🟢 | FilterOnField/SortOnField (queries.go:130-133) |
-| 10 | Delta counter aggregates (ExecuteTyped) | 🟢 | status + project\|status counters, O(1) (stats.go:30-40; queries.go:139-205) — prior F2, landed |
-| 11 | cursor pagination (ScanPage + WithCursor) | 🟢 | TasksPage (model.go:572-604) — prior F5, landed |
-| 12 | Watcher + ServeSSE live fragments | 🟢 | replay ring + heartbeat + timeout (model.go:278,640-644) |
-| 13 | engine health/stats snapshot | 🟢 | HealthSnapshot + GetEngineStats in /health + doctor (projectionhealth.go:59-72) — prior F3, landed |
-| 14 | Store.Verify/Backfill drift machinery | ⚪ | no event log attached by construction (upstream: system roots return ErrNoEventLog) |
-| 15 | WithPrefetch scan cache (metaengine v4.21.0) | 🔴 | attempted + REVERTED 2026-11-12 — upstream cursor under prefetch is tie-lossy, breaks pinned pagination (finding 3) |
-| 16 | WithCap / WithCapPerGroup retention caps | ⚪ | the ledger keeps full history; journal compaction owns retention (ADR-0010) |
-| 17 | TrimStream / TrimJournalBefore (metaengine v4.23.0) | ⚪ | tq's journal is the QUEUE engine's facts table, not a metaengine journal |
-| 18 | memory engine (fast tests) | 🔴 | readmodel tests deliberately boot real sqlite (fold locks, WAL); only the memory DLQ store is used (host_test.go:275) |
-| 19 | alternative engines (pg/pebble/bbolt/badger/duckdb/turso/mysql/bigtable/dgraph/iroh/graph) | ⚪ | sqlite-embedded stance; pg projection home = named future work (compose.go:70) |
-| 20 | queue/v4 + queue/{sqlite,postgres}/v4 engines | 🟢 | both S1 drivers live (sqlitev4/adapter.go:152; postgresv4/adapter.go:39) |
-| 21 | token-fenced finalizes (claim theft detection) | 🟢 | claim tokens, uqueue error mapping (sqlitev4/adapter.go:146-154,272-334) |
-| 22 | FactTx.WithFacts same-tx fact sink | 🟢 | engine-enforced facts-in-same-tx (sqlitev4/adapter.go:408) |
-| 23 | DAG deps at claim, priority aging, dedup-keyed enqueue | 🟢 | deps (adapter.go:31), UpdatePendingPriority (:334), DedupKey via engine — conform-pinned |
-| 24 | upstream queue/conformance suite | 🟡 | tq runs its OWN conform suite over its superset contract (§1); upstream suite not imported — defensible, keeps companion surfaces under test |
-| 25 | queue/mysql/v4 backend | ⚪ | no mysql deployment; postgresv4 proves the adapter pattern is cheap if ever needed |
-| 26 | projectionhost managed host (restart budget, checkpoint batching) | 🟢 | M08 adoption (host.go:280-300) — prior F1-full, landed |
-| 27 | durable checkpoints (CheckpointStore → watermarks) | 🟢 | WatermarkCheckpoints adapter (host.go:91-135) + WithDurableCursor (model.go:145) — prior F1-minimal, landed |
-| 28 | poison-fact DLQ (SQLite + Memory stores) | 🟢 | sidecar beside projection home (dlq.go:88; host.go:297); memory store in tests |
-| 29 | projectionhost WithMetrics hook | 🟢 | worker-death marker sidecar (host.go:276; workerfailed.go) — prior F6, landed |
-| 30 | lag reporting (LagDuration) | 🟢 | doctor/stats/api read it (host.go:334; main.go:2152; httpapi.go:479) |
-| 31 | projection.Projection contract | 🟢 | compile-time pin (host.go:341-342) |
-| 32 | live event.Subscriber seam | 🟢 | tailSubscriber poll-tail behind WithSubscriber (host.go:263,343-463) — no bus needed |
-| 33 | event.Journal/SeekableJournal adapter | 🟢 | ADR-0014, read-only (journal/cqrs/journal.go:36-43) |
-| 34 | event.CheckpointStore | 🟢 | watermarks adapter (host.go:91) |
-| 35 | codec-stamped payloads + DecodePayloadAuto | 🟢 | JSON codec + schema version pinned (journal/cqrs/journal.go:149; host.go:206) |
-| 36 | id/v4 seq-encoded EventIDs | 🟢 | ULID[6:14] = Seq big-endian (journal/cqrs/seqid.go; host.go:52-113) |
-| 37 | record/v4 typed folds | 🟢 | OnRecordTyped over the fact vocabulary (queries.go:63-127) |
-| 38 | `tq facts --cqrs` operator surface | 🟢 | SliceSource → FactJournal → JSON (cmd/tq/main.go:3786) |
-| 39 | watermill/v4 bus | ⚪ | no broker (ADR-0014 ruling); the tail subscriber covers live delivery |
-| 40 | snapshot/v4 | ⚪ | projection is rebuildable; the durable cursor bounds replay (indirect only) |
-| 41 | dedup/v4 engine dedup | 🟢 | DedupKey/ErrTaskDone semantics ride the engine (indirect, conform-pinned) |
-| 42 | idempotency (sqlstore) | ⚪ | ADR-0014: tq's dedup is same-transaction with the enqueue — cannot be externalized |
-| 43 | otel/v4 + prometheus/v4 observability stack | 🔴 | indirect only; no OTel provider, no /metrics surface (finding 4) |
-| 44 | systemtest / systemscenario / benchkit / integration harnesses | ⚪ | no system DomainConfig domain to boot (empty root is deliberate); tq gates on its own conform + smokes |
-| 45 | testutil FaultInjector / scenario DSL | ⚪ | event-store-shaped wrappers; readmodel failure pins are hand-built on real sqlite |
-| 46 | saga / sync / retry (historical tags) | ⚪ | all three modules REMOVED upstream at HEAD (saga deletion commit 3d3802deb); workers are tq's process managers |
-| 47 | scheduling | ⚪ | park/requeue ladder + runactor own all timing |
-| 48 | deriver | ⚪ | incident→fix-task is an imperative bridge (internal/incident), not an event-bus derivation |
-| 49 | listing | ⚪ | superseded by metaengine planned tables (ADR-0019: v1 tiers removed in v5) |
-| 50 | encryption / signing | ⚪ | single-trust local deployment; secrets redaction is output-side |
-| 51 | command/query/dispatcher/decider/commandlifecycle/metadata/schema | ⚪ | system-internal composition; tq declares no commands/queries of its own |
-| 52 | catalog/graph/systemcatalog/stack/core/kv/middleware/flightrecorder | ⚪ | upstream authoring + fleet-observability tooling; no tq surface |
+| #  | Capability (family)                                                                        | Status | One-line reason / evidence                                                                                                                   |
+| -- | ------------------------------------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | system.New runtime + DeploymentConfig engines/instances                                    | 🟢     | one engine, RoleProjections instance (compose.go:76-94)                                                                                      |
+| 2  | system GracefulClose close ordering                                                        | 🟢     | after runactor actors stop (cmd/tq/main.go:4363)                                                                                             |
+| 3  | system DomainConfig domain wiring                                                          | 🟡     | empty BY DESIGN — no second journal (ADR-0019 P4); upstream adapter seam still pending (finding 6)                                           |
+| 4  | system HealthCheckDetailed                                                                 | 🔴     | equivalent info read via readmodel.ProjectionHealth (httpapi.go:479) — system's own surface unused                                           |
+| 5  | system checkpoint engine                                                                   | ⚪     | cursor homes in the queue watermarks table — ONE checkpoint home (ADR-0009; host.go:91-135)                                                  |
+| 6  | system timers (scheduling integration)                                                     | ⚪     | sweeper ticking stays runactor until a timer-shaped feature lands (§4a ruling)                                                               |
+| 7  | system.Standard canonical topology (v4.18.0)                                               | 🔴     | ships in the un-pinned v4.18.0; tq's single-home shape differs anyway (§5)                                                                   |
+| 8  | metaengine planned tables + columnar layout                                                | 🟢     | LayoutPlan via WithColumnarLayout — typed SQL columns (queries.go:57-60,133)                                                                 |
+| 9  | declarative filter/sort pushdown                                                           | 🟢     | FilterOnField/SortOnField (queries.go:130-133)                                                                                               |
+| 10 | Delta counter aggregates (ExecuteTyped)                                                    | 🟢     | status + project\|status counters, O(1) (stats.go:30-40; queries.go:139-205) — prior F2, landed                                              |
+| 11 | cursor pagination (ScanPage + WithCursor)                                                  | 🟢     | TasksPage (model.go:572-604) — prior F5, landed                                                                                              |
+| 12 | Watcher + ServeSSE live fragments                                                          | 🟢     | replay ring + heartbeat + timeout (model.go:278,640-644)                                                                                     |
+| 13 | engine health/stats snapshot                                                               | 🟢     | HealthSnapshot + GetEngineStats in /health + doctor (projectionhealth.go:59-72) — prior F3, landed                                           |
+| 14 | Store.Verify/Backfill drift machinery                                                      | ⚪     | no event log attached by construction (upstream: system roots return ErrNoEventLog)                                                          |
+| 15 | WithPrefetch scan cache (metaengine v4.21.0)                                               | 🔴     | attempted + REVERTED 2026-11-12 — upstream cursor under prefetch is tie-lossy, breaks pinned pagination (finding 3)                          |
+| 16 | WithCap / WithCapPerGroup retention caps                                                   | ⚪     | the ledger keeps full history; journal compaction owns retention (ADR-0010)                                                                  |
+| 17 | TrimStream / TrimJournalBefore (metaengine v4.23.0)                                        | ⚪     | tq's journal is the QUEUE engine's facts table, not a metaengine journal                                                                     |
+| 18 | memory engine (fast tests)                                                                 | 🔴     | readmodel tests deliberately boot real sqlite (fold locks, WAL); only the memory DLQ store is used (host_test.go:275)                        |
+| 19 | alternative engines (pg/pebble/bbolt/badger/duckdb/turso/mysql/bigtable/dgraph/iroh/graph) | ⚪     | sqlite-embedded stance; pg projection home = named future work (compose.go:70)                                                               |
+| 20 | queue/v4 + queue/{sqlite,postgres}/v4 engines                                              | 🟢     | both S1 drivers live (sqlitev4/adapter.go:152; postgresv4/adapter.go:39)                                                                     |
+| 21 | token-fenced finalizes (claim theft detection)                                             | 🟢     | claim tokens, uqueue error mapping (sqlitev4/adapter.go:146-154,272-334)                                                                     |
+| 22 | FactTx.WithFacts same-tx fact sink                                                         | 🟢     | engine-enforced facts-in-same-tx (sqlitev4/adapter.go:408)                                                                                   |
+| 23 | DAG deps at claim, priority aging, dedup-keyed enqueue                                     | 🟢     | deps (adapter.go:31), UpdatePendingPriority (:334), DedupKey via engine — conform-pinned                                                     |
+| 24 | upstream queue/conformance suite                                                           | 🟡     | tq runs its OWN conform suite over its superset contract (§1); upstream suite not imported — defensible, keeps companion surfaces under test |
+| 25 | queue/mysql/v4 backend                                                                     | ⚪     | no mysql deployment; postgresv4 proves the adapter pattern is cheap if ever needed                                                           |
+| 26 | projectionhost managed host (restart budget, checkpoint batching)                          | 🟢     | M08 adoption (host.go:280-300) — prior F1-full, landed                                                                                       |
+| 27 | durable checkpoints (CheckpointStore → watermarks)                                         | 🟢     | WatermarkCheckpoints adapter (host.go:91-135) + WithDurableCursor (model.go:145) — prior F1-minimal, landed                                  |
+| 28 | poison-fact DLQ (SQLite + Memory stores)                                                   | 🟢     | sidecar beside projection home (dlq.go:88; host.go:297); memory store in tests                                                               |
+| 29 | projectionhost WithMetrics hook                                                            | 🟢     | worker-death marker sidecar (host.go:276; workerfailed.go) — prior F6, landed                                                                |
+| 30 | lag reporting (LagDuration)                                                                | 🟢     | doctor/stats/api read it (host.go:334; main.go:2152; httpapi.go:479)                                                                         |
+| 31 | projection.Projection contract                                                             | 🟢     | compile-time pin (host.go:341-342)                                                                                                           |
+| 32 | live event.Subscriber seam                                                                 | 🟢     | tailSubscriber poll-tail behind WithSubscriber (host.go:263,343-463) — no bus needed                                                         |
+| 33 | event.Journal/SeekableJournal adapter                                                      | 🟢     | ADR-0014, read-only (journal/cqrs/journal.go:36-43)                                                                                          |
+| 34 | event.CheckpointStore                                                                      | 🟢     | watermarks adapter (host.go:91)                                                                                                              |
+| 35 | codec-stamped payloads + DecodePayloadAuto                                                 | 🟢     | JSON codec + schema version pinned (journal/cqrs/journal.go:149; host.go:206)                                                                |
+| 36 | id/v4 seq-encoded EventIDs                                                                 | 🟢     | ULID[6:14] = Seq big-endian (journal/cqrs/seqid.go; host.go:52-113)                                                                          |
+| 37 | record/v4 typed folds                                                                      | 🟢     | OnRecordTyped over the fact vocabulary (queries.go:63-127)                                                                                   |
+| 38 | `tq facts --cqrs` operator surface                                                         | 🟢     | SliceSource → FactJournal → JSON (cmd/tq/main.go:3786)                                                                                       |
+| 39 | watermill/v4 bus                                                                           | ⚪     | no broker (ADR-0014 ruling); the tail subscriber covers live delivery                                                                        |
+| 40 | snapshot/v4                                                                                | ⚪     | projection is rebuildable; the durable cursor bounds replay (indirect only)                                                                  |
+| 41 | dedup/v4 engine dedup                                                                      | 🟢     | DedupKey/ErrTaskDone semantics ride the engine (indirect, conform-pinned)                                                                    |
+| 42 | idempotency (sqlstore)                                                                     | ⚪     | ADR-0014: tq's dedup is same-transaction with the enqueue — cannot be externalized                                                           |
+| 43 | otel/v4 + prometheus/v4 observability stack                                                | 🔴     | indirect only; no OTel provider, no /metrics surface (finding 4)                                                                             |
+| 44 | systemtest / systemscenario / benchkit / integration harnesses                             | ⚪     | no system DomainConfig domain to boot (empty root is deliberate); tq gates on its own conform + smokes                                       |
+| 45 | testutil FaultInjector / scenario DSL                                                      | ⚪     | event-store-shaped wrappers; readmodel failure pins are hand-built on real sqlite                                                            |
+| 46 | saga / sync / retry (historical tags)                                                      | ⚪     | all three modules REMOVED upstream at HEAD (saga deletion commit 3d3802deb); workers are tq's process managers                               |
+| 47 | scheduling                                                                                 | ⚪     | park/requeue ladder + runactor own all timing                                                                                                |
+| 48 | deriver                                                                                    | ⚪     | incident→fix-task is an imperative bridge (internal/incident), not an event-bus derivation                                                   |
+| 49 | listing                                                                                    | ⚪     | superseded by metaengine planned tables (ADR-0019: v1 tiers removed in v5)                                                                   |
+| 50 | encryption / signing                                                                       | ⚪     | single-trust local deployment; secrets redaction is output-side                                                                              |
+| 51 | command/query/dispatcher/decider/commandlifecycle/metadata/schema                          | ⚪     | system-internal composition; tq declares no commands/queries of its own                                                                      |
+| 52 | catalog/graph/systemcatalog/stack/core/kv/middleware/flightrecorder                        | ⚪     | upstream authoring + fleet-observability tooling; no tq surface                                                                              |
 
 ## 3. Findings
 
@@ -141,17 +141,17 @@ Top opportunities, cheapest first: (1) WithPrefetch on TasksPage — now UNLOCKE
 
 ## 5. Version currency + risk
 
-| Module | Pinned | Latest (2026-11-11) | State |
-| --- | --- | --- | --- |
-| metaengine/v4 | v4.23.0 | v4.23.0 (2026-11-08) | current |
-| metaengine/sqliteengine/v4 | v4.8.0 | v4.8.0 | current |
-| system/v4 | v4.18.0 | v4.18.0 | current |
-| id/v4 | v4.7.5 | v4.7.5 | current |
-| event/v4 | v4.15.2 | v4.15.2 | current |
-| projection/v4, projectionhost/v4 | v4.4.2 / v4.7.1 | same | current |
-| queue/v4, queue/sqlite/v4, queue/postgres/v4 | v4.0.3 | v4.0.3 | current |
-| record/v4 | v4.6.2 | v4.6.2 | current |
-| all indirects (command, commandlifecycle×2, claiming, decider, dedup, dispatcher, metadata, otel, query, schema, snapshot, watermill, projectionadapter) | — | same tags | current |
+| Module                                                                                                                                                   | Pinned          | Latest (2026-11-11)  | State   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | -------------------- | ------- |
+| metaengine/v4                                                                                                                                            | v4.23.0         | v4.23.0 (2026-11-08) | current |
+| metaengine/sqliteengine/v4                                                                                                                               | v4.8.0          | v4.8.0               | current |
+| system/v4                                                                                                                                                | v4.18.0         | v4.18.0              | current |
+| id/v4                                                                                                                                                    | v4.7.5          | v4.7.5               | current |
+| event/v4                                                                                                                                                 | v4.15.2         | v4.15.2              | current |
+| projection/v4, projectionhost/v4                                                                                                                         | v4.4.2 / v4.7.1 | same                 | current |
+| queue/v4, queue/sqlite/v4, queue/postgres/v4                                                                                                             | v4.0.3          | v4.0.3               | current |
+| record/v4                                                                                                                                                | v4.6.2          | v4.6.2               | current |
+| all indirects (command, commandlifecycle×2, claiming, decider, dedup, dispatcher, metadata, otel, query, schema, snapshot, watermill, projectionadapter) | —               | same tags            | current |
 
 Risk notes: (a) every consumed module is current (2026-11-11); the wave landed via the daemon sweep d315904f riding the depsweep rail — the NEXT upstream wave repeats that path (gates: conform suites + facade parity + vendorHash), never a hand-edit; the upstream FEATURES.md still marks `system` experimental and the v5 push renames some constructors. (b) ADR-0014 boundary holds: internal/journal/cqrs is never extended (read-only adapter, writes stay in the engine transactions) and its in-repo importers are exactly root surfaces — cmd/tq/main.go + readmodel/host.go (+ their tests); verified 2026-11-08 by `grep -rln 'go-taskqueue/internal/journal/cqrs' --include='*.go' . | grep -v vendor` → 5 files. (c) An UNCOMMITTED local supersession (facade usage → `v5.*`, imports still v4-alias; no upstream `queue/v5` tag) was observed 2026-11-11 — see the refresh note; when that wave lands it mints the next re-audit of this table, plus row-20/21 cite refreshes.
 

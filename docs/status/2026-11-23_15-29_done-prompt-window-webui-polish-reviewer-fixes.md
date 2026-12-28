@@ -230,7 +230,7 @@ landing commit carrying this report is 40d71fca (1c8d8a57→40d71fca).
     §f3/f7 rows).
 19. ~~Monthly digest ritual (standing row; 417/400 now).~~ — DONE 2026-11-23: ritual EXECUTED this window — per-item triage of the whole live 2026-10-01..05 corpus (68 reports, 5 date-bucket fan-outs, 800 verified strikes, ZERO archives: every report keeps open items, the archive bar correctly refused all 68); accrual landed on the digest 2026-11 index row; standing monthly TODO row minted.
 20. Suppress jstest stub-fidelity drift documentation (§f7 row, open).
-21-50. Lower-value residue observed in passing and already rowed elsewhere:
+    21-50. Lower-value residue observed in passing and already rowed elsewhere:
     scroll-mt on non-finding anchors (17-39 §f5), harness stub changelog
     (17-18 §f7), `--record` fork persistence (= row 1675), GOWORK=off red
     cure (row 1868), warning-fatigue ledger (row 930), help-text -h pins

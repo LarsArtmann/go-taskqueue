@@ -26,15 +26,15 @@ The places tq updates "live", and how they actually work — none is a filesyste
 
 ## 2. Capability inventory (fit)
 
-| Capability | Status | Evidence |
-| --- | --- | --- |
-| Recursive fsnotify watching | ⚪ N/A — no code path watches the filesystem; `rg -i 'fsnotify\|inotify'` over non-vendor `*.go` returns only the readmodel's metaengine `Watcher` (an in-process change feed, not fsnotify) | readmodel/model.go:123,278; grep in §How to verify |
-| Debounce (global + per-path) | 🟡 partial overlap — harvest already owns per-repo debouncing keyed by `--repo-interval` | harvest/watch.go:305 (`debounceElapsed`), WatchConfig.RepoIntervals :58-63 |
-| .gitignore-aware filters | ⚪ N/A — no directory scanning consumer | — |
-| ENOSPC resilience / self-healing watches | ⚪ N/A — no inotify watch limits in play | watcher.go:90,130 |
-| NFS/FUSE polling fallback | ⚪ N/A — no watched path, and the journal lives on SQLite (busy_timeout/WAL own its IO story) | options.go:204-215 |
-| `GOEXPERIMENT=jsonv2` requirement | compatible — ci-local already exports jsonv2 (AGENTS.md GOEXPERIMENT/GOTOOLCHAIN) | go-filewatcher README:56-61 |
-| Pure Go, `CGO_ENABLED=0` | compatible — fsnotify/gogenfilter/go-gitignore/x-text/x-time are pure Go | go-filewatcher/go.mod |
+| Capability                               | Status                                                                                                                                                                                       | Evidence                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Recursive fsnotify watching              | ⚪ N/A — no code path watches the filesystem; `rg -i 'fsnotify\|inotify'` over non-vendor `*.go` returns only the readmodel's metaengine `Watcher` (an in-process change feed, not fsnotify) | readmodel/model.go:123,278; grep in §How to verify                         |
+| Debounce (global + per-path)             | 🟡 partial overlap — harvest already owns per-repo debouncing keyed by `--repo-interval`                                                                                                     | harvest/watch.go:305 (`debounceElapsed`), WatchConfig.RepoIntervals :58-63 |
+| .gitignore-aware filters                 | ⚪ N/A — no directory scanning consumer                                                                                                                                                      | —                                                                          |
+| ENOSPC resilience / self-healing watches | ⚪ N/A — no inotify watch limits in play                                                                                                                                                     | watcher.go:90,130                                                          |
+| NFS/FUSE polling fallback                | ⚪ N/A — no watched path, and the journal lives on SQLite (busy_timeout/WAL own its IO story)                                                                                                | options.go:204-215                                                         |
+| `GOEXPERIMENT=jsonv2` requirement        | compatible — ci-local already exports jsonv2 (AGENTS.md GOEXPERIMENT/GOTOOLCHAIN)                                                                                                            | go-filewatcher README:56-61                                                |
+| Pure Go, `CGO_ENABLED=0`                 | compatible — fsnotify/gogenfilter/go-gitignore/x-text/x-time are pure Go                                                                                                                     | go-filewatcher/go.mod                                                      |
 
 ## 3. Findings (buy vs cost)
 

@@ -114,7 +114,7 @@
    spend — I probed on an UNVERIFIED isolation assumption. The correct order
    was: prove isolation via `crush dirs` + config-file inspection FIRST, run
    NEVER. (XDG_CONFIG_HOME/XDG_DATA_HOME + snake_case schema + disable_default
-  _providers IS airtight — verified afterward, run4 provider=mock.)
+   _providers IS airtight — verified afterward, run4 provider=mock.)
 2. **/tmp filled to 100% (48G) mid-probe** — a crash-looped scratch run
    ballooned `<repo>/.crush/crush.db` to 7.3G of session rows. It broke runs
    5-6 ("database or disk is full (13)") and ate my recipe copies (cp wrote

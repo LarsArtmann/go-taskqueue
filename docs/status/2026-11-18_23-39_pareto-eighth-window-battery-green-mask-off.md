@@ -131,14 +131,14 @@ dispatch re-issued after the seventh-window report; the daemon raced mid-edit
    1534, 1783) — the ground is green now.
 2. T21: write the SSE cluster triage doc (keep/pool/obsolete; minted row).
 3. T33/T34: the two oldest done-prompt residue batches (pool food) —
-    minted as a residue row this window.
+   minted as a residue row this window.
 4. T35: mint the per-report residue harvest wave (~200 rows via the pool —
    "the system working" per the plan).
 5. Run the monthly ANNOTATE+ARCHIVE digest (minted row; index 419/400).
 6. ci-local df preflight row (minted; /tmp free-space floor).
 7. Row 1567: amend recipe printed INSIDE the terminator refusal output.
 8. Stub-first-line-shebang invariant (sixth report §e2 class) — minted
-    as the owed residue row this window.
+   as the owed residue row this window.
 9. Fixture block-count floor for check-fixture-attribution.
 10. go-build prune ritual row (482 G cache on a 94 % disk).
 11. Accuracy pass over the 6 fixture pins I authored (existence is gated,

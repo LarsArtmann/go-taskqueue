@@ -150,7 +150,7 @@
    101 (cite `3ebd0237`), CI-reds 1687/1385/1709 (cite green run id).
 3. T02 final: ci-local re-run on the pushed green origin → rc=0 receipt.
 4. T12: twin guard test (agentsDocMaxBytes ≡ check-agents-size constant)
-   + ci-local wiring.
+   - ci-local wiring.
 5. T13/T14: check-agents-size --self-test + delta print; AGENTS pre-edit
    size-check rule (budget: 4 B headroom at HEAD — fold carefully).
 6. T15/T16: deploy cadence (SystemNix input flip + system tq rebuild) —

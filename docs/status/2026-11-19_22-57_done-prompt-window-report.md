@@ -143,6 +143,7 @@ archive ritual + half-strike cure + routing annotations (06-51 §f, appended
 then); standing index digest row.
 
 Minted by THIS report (appended, cap respected):
+
 1. heal-daemon-sweep.sh `--files` surgical split for MIXED sweeps.
 2. docs-gates upstream: config-schema verb / help stanza for
    `.docs-gates.json` keys.

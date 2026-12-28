@@ -93,8 +93,8 @@ Commits this session (all unpushed, branch ahead of origin):
    25,439/25,400 B (+39). Cause: I wrote the bullet long and ran
    `check-agents-size.sh` only AFTER committing. Fixed by compressing the
    bullet (25,381 B) — the 30m/member detail lives in flag help + CHANGELOG
-   + FEATURES. Lesson: size-guard belongs BEFORE the commit, like every
-   other gate.
+   - FEATURES. Lesson: size-guard belongs BEFORE the commit, like every
+     other gate.
 2. **Doc edits daemon-swept**: edited 5 doc files across multiple tool calls,
    staged too late — the auto-commit daemon took them as
    `chore: auto-commit 5 changed file(s) (heuristic)` (`53195d6c→c8544ded`). Healed by
@@ -193,4 +193,5 @@ Commits this session (all unpushed, branch ahead of origin):
    attempting day-level batches, or go straight to day-level goal batching?
 
 ---
-*Indexed in docs/status/README.md on creation (top cluster).*
+
+_Indexed in docs/status/README.md on creation (top cluster)._

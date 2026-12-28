@@ -77,7 +77,7 @@ at HEAD this pass:
     (Adoptions-graph false "ticked" claims) resurfaced on its row (1b220e88).
 12. **Root-gate battery re-run** (`…f6837d10`, 02-28): full root-gate.sh GREEN at HEAD,
     21 ok / 0 FAIL counted over the CAPTURED receipt (the `^ok:` convention-pattern
-    mismatch vs go-test's `ok  ` shape documented as a finding); row 1559 ticked
+    mismatch vs go-test's `ok` shape documented as a finding); row 1559 ticked
     (04eb7a73).
 13. **Durable-evidence + tick-claims + triage batch** (`…f6b18889`, 04-31, 5 items):
     22 dead `/tmp/` DONE-note cites re-anchored to re-runnable commands, the one

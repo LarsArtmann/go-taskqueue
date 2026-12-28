@@ -22,9 +22,9 @@ researched outside these two asks.
    bare `unset`, multi-file `tail`, chained `&`, bare `\d`, stale vendor,
    GOCACHE→/nix/store, nested-module GOWORK, nix-untracked) +
    `scripts/hooks/tq-edit-advice.sh` (6 per-path notes). Wired in project
-   `.crushrc` outside the managed block via `$CRUSH_PROJECT_DIR` expansion.
-   E2E-verified in fresh sessions: deny path (`gofmt -l .` blocked with the
-   scoped recipe), advice path (`.templ` write note, TODO_LIST note),
+   `.crushrc` outside the managed block via `$CRUSH_PROJECT_DIR`expansion.
+   E2E-verified in fresh sessions: deny path (`gofmt -l .`blocked with the
+   scoped recipe), advice path (`.templ`write note, TODO_LIST note),
    registration (`hooks:2` in crush logs).
 3. **Fleet FPs fixed same-day** (both with regression fixtures; battery
    35→41 cases): smoke rule narrowed to command-position after a live

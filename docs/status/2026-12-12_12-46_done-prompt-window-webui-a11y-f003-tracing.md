@@ -5,19 +5,19 @@
 
 **Window inventory (11 tasks, all attributed via `tasks/` closeouts or footer commits):**
 
-| # | Task | Completed | What it was |
-| --- | --- | --- | --- |
-| 1 | 000001a224876ae65da4ab58589f00000000 | 11-29 01:09 | 5-item webui/UX batch (rows 2260-2264): agent-pane count announcements, AGENTS bounded-surfaces note, per-project DLQ jump, `tq answer` + copyable command, board-lane flex |
-| 2 | 000001a224b0aafa5bde46cd650700000000 | 11-29 02:02 | 3-item a11y batch (rows 2268-2270): dark-emulated axe pass, fact-tone WCAG retune, landmark-unique cure |
-| 3 | 000001a224b9bfa7e5d2dcc2ad0500000000 | 11-29 02:20 | Reviewer fix (high): stale jstest harness pins in `check-webui-js.sh` (21/22 vs live 29) |
-| 4 | 000001a224b9bfb4732fe449108500000000 | 11-29 02:33 | Reviewer fix (medium): `agentsDocMaxBytes` reset lineage records skipped |
-| 5 | 000001a224f54800d42c9ccee54b00000000 | 11-29 02:56 | Tone batch (rows 2271/2272): a11y fixture journal seeds success/warning facts; library Scrollback tone audit |
-| 6 | 000001a2250c3ada673d841635d400000000 | 11-29 03:21 | 5-item tone-residue batch (rows 2273-2277): completed-detail axe page, chromium cache, drift-pin observation, feed-pin scoping, facttone lint |
-| 7 | 000001a22510b72d8b1751907afe00000000 | 11-29 03:40 | Reviewer fix (medium): four unindexed 2026-11-29 closeout reports |
-| 8 | 000001a225355f876d00a5c647e500000000 | 11-29 03:57 | Chromium-cache path unification (row 2283): one canonical `/tmp/tq-chromium-shot` |
-| 9 | 000001a22539e83b202dbcb0d6af00000000 | 11-29 04:18 | Reviewer fix (medium): 16 dead-sha cites cured to fork-record arrows |
-| 10 | 000001a22539e866affced607c5900000000 | 11-29 04:35 | Reviewer fix (low): `bodySlice` symmetric end-marker Fatal |
-| 11 | 000001a265ce9c67bef4431ae5c100000000 | 12-12 12:10-12:14 | cqrs-lint F003/F004/F005 owner-waiver re-litigation: `TQ_OTEL` tracing knob adopted, F003+F005 waivers retired, F004 kept |
+| #  | Task                                 | Completed         | What it was                                                                                                                                                                 |
+| -- | ------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1  | 000001a224876ae65da4ab58589f00000000 | 11-29 01:09       | 5-item webui/UX batch (rows 2260-2264): agent-pane count announcements, AGENTS bounded-surfaces note, per-project DLQ jump, `tq answer` + copyable command, board-lane flex |
+| 2  | 000001a224b0aafa5bde46cd650700000000 | 11-29 02:02       | 3-item a11y batch (rows 2268-2270): dark-emulated axe pass, fact-tone WCAG retune, landmark-unique cure                                                                     |
+| 3  | 000001a224b9bfa7e5d2dcc2ad0500000000 | 11-29 02:20       | Reviewer fix (high): stale jstest harness pins in `check-webui-js.sh` (21/22 vs live 29)                                                                                    |
+| 4  | 000001a224b9bfb4732fe449108500000000 | 11-29 02:33       | Reviewer fix (medium): `agentsDocMaxBytes` reset lineage records skipped                                                                                                    |
+| 5  | 000001a224f54800d42c9ccee54b00000000 | 11-29 02:56       | Tone batch (rows 2271/2272): a11y fixture journal seeds success/warning facts; library Scrollback tone audit                                                                |
+| 6  | 000001a2250c3ada673d841635d400000000 | 11-29 03:21       | 5-item tone-residue batch (rows 2273-2277): completed-detail axe page, chromium cache, drift-pin observation, feed-pin scoping, facttone lint                               |
+| 7  | 000001a22510b72d8b1751907afe00000000 | 11-29 03:40       | Reviewer fix (medium): four unindexed 2026-11-29 closeout reports                                                                                                           |
+| 8  | 000001a225355f876d00a5c647e500000000 | 11-29 03:57       | Chromium-cache path unification (row 2283): one canonical `/tmp/tq-chromium-shot`                                                                                           |
+| 9  | 000001a22539e83b202dbcb0d6af00000000 | 11-29 04:18       | Reviewer fix (medium): 16 dead-sha cites cured to fork-record arrows                                                                                                        |
+| 10 | 000001a22539e866affced607c5900000000 | 11-29 04:35       | Reviewer fix (low): `bodySlice` symmetric end-marker Fatal                                                                                                                  |
+| 11 | 000001a265ce9c67bef4431ae5c100000000 | 12-12 12:10-12:14 | cqrs-lint F003/F004/F005 owner-waiver re-litigation: `TQ_OTEL` tracing knob adopted, F003+F005 waivers retired, F004 kept                                                   |
 
 Note on #11's id: the dispatch payload carried one extra trailing zero (37 vs the actual 36-char id); prefix greps resolve. Trivial, but exact-match tooling would miss — recorded as an improvement finding.
 
@@ -64,7 +64,7 @@ Backlog the window skipped; states re-verified at HEAD today:
 1. **check-toolchain-pins still red at HEAD** (8 FAIL: setup-go 1.27.4 ≠ go.mod floor 1.27 in ci.yml ×7 + fuzz.yml ×1) — row 19 (BLOCKED: owner directive wave) + the minted GOTOOLCHAIN minor-only-floor derivation guard row. The 02-20 closeout's owner question (bare `1.27` vs full `1.27.4` floors) is still unanswered.
 2. **check-script-syntax still red at HEAD** (SC2034 `newtip_sweep` unused, `scripts/heal-daemon-sweep.sh:542`, from footer-less daemon folds 80125e8b/4a142ed3) — row 2312, re-verified live today (rc=1, 151 ok / 1 failed).
 3. **v0.4.3 release wave** — still uncut (row 90 chain; predecessor §f item 3); every cmd/tq at-pins build stays broken by design until it lands.
-3b. **check-dead-sha-refs red at HEAD on 4 FOREIGN cites** in the 2026-12-11_00-39 owner-session report (four bare SHA cites at :21/:48, each "commit exists, unreachable from HEAD"; re-verified live today, noticed in passing; foreign file, not cured by this session — minted below).
+   3b. **check-dead-sha-refs red at HEAD on 4 FOREIGN cites** in the 2026-12-11_00-39 owner-session report (four bare SHA cites at :21/:48, each "commit exists, unreachable from HEAD"; re-verified live today, noticed in passing; foreign file, not cured by this session — minted below).
 4. **Monthly digest/archive sweep** — INDEX BLOAT now 439 live rows (>400 advisory); docs-gates cadence still green (240 unarchived < 280, oldest 72d < 75d) but both buffers are ~2 weeks from tripping. Row 82 + predecessor §f item 1 own it; not re-minted.
 5. **DLQ window rulings** (rows 2265/2266/2284: constant-vs-flag, dead-in-ledger, "newest" semantics, axe surface) — owner-first, untouched.
 6. **O7 index-exemption contradiction** (README header clause vs AGENTS convention vs the reviewer finding that spawned task 7) — rowed for ruling, untouched.

@@ -121,28 +121,28 @@ work was read, judged, built on, never reverted.
 ## b) PARTIALLY DONE
 
 ~~1. **M2.1/M2.2 — claim-gate e2e ("enqueued before cap must not run after~~ — RESOLVED 2026-11-23: the e2e landed and passes at HEAD (re-run 2026-11-23) (internal/e2e/budget_claim_test.go (TestBudgetClaimGateParksOverCapSubprocess PASS))
-   cap")**: research 100% done, code NOT written. Design is settled and
-   ready to type: `internal/e2e/budget_claim_test.go` — writeRepo with
-   2 items → uncapped `tq harvest` (spent=2) → `tq agent-pool --once
+cap")**: research 100% done, code NOT written. Design is settled and
+ready to type: `internal/e2e/budget_claim_test.go` — writeRepo with
+2 items → uncapped `tq harvest` (spent=2) → `tq agent-pool --once
    --daily-budget 1` with a marker-touching stub agent → assert marker
-   absent (agent never ran), `assertFactCounts` (2 enqueued / 2 claimed /
-   2 requeued / 0 completed / 0 failed / 0 dead-lettered), every requeue
-   detail class == `budget`, Attempts == 0 (no burn), and each task's
-   `NotBefore` ≈ `budget.NextMidnight(time.Now())` ±2min (M2.2's
-   midnight assertion, process-skew tolerant — no `Guard.Now` seam is
-   exposed through the CLI, so the notBefore equality IS the assertion).
-   All seams verified: `assertFactCounts`/`writeRepo`/`openStore`
-   (internal/e2e/e2e_test.go:170,191,202), `Task.NotBefore time.Time`
-   (internal/task/task.go:63), `s.List(ctx, queue.Filter{})`,
-   `s.Facts(ctx, 0, 0)`.
+absent (agent never ran), `assertFactCounts` (2 enqueued / 2 claimed /
+2 requeued / 0 completed / 0 failed / 0 dead-lettered), every requeue
+detail class == `budget`, Attempts == 0 (no burn), and each task's
+`NotBefore` ≈ `budget.NextMidnight(time.Now())` ±2min (M2.2's
+midnight assertion, process-skew tolerant — no `Guard.Now` seam is
+exposed through the CLI, so the notBefore equality IS the assertion).
+All seams verified: `assertFactCounts`/`writeRepo`/`openStore`
+(internal/e2e/e2e_test.go:170,191,202), `Task.NotBefore time.Time`
+(internal/task/task.go:63), `s.List(ctx, queue.Filter{})`,
+`s.Facts(ctx, 0, 0)`.
 2. **Session verification debt**: the four touched module gates are green
-   (webui, papdashboard, budget -race, cmd/tq), but the session ended
-   BEFORE the full root battery (`go build ./... && go vet ./... && go
+(webui, papdashboard, budget -race, cmd/tq), but the session ended
+BEFORE the full root battery (`go build ./... && go vet ./... && go
    test ./... -race` with GOEXPERIMENT=jsonv2) and the ritual
-   `go mod vendor`. No new external deps were added, so vendor drift is
-   unlikely — but the AGENTS.md ordering says run it, and the root
-   battery is the closeout gate. OWED before this window can be called
-   closed.
+`go mod vendor`. No new external deps were added, so vendor drift is
+unlikely — but the AGENTS.md ordering says run it, and the root
+battery is the closeout gate. OWED before this window can be called
+closed.
 
 ## c) NOT STARTED (from the plan, in priority order)
 
@@ -204,80 +204,80 @@ work was read, judged, built on, never reverted.
 ## f) NEXT (prioritized; ~40 items)
 
 ~~1. Type `internal/e2e/budget_claim_test.go` exactly as specified in §b1~~ — RESOLVED 2026-11-23: typed and green at HEAD (internal/e2e/budget_claim_test.go (PASS on re-run 2026-11-23))
-   (design complete); run the e2e package gate.
+(design complete); run the e2e package gate.
 2. M2.4 precedence pin — cheapest true shape: answer-clear then budget
-   spent → requeue class `budget` replaces the answer-clear, merged
-   answer payload survives (RecordAnswer via type assertion on the
-   concrete store, worker-level test), OR fold a `tq ask`-shaped
-   assertion into the §f1 e2e; needs the §g2 ruling first.
+spent → requeue class `budget` replaces the answer-clear, merged
+answer payload survives (RecordAnswer via type assertion on the
+concrete store, worker-level test), OR fold a `tq ask`-shaped
+assertion into the §f1 e2e; needs the §g2 ruling first.
 3. Root battery + `go mod vendor` for this window's changes (owed §b2).
 4. CHANGELOG [Unreleased] entries: budget-blocked alert class, parked:
-   budget badge, journalaudit budget hint, BudgetCmd TTL cache,
-   NextMidnight DST fix.
+budget badge, journalaudit budget hint, BudgetCmd TTL cache,
+NextMidnight DST fix.
 5. FEATURES.md rows for the four visibility surfaces.
 6. AGENTS.md: extend the claim-time budget bullet with "alert + audit
-   hint + badge" (M1.7; size-guard aware — conscious 15.2k reset is
-   standing).
+hint + badge" (M1.7; size-guard aware — conscious 15.2k reset is
+standing).
 ~~7. M3.1–M3.4: wake-trace design note (fact-type vs evidence-key tradeoffs~~ — RESOLVED 2026-11-23: design note landed (by a concurrent agent) (docs/planning/2026-10-05_wake-trace-design-memo.md)
-   → §g-2 ruling input; consumer ripple inventory: journalaudit/webui/
-   readmodel + their pinned fact-type tables; recommendation).
+→ §g-2 ruling input; consumer ripple inventory: journalaudit/webui/
+readmodel + their pinned fact-type tables; recommendation).
 8. M4 (owner-blocked on §g-2): wake-trace implementation.
 9. M11.1–M11.4 budget surfaces: `tq top` chip, `tq tasks --parked budget`,
-   journalaudit `--json` budgetCounts, readmodel projection — and fold
-   the §e1 parked-count class split into this pass.
+journalaudit `--json` budgetCounts, readmodel projection — and fold
+the §e1 parked-count class split into this pass.
 ~~10. M5 paperclip-lessons.md (source-verify 2-3 cited paths while writing).~~ — RESOLVED 2026-11-23: research note exists (docs/research/2026-10-05_paperclip-lessons.md)
 ~~11. M6 release v0.3.x — M6.1 green battery first; local tags ONLY~~ — RESOLVED 2026-11-23: v0.3.x tags cut locally; release wave since completed through v0.4.2 with owner push (git tag v0.3.1; TODO_LIST.md:21)
-    (queue+worker modules), no push; proxy/pkg.go.dev checks are
-    post-push, so they stay owner-gated (see §g1).
+(queue+worker modules), no push; proxy/pkg.go.dev checks are
+post-push, so they stay owner-gated (see §g1).
 12. M8.1 full `scripts/ci-local.sh` on this green tree (root-gate.sh
-    exists now — use it for the root battery per M8.2's design).
+exists now — use it for the root battery per M8.2's design).
 ~~13. M9 webui operator-stance audit (findings table only).~~ — RESOLVED 2026-11-23: audit exists with findings table (docs/planning/2026-10-05_webui-operator-stance-audit.md)
 14. M10 webui systematic fixes (vocabulary sweep, monospace values,
-    contextual feedback rules).
+contextual feedback rules).
 15. M12 retry failure-classification layer (taxonomy + provider
-    retryNotBefore from BODY + class on requeue evidence).
+retryNotBefore from BODY + class on requeue evidence).
 16. M13 session-escalation ladder on agent retries.
 17. M14 stranded-work notices (dep-blocked/uninvokable get human-visible
-    facts, never auto-recovery).
+facts, never auto-recovery).
 18. M15 zombie-run filter (exclude in-process-dead runs as resume targets).
 19. M16 `tq work --agents` budget gate or documented ungatedness.
 20. M17 doctor budget-gate wiring self-check (extend `doctorBudget`) +
-    build-tq.sh module-decl preflight.
+build-tq.sh module-decl preflight.
 21. M18 LSP false-positive root-cause or documented suppression recipe.
 22. M19 TestExactlyOnceUnderConcurrency robustness/quarantine decision.
 23. M20 guard/protocol docs — HELD for §g-3 (restructure settles).
 24. M21 windows CI canary confirm + `Config.Budget` runnable example +
-    examples doc mentions.
+examples doc mentions.
 25. M22 budget policy v2 — owner-blocked on §g-1.
 26. M23 goal-ancestry injection in harvest payloads.
 27. M24 secret-injection seam design note (+ prototype stripping).
 28. M25 ROADMAP parking rows + archive sweep of 02-36/02-38 §f +
-    CHANGELOG↔research cross-links.
+CHANGELOG↔research cross-links.
 29. Table-row parked-class column design (fold-or-reject with M11, §e2).
 30. papdashboard: consider completion-based resolution for the blocked
-    alert (§e3) — design note or explicit rejection.
+alert (§e3) — design note or explicit rejection.
 31. TODO_LIST row mint: one dated row noting M1+M7+M2.3 SHIPPED and M2.1/
-    M2.2/M2.4 in-flight (check-todo-list green).
+M2.2/M2.4 in-flight (check-todo-list green).
 ~~32. Status-index row (done in this pass — see below), then re-run~~ — RESOLVED 2026-11-23: report indexed; check-status-index green at HEAD (docs/status/README.md; scripts/check-status-index.sh ok 2026-11-23)
-    `scripts/check-status-index.sh`.
+`scripts/check-status-index.sh`.
 ~~33. check-doc-refs after any new docs (the design note in §f7).~~ — RESOLVED 2026-11-23: gate green at HEAD (scripts/check-doc-refs.sh ok 2026-11-23)
 34. `tq audit --journal` on the DOGFOOL journal (scratch TQ_DB!) to
-    eyeball the new budget hint against real facts before the next
-    pool deploy.
+eyeball the new budget hint against real facts before the next
+pool deploy.
 35. Consider surfacing the 30s cache TTL in `tq doctor` budget output
-    (operators should know the verdict staleness bound).
+(operators should know the verdict staleness bound).
 36. webui smoke: assert the parked:budget badge appears on a seeded
-    budget-parked fixture (scripts/smoke/webui.sh extension).
+budget-parked fixture (scripts/smoke/webui.sh extension).
 ~~37. e2e attempts==0 assertion included in §f1 (double-pinned here so it~~ — RESOLVED 2026-11-23: asserted in the landed e2e (internal/e2e/budget_claim_test.go:128)
-    is not forgotten).
+is not forgotten).
 38. Decide whether `budget.WithCmdCache` TTL belongs in pool.conf
-    (`cmd-cache-ttl =`) or stays a constant — owner-config surface call.
+(`cmd-cache-ttl =`) or stays a constant — owner-config surface call.
 39. Facade parity: `queue.RequeueClassBudget` already aliased (verified
-    in queue/queue.go:344 region earlier); confirm check-facade-parity
-    stays green after M4's fact-type work.
+in queue/queue.go:344 region earlier); confirm check-facade-parity
+stays green after M4's fact-type work.
 40. After M2.1 lands: re-run `TestBudgetGateBlocksPaidTurn` +
-    `TestBudgetRefusalSubprocess` + the new e2e together as the budget
-    regression triad in one window.
+`TestBudgetRefusalSubprocess` + the new e2e together as the budget
+regression triad in one window.
 
 ## g) QUESTIONS FOR THE OWNER (cannot self-answer)
 
@@ -310,28 +310,28 @@ work was read, judged, built on, never reverted.
 The §b debts are paid; receipts inline.
 
 ~~1. **§b1 M2.1/M2.2 e2e — LANDED.** `internal/e2e/budget_claim_test.go`~~ — RESOLVED 2026-11-23: test re-run PASS at HEAD (internal/e2e/budget_claim_test.go (2026-11-23))
-   (`TestBudgetClaimGateParksOverCapSubprocess`, unix-gated) pins the
-   money lesson through the real CLI: two single-item REPOS harvested
-   uncapped (spent=2 enqueued-today), then `agent-pool --once
+(`TestBudgetClaimGateParksOverCapSubprocess`, unix-gated) pins the
+money lesson through the real CLI: two single-item REPOS harvested
+uncapped (spent=2 enqueued-today), then `agent-pool --once
    --daily-budget 1` claims both — the stub agent never runs (marker
-   absent), facts land 2 enqueued / 2 claimed / 2 requeued / 0 completed
-   / 0 failed / 0 dead-lettered, every requeue detail decodes with class
-   `budget` (`queue.RequeueEvidence`), and both tasks stay PENDING with
-   `Attempts==0` and `NotBefore` within ±2min of `budget.NextMidnight` —
-   the DST-correct midnight proven end-to-end. **First-run correction,
-   recorded honestly:** the settled §b1 design assumed one repo with two
-   items; the gate test failed 1-enqueue-≠-2 because harvest coalesces
-   ONE live task per repo (the wake-pacing behavior). Two repos is the
-   honest fixture; not a product bug, a wrong test premise.
+absent), facts land 2 enqueued / 2 claimed / 2 requeued / 0 completed
+/ 0 failed / 0 dead-lettered, every requeue detail decodes with class
+`budget` (`queue.RequeueEvidence`), and both tasks stay PENDING with
+`Attempts==0` and `NotBefore` within ±2min of `budget.NextMidnight` —
+the DST-correct midnight proven end-to-end. **First-run correction,
+recorded honestly:** the settled §b1 design assumed one repo with two
+items; the gate test failed 1-enqueue-≠-2 because harvest coalesces
+ONE live task per repo (the wake-pacing behavior). Two repos is the
+honest fixture; not a product bug, a wrong test premise.
 2. **§b2 vendor + root battery — DONE.** `go mod vendor` no-op (rc=0);
-   full root battery rc=0 TWICE (before and after the e2e landed; second
-   run 17 ok packages, internal/e2e 12.1s uncached). e2e package gate
-   6.1s green; gofmt clean.
+full root battery rc=0 TWICE (before and after the e2e landed; second
+run 17 ok packages, internal/e2e 12.1s uncached). e2e package gate
+6.1s green; gofmt clean.
 ~~3. **M3 wake-trace DESIGN — closed by a CONCURRENT agent, not this~~ — RESOLVED 2026-11-23: memo exists at HEAD (implementation remains owner-blocked) (docs/planning/2026-10-05_wake-trace-design-memo.md; TODO_LIST.md:722)
-   window:** `docs/planning/2026-10-05_wake-trace-design-memo.md` covers
-   M3.1–M3.4 (option tradeoffs + recommendation A `task.wake` fact,
-   draft fact shape, pinned-test consumer checklist, §g-2 ruling
-   framing); TODO row 473 tracks the owner-blocked implementation (M4).
+window:** `docs/planning/2026-10-05_wake-trace-design-memo.md` covers
+M3.1–M3.4 (option tradeoffs + recommendation A `task.wake` fact,
+draft fact shape, pinned-test consumer checklist, §g-2 ruling
+framing); TODO row 473 tracks the owner-blocked implementation (M4).
 
 §g owner questions 1–3 stand UNCHANGED; they gate M6 (tags), M2.4
 (precedence pin), and the parked-count split (M11 fold-in vs now).

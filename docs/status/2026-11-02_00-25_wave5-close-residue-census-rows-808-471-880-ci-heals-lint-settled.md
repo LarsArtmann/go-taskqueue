@@ -206,8 +206,9 @@ green ×2 landed via the concurrent session's chase (its 00-20 report).
    to save report budget?
 
 ---
-*Indexed in docs/status/README.md (top chronological cluster). Session
+
+_Indexed in docs/status/README.md (top chronological cluster). Session
 receipts: CI runs 41341665429/41342937898 diagnoses + heals (32099972,
 7d77a2b4); census commit 6b189ec7 (amended pre-push); rows 808/471/880
 closed (d7baa510, 3293b5af, 0d6164aa); baseline settle (daemon
-6e27a41e, verify 2399=2399).*
+6e27a41e, verify 2399=2399)._

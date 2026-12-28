@@ -15,7 +15,7 @@ Date: 2026-11-01 19:22 · Tree at report start: `8ece84af` (master, pushed throu
 - **CHANGELOG** (`6add484d`, O14-checked): 2 Added rows (files_changed forensics, doctor verdict-channel) + 3 Internal rows (dead-exports perf+unmask, prompt trims, rail/unix-tag pins).
 - **AGENTS.md** (daemon `59058a08`): kill-builtin hazard (`kill` cannot signal LIVE pids — python3 `os.kill`) + battery-preflight ritual; **24391/24400 B** (9 B headroom left).
 - **Facade parity healed** (`f3ef62b2`): 5 missing aliases — MY `EnrichFailureEvidenceFiles` + the PEER's un-aliased crush-server death surface (`CrushServerDeathError`, `CrushServerDeathCode`, `DetectCrushServerDeath`, `RequeueClassCrushServer`); `check-facade-parity.sh` green (7 facades mirror internals); facade module tests green.
-- **Poll-loudness gate taught the smoke `fail "…"` helper** (`8ece84af`): the peer's crush-pool-supervisor smoke has 3 exhaust-CLEAN poll loops whose exhaust calls the `fail "…"` helper (prints `FAIL: …` + exits) — the gate's static pattern never learned that form (it knew `die `). Now `loud_pattern` covers it in BOTH the awk body scan and the post-done window (one source via `-v`), self-test pins a helper-form fixture (2 ok/1 failed counters); real run **33 loops ok, 0 failed**; syntax gate 125 ok.
+- **Poll-loudness gate taught the smoke `fail "…"` helper** (`8ece84af`): the peer's crush-pool-supervisor smoke has 3 exhaust-CLEAN poll loops whose exhaust calls the `fail "…"` helper (prints `FAIL: …` + exits) — the gate's static pattern never learned that form (it knew `die`). Now `loud_pattern` covers it in BOTH the awk body scan and the post-done window (one source via `-v`), self-test pins a helper-form fixture (2 ok/1 failed counters); real run **33 loops ok, 0 failed**; syntax gate 125 ok.
 - Full all-module gate loop green (26 nested modules build+vet+test) + root vet green + root test suite green + vendor-sync green at every checkpoint; pushes up to `59058a08` on origin.
 
 ## b) PARTIALLY DONE
@@ -67,4 +67,5 @@ Date: 2026-11-01 19:22 · Tree at report start: `8ece84af` (master, pushed throu
 3. **(carried §g3)** The honest 179-symbol dead-export floor — prune pass, annotated-keep expansion, or conform-suite-table exclusion?
 
 ---
-*Indexed in docs/status/README.md (top chronological cluster). Battery 19 + CI confirm are the wave's remaining receipts; resuming assistant: preflight per AGENTS, launch, then close the index row.*
+
+_Indexed in docs/status/README.md (top chronological cluster). Battery 19 + CI confirm are the wave's remaining receipts; resuming assistant: preflight per AGENTS, launch, then close the index row._

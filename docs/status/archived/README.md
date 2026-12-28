@@ -80,6 +80,7 @@ implement — <reason>`.
 - 2026-09-30_01-24_statix-w20-flake-fixes-and-nix-hash-heal.md → ARCHIVE: monthly digest sweep 2026-11-12 (point-in-time snapshot; open items in TODO_LIST)
 - 2026-09-30_04-32_log-path-xdg-state-session-status.md → ARCHIVE: monthly digest sweep 2026-11-12 (point-in-time snapshot; open items in TODO_LIST)
 - 2026-09-30_09-15_art-dupl-t3-suggest-generics-sweep.md → ARCHIVE: monthly digest sweep 2026-11-12 (point-in-time snapshot; open items in TODO_LIST)
+
 ## 2026-12-12 monthly digest sweep (26 files; task 000001a26a0bfe97b2329f217d0200000000)
 
 25 whole-file DUPLICATE dispositions (verify-only re-dispatch/no-op pass; zero rows minted by the pass; zero artifacts; novel proposals carried or harvested) + 1 fully-resolved superseded interim. Banners in-file name the canonical; receipts below.

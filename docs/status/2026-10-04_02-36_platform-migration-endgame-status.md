@@ -130,8 +130,10 @@ legacy ASAP", executed as phases P0–P5 of the endgame plan.
 7. ~~Full `./scripts/ci-local.sh` pass (the real matrix).~~ — RESOLVED 2026-11-23: ran 2026-11-23 — TODO_LIST.md:20 `[x]` (every gate green except two documented freshness items).
 8. WebUI + httpapi smokes (`scripts/smoke/`), incl. `TestRoutesAreReadOnly`
    - health-CSP pins against the now-default readmodel path.
-9. ~~~~`tq serve` dogfood dry-run on a scratch TQ_DB with a legacy fixture:~~ — RESOLVED 2026-11-23: shipped as scripts/smoke/legacy-serve-upgrade.sh (docstring: LEGACY pre-flip journal → transparent auto-upgrade → default-ON readmodel → GracefulClose ordering); dogfood cut over 2026-10-05 (FEATURES.md:54).
+9. ````tq serve` dogfood dry-run on a scratch TQ_DB with a legacy fixture:~~ — RESOLVED 2026-11-23: shipped as scripts/smoke/legacy-serve-upgrade.sh (docstring: LEGACY pre-flip journal → transparent auto-upgrade → default-ON readmodel → GracefulClose ordering); dogfood cut over 2026-10-05 (FEATURES.md:54).
    auto-upgrade → readmodel default-on → GracefulClose ordering, one script.
+   ```
+   ```
 10. ~~P5: delete `internal/queue/cqrsqlite` + its conform-suite wiring~~ — RESOLVED 2026-11-23: package deleted (absent at HEAD and from all go.mods).
     (harness keeps sqlitev4/postgresv4); delete `fromUFacts` duplication in
     cqrsqlite (dies with the package).
@@ -154,8 +156,10 @@ legacy ASAP", executed as phases P0–P5 of the endgame plan.
     excludes cmd/tq from the zip) + internal/{queue/sqlite,
     queue/sqlitev4, queue/postgresv4, queue/companion, readmodel,
     composition} tags; proxy checks per docs/release/.
-20. ~~~~`scripts/check-facade-parity.sh` after the tag wave (facade requires~~ — RESOLVED 2026-11-23: re-ran at HEAD — "facade parity OK: 5 facades mirror their internal packages" (post-tag-wave: facades now at v0.4.2).
+20. ````scripts/check-facade-parity.sh` after the tag wave (facade requires~~ — RESOLVED 2026-11-23: re-ran at HEAD — "facade parity OK: 5 facades mirror their internal packages" (post-tag-wave: facades now at v0.4.2).
     re-pinned to real tags).
+    ```
+    ```
 21. ~~Dogfood deploy: systemd unit TQ_DB swap is owner-run; with P1 the~~ — RESOLVED 2026-11-23: cut over 2026-10-05 — FEATURES.md:54 ("Dogfood cut over 2026-10-05") + docs/release/2026-10-05_CUTOVER-RUNBOOK.md.
     auto-upgrade makes it transparent — prepare the runbook note.
 22. ~~Post-deploy verification: `tq doctor` against the production journal~~ — RESOLVED 2026-11-23: covered by the 2026-10-05 cutover receipt (runbook + FEATURES.md:54: snapshot kept, auto-upgrade transparent).

@@ -12,12 +12,12 @@
 
 One flag, four hops, one decision point:
 
-| Hop | Location |
-| --- | --- |
-| flag registration (worker + agent pool) | `cmd/tq/main.go:630`, `cmd/tq/agentpool.go:122` |
-| into the executor | `cmd/tq/main.go:696`, `cmd/tq/agentpool.go:423`, `cmd/tq/main.go:1114` |
-| the field + its documented contract | `internal/executor/agent.go:124-130` |
-| the ONLY behavioural fork | `internal/executor/agent.go:399` → `runVerify` → `verifyFor` |
+| Hop                                     | Location                                                               |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| flag registration (worker + agent pool) | `cmd/tq/main.go:630`, `cmd/tq/agentpool.go:122`                        |
+| into the executor                       | `cmd/tq/main.go:696`, `cmd/tq/agentpool.go:423`, `cmd/tq/main.go:1114` |
+| the field + its documented contract     | `internal/executor/agent.go:124-130`                                   |
+| the ONLY behavioural fork               | `internal/executor/agent.go:399` → `runVerify` → `verifyFor`           |
 
 `verifyFor` (`internal/executor/agent.go`) is the single decision:
 
@@ -47,7 +47,7 @@ gates on the new command — an outcome flip, not a config assertion.
 ## 3. Why it is a trust hole (the OKF lesson)
 
 OKF v0.2 §10.3 is explicit about the same asymmetry in a different domain: the
-agent "MAY only supply *values* for the declared `parameters`; it MUST NOT
+agent "MAY only supply _values_ for the declared `parameters`; it MUST NOT
 author or edit the computation." tq's gate is the computation. With the flag
 on, the gate is read fresh from `.tq-verify` — a file **the agent has write
 access to during its own run**.

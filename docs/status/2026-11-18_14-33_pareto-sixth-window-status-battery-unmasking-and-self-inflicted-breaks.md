@@ -70,8 +70,8 @@ This report covers the work AFTER the fifth-window report was committed.
      `5df7d4cd`; then flag-count red (serve 11 vs 13) → cured `6ff112a1`;
    - run 4: died at the clean-room consumer compile with
      **ENOSPC — /tmp tmpfs 100% full (48G)**.
-   Deepest receipt: 210 ok-countable lines. The battery has NOT completed
-   green at HEAD all day; the remaining blocker is host disk, not the repo.
+     Deepest receipt: 210 ok-countable lines. The battery has NOT completed
+     green at HEAD all day; the remaining blocker is host disk, not the repo.
 2. **Crush-drift row**: evidence complete, cure undecided (see §g2).
 3. **Route/pool smokes**: red at HEAD (pre-existing, A/B-proven), blocking
    the ci-local smoke tail until the drift row is cured.
@@ -235,7 +235,7 @@ This report covers the work AFTER the fifth-window report was committed.
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
 1. **/tmp tmpfs is 100% full (48G) — mostly OTHER sessions' fixtures**
-   (adminqa*, banner-proof, nix-shell-*, pnpm-store, admin-qa*). Is the
+   (adminqa*, banner-proof, nix-shell-_, pnpm-store, admin-qa_). Is the
    cleanup mine to do (and if so, how aggressive — age-based? all non-live
    sessions?), or do you want to own the host-level purge? Without space,
    the battery's clean-room compile leg and any /tmp-heavy gate cannot run,

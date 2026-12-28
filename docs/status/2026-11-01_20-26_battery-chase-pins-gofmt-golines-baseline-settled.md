@@ -90,6 +90,7 @@ doc 1b970c5f landed mid-window).
   executor) would keep the advisory pile honest rather than monotone.
 
 ## f) NEXT (owner-prioritized; not harvested into TODO_LIST — the pool
+
 dispatches TODO rows as paid tasks and most items are owner-gated)
 
 1. Owner: PUSH master (4th ask; origin behind, CI's red run is a stale

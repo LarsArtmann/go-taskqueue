@@ -131,6 +131,7 @@ worker both-directions audit, doctor WriteString (15-11 closeout rows);
 375px mobile follow-up, webui design-pass batch rows (0769b178/290e8139).
 
 New rows appended this pass (3):
+
 1. Worker flag→Config parse-wiring pin (value-level, TestServeFlagParseWiresConfig
    analog over newWorkerFlagSet).
 2. Promote the staged-set-assertion commit retry loop into

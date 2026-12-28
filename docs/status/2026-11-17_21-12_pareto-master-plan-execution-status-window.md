@@ -196,9 +196,10 @@ adaptive default flip (owner ruling).
    and retitle-heal after, or hold for a clean fold first?
 
 ---
-*Verification receipts this window: /tmp/pareto-battery/ (ci-local rc=1 ×2
+
+_Verification receipts this window: /tmp/pareto-battery/ (ci-local rc=1 ×2
 [check-ci red-master block], root build/vet rc=0, webui-test rc=0,
 win-vet rc=0, io-surface rc=0 [0 errors/0 warnings], dead-sha rc=0 [0
 findings], verify-fork-record self-test 6/6, check-go-mods 53/53,
 check-webui-css rc=0, check-gomod-vendor-sync rc=0 after heal, treefmt+format
-nix checks rc=0). CI runs diagnosed: 44154930476, 44156845241, 44161532529.*
+nix checks rc=0). CI runs diagnosed: 44154930476, 44156845241, 44161532529._

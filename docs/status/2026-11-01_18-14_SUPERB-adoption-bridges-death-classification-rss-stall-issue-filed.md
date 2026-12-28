@@ -59,7 +59,7 @@ all window (daemon sweeps landed 5+ times mid-edit; nothing reverted).**
 5. AGENTS rows: env-gap caveat + R4 `-H`-alone trap (V3.3; size-guarded — needs trims)
 6. DOMAIN_LANGUAGE: routed run, thin client, workspace, keeper, supervisor ladder, question-channel ruling (V3.4)
 7. L4 GO/NO-GO sheet draft with data slots (V3.7)
-8. trash /tmp probe stacks (tq-crush-death-probe.*, tq-crush-normal.*, tq-midrun-debug.*, pool-smoke-run*.log) + AGENTS probe-trap pointer (V3.10)
+8. trash /tmp probe stacks (tq-crush-death-probe._, tq-crush-normal._, tq-midrun-debug._, pool-smoke-run_.log) + AGENTS probe-trap pointer (V3.10)
 9. `go mod vendor` + check-gomod-vendor-sync
 10. Full quiet-tree ci-local battery, rc to file (V3.8)
 11. lint-baseline --check (new code growth gate) + erraudit per module root

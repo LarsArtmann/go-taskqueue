@@ -8,7 +8,7 @@ covered it, and the twenty-eighth report's own §e flagged the triple pass as
 evidence for the dispatch-dedup row (TODO_LIST "Dispatch-time window-report
 dedup…", still unchecked). This pass therefore runs verification-heavy, not
 re-derivation-heavy: all 13 closeouts re-read, headline artifacts re-grepped
-at HEAD, and the *changed* state since 17:43 recorded (§d).
+at HEAD, and the _changed_ state since 17:43 recorded (§d).
 
 ## a) FULLY DONE (verified, not claimed)
 
@@ -26,15 +26,15 @@ symbol grep / gate run), not taken from prose:
      all 16 serve routes + 3 API surfaces pinned observe-first.
    - `with(rows …)` single merge helper (64b7c34c): `maps.Copy` once in file.
    - Route-coverage meta-guard `TestServeHeaderMatrixRouteCoverage` (1e617fe5).
-   Two reviewer findings on the parent batch cured: BLOCKED annotation on the
-   §g1 row (ae43dff0) and the "both rows BLOCKED" overclaim corrected in report
-   + index (c3e2d0d9). Both fix closeouts (06-16, 06-22) confirm 1/1.
+     Two reviewer findings on the parent batch cured: BLOCKED annotation on the
+     §g1 row (ae43dff0) and the "both rows BLOCKED" overclaim corrected in report
+   * index (c3e2d0d9). Both fix closeouts (06-16, 06-22) confirm 1/1.
 2. **Failure-evidence surface** — 4 tasks, all landed:
    - Shared reader `internal/executor/evidence.go`
      (`LastFailureEvidence`, `LastFailureEvidenceFromTrail`, one backward scan;
      verified file + symbols present this pass); dlqfix + cmd/tq hand-rolled
      loops deleted.
-   - `tq dlq` rows carry ` evidence=<summary>`; webui delegates to the same
+   - `tq dlq` rows carry `evidence=<summary>`; webui delegates to the same
      `Summary()` — one suffix shape (0b36b47d).
    - webui DLQ evidence filter (6b7ce2c0) + `filterChip` doc-comment fragment
      cured (74d34566).
@@ -149,6 +149,7 @@ symbol grep / gate run), not taken from prose:
    only because a later session ran it.
 
 ## f) NEXT THINGS (most valuable first; new items appended to TODO_LIST,
+
 deduped — see the appended block; the rest cite standing rows)
 
 1. Cure the two current master CI reds (§d1): formatter pass over

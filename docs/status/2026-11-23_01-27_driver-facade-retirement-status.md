@@ -10,17 +10,17 @@
 `/tmp/tq-battery-20261123.log`; counts below are `grep` over that file,
 not memory):**
 
-| Gate | Result | Receipt |
-| --- | --- | --- |
-| `check-facade-parity.sh` | rc=0 — "facade parity OK: 5 facades mirror their internal packages" | battery log §parity |
-| `check-go-mods.sh` | rc=1 — **44 ok / 5 FAIL** (see b/d: pre-existing) | battery log, 5 FAIL lines |
-| `check-agents-size.sh` | rc=0 — 27593/27600 B | battery log |
-| `check-doc-refs.sh` | rc=0 — doc refs ok | battery log |
-| `check-release-docs.sh` | ok — RELEASE.md claims match scripts | battery log |
-| `check-todo-list.sh` | ok — 0 structural violations | battery log |
-| `examples/embed` `go build` | EMBED-OK | battery log |
-| `queue` facade module `go test -count=1` | ok | battery log |
-| root `go build ./... && go vet ./...` | ROOT-OK | battery log |
+| Gate                                     | Result                                                              | Receipt                   |
+| ---------------------------------------- | ------------------------------------------------------------------- | ------------------------- |
+| `check-facade-parity.sh`                 | rc=0 — "facade parity OK: 5 facades mirror their internal packages" | battery log §parity       |
+| `check-go-mods.sh`                       | rc=1 — **44 ok / 5 FAIL** (see b/d: pre-existing)                   | battery log, 5 FAIL lines |
+| `check-agents-size.sh`                   | rc=0 — 27593/27600 B                                                | battery log               |
+| `check-doc-refs.sh`                      | rc=0 — doc refs ok                                                  | battery log               |
+| `check-release-docs.sh`                  | ok — RELEASE.md claims match scripts                                | battery log               |
+| `check-todo-list.sh`                     | ok — 0 structural violations                                        | battery log               |
+| `examples/embed` `go build`              | EMBED-OK                                                            | battery log               |
+| `queue` facade module `go test -count=1` | ok                                                                  | battery log               |
+| root `go build ./... && go vet ./...`    | ROOT-OK                                                             | battery log               |
 
 **Verified earlier in the session (same tree, pre-daemon-fold):**
 `check-consumer-tag.sh --self-test` (OK, flag rail + spec generation at
@@ -45,13 +45,13 @@ the proxy-level deprecation story for the retired tags — undecided (§g2).
 All work landed via **five footer-less daemon commits** — none carries a
 `Task-Queue-ID` trailer, so future lineage forensics need the span:
 
-| Commit | Files | Carries |
-| --- | --- | --- |
-| `8aa1c81d` | 13 | the deletions (queue/sqlite, queue/postgres), examples/embed re-point, queue/queue.go doc, facadeparity |
-| `da2d5a29` | 14 | all script rewiring + living docs (ci.yml, AGENTS, FEATURES, README, TODO_LIST, flake.nix, 8 scripts) |
-| `fac32c57` | 5 | doc folds (DOMAIN_LANGUAGE, ADR-0016, VERSION-SURFACES, README, CHANGELOG) |
-| `2a275cb4` | 3 | CHANGELOG Removed entry, TODO_LIST harvest edits, check-doc-refs exemption |
-| `11afb00d` | 1 | check-doc-refs second exemption (renamed vendor-sync gate) |
+| Commit     | Files | Carries                                                                                                 |
+| ---------- | ----- | ------------------------------------------------------------------------------------------------------- |
+| `8aa1c81d` | 13    | the deletions (queue/sqlite, queue/postgres), examples/embed re-point, queue/queue.go doc, facadeparity |
+| `da2d5a29` | 14    | all script rewiring + living docs (ci.yml, AGENTS, FEATURES, README, TODO_LIST, flake.nix, 8 scripts)   |
+| `fac32c57` | 5     | doc folds (DOMAIN_LANGUAGE, ADR-0016, VERSION-SURFACES, README, CHANGELOG)                              |
+| `2a275cb4` | 3     | CHANGELOG Removed entry, TODO_LIST harvest edits, check-doc-refs exemption                              |
+| `11afb00d` | 1     | check-doc-refs second exemption (renamed vendor-sync gate)                                              |
 
 Session-start HEAD was `e9cd1465`; battery HEAD is `11afb00d`. Heal vs
 accept = §g3.

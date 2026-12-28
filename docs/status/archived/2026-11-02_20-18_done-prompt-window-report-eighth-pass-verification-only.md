@@ -4,20 +4,21 @@
 
 **Window under report (pass written 2026-11-02 20:18):** the SAME 17-task window,
 first dispatched 2026-10-30 05:31 and closing 2026-10-31 04:18 (13 a)-g) closeouts
-+ 3 free-completed tickets + the push-master task). **Honest framing first:** this
-is the EIGHTH done-prompt pass over this window in one day (26th 12:26, 27th 17:16,
-28th 17:43, 29th 18:15, fifth 18:52, sixth 19:13, seventh 19:49 — all in
-`docs/status/`, all indexed). Per the standing dispatch-dedup convention
-(fifth/sixth/seventh pass precedent; the queue-side dedup row is still BLOCKED on
-the owner ruling), this pass is verification-only: no window fact is re-derived,
-headline artifacts are re-grepped at HEAD, and the *delta since the seventh pass
-(19:49)* is recorded. Work evidence per task: 13 ancestor-verified commits
-(`df2addff`…`1b5a7825`, `git merge-base --is-ancestor` checked this pass), the two
-zero-footer reviewer tickets (`…ba892ab9`, `…ba892bb3`) confirmed completed-free in
-the production journal (attempts=0; preflight "fix ticket cured — SHA df3ce1c0
-unreferenced and anchor text absent at HEAD"), and the push-master task
-(`…f208e533`) achieved in the v0.4.1 wave per the 17:16/26th passes (cited, not
-re-derived).
+
+- 3 free-completed tickets + the push-master task). **Honest framing first:** this
+  is the EIGHTH done-prompt pass over this window in one day (26th 12:26, 27th 17:16,
+  28th 17:43, 29th 18:15, fifth 18:52, sixth 19:13, seventh 19:49 — all in
+  `docs/status/`, all indexed). Per the standing dispatch-dedup convention
+  (fifth/sixth/seventh pass precedent; the queue-side dedup row is still BLOCKED on
+  the owner ruling), this pass is verification-only: no window fact is re-derived,
+  headline artifacts are re-grepped at HEAD, and the _delta since the seventh pass
+  (19:49)_ is recorded. Work evidence per task: 13 ancestor-verified commits
+  (`df2addff`…`1b5a7825`, `git merge-base --is-ancestor` checked this pass), the two
+  zero-footer reviewer tickets (`…ba892ab9`, `…ba892bb3`) confirmed completed-free in
+  the production journal (attempts=0; preflight "fix ticket cured — SHA df3ce1c0
+  unreferenced and anchor text absent at HEAD"), and the push-master task
+  (`…f208e533`) achieved in the v0.4.1 wave per the 17:16/26th passes (cited, not
+  re-derived).
 
 ## a) FULLY DONE (re-verified at HEAD 8e0605c7, not re-derived)
 

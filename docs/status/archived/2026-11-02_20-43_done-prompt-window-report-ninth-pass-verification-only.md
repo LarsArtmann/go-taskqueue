@@ -4,21 +4,22 @@
 
 **Window under report (pass written 2026-11-02 20:43):** the SAME 17-task window,
 first dispatched 2026-10-30 05:31 and closing 2026-10-31 04:18 (13 a)-g) closeouts
-+ 3 free-completed tickets + the push-master task). **Honest framing first:** this
-is the NINTH done-prompt pass over this window (26th 12:26, 27th 17:16, 28th 17:43,
-29th 18:15, fifth 18:52, sixth 19:13, seventh 19:49, eighth 20:18 — all in
-`docs/status/`, all indexed). Per the standing dispatch-dedup convention
-(fifth-through-eighth pass precedent; the queue-side dedup row is still BLOCKED on
-the owner ruling, TODO_LIST row 1515), this pass is verification-only: no window
-fact is re-derived, headline artifacts are re-grepped at HEAD, and the *delta since
-the eighth pass (20:18)* is recorded. Work evidence per task: all 13 window commits
-re-checked `git merge-base --is-ancestor` at HEAD this pass (`df2addff` `cb85ee51`
-`c5fa8f9d` `4d2ac0f4` `d1ae7a60` `12c3049a` `e9168c2c` `ef2f843e` `df3ce1c0`
-`ce417938` `9b90487f` `4aa9ceec` `1b5a7825` — all ancestor), the two zero-footer
-reviewer tickets (`…ba892ab9`, `…ba892bb3`) confirmed completed-free per the
-eighth/earlier passes' journal reads (attempts=0), and the push-master task
-(`…f208e533`) remains subsumed by the v0.4.1 wave per row 70's DONE note
-(ticked; cited, not re-derived).
+
+- 3 free-completed tickets + the push-master task). **Honest framing first:** this
+  is the NINTH done-prompt pass over this window (26th 12:26, 27th 17:16, 28th 17:43,
+  29th 18:15, fifth 18:52, sixth 19:13, seventh 19:49, eighth 20:18 — all in
+  `docs/status/`, all indexed). Per the standing dispatch-dedup convention
+  (fifth-through-eighth pass precedent; the queue-side dedup row is still BLOCKED on
+  the owner ruling, TODO_LIST row 1515), this pass is verification-only: no window
+  fact is re-derived, headline artifacts are re-grepped at HEAD, and the _delta since
+  the eighth pass (20:18)_ is recorded. Work evidence per task: all 13 window commits
+  re-checked `git merge-base --is-ancestor` at HEAD this pass (`df2addff` `cb85ee51`
+  `c5fa8f9d` `4d2ac0f4` `d1ae7a60` `12c3049a` `e9168c2c` `ef2f843e` `df3ce1c0`
+  `ce417938` `9b90487f` `4aa9ceec` `1b5a7825` — all ancestor), the two zero-footer
+  reviewer tickets (`…ba892ab9`, `…ba892bb3`) confirmed completed-free per the
+  eighth/earlier passes' journal reads (attempts=0), and the push-master task
+  (`…f208e533`) remains subsumed by the v0.4.1 wave per row 70's DONE note
+  (ticked; cited, not re-derived).
 
 ## a) FULLY DONE (re-verified at HEAD 15e5e1a3, not re-derived)
 

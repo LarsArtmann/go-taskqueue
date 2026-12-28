@@ -132,7 +132,7 @@ CHANGELOG Internal entry for the canary layer, TODO ticks 1064/1086,
    teeth for "landing without report".
 2. **The canary sweep is red-adjacent**: check-script-syntax reports
    **111 ok / 1 failed** at HEAD — shellcheck SC1007 at
-   scripts/check-flag-count.sh:107 (`FLAG_COUNT_SELF_TEST= ` inside
+   scripts/check-flag-count.sh:107 (`FLAG_COUNT_SELF_TEST=` inside
    `$( )`), introduced by 0ae5ff83 and shipped because that task ran no
    syntax gate and wrote no closeout. This is a HARD ci-local gate.
    (Re-verified during this pass; minted as a fix row.)
@@ -152,8 +152,8 @@ CHANGELOG Internal entry for the canary layer, TODO ticks 1064/1086,
 6. **Push posture unchanged**: 22 local commits unpushed; local master
    diverged from origin/master (merge-base ddbecce0; origin 1bc6f499
    carries the same go-health bump + the 04-18 closeout). Reconcile row
-   + go-health deep-verification row both open; go-health v0.8.1 has
-   never seen a full root race suite / release-gates / vendorHash check.
+   - go-health deep-verification row both open; go-health v0.8.1 has
+     never seen a full root race suite / release-gates / vendorHash check.
 7. **Webui `TestConcurrentClientsRace` fails under `-race`** — predates
    the window (reproduced at clean origin/master), rowed with triage
    options (fix vs KNOWN_FLAKY).
@@ -190,11 +190,11 @@ CHANGELOG Internal entry for the canary layer, TODO ticks 1064/1086,
    re-claims automatically.
 3. **heal-daemon-sweep misattribution, three times in one session**
    (05-23): a foreign go.mod/go.sum daemon sweep got this task's footer
-   + subject three separate times, each needing manual commit-tree
-   repair. Combined with the 06-59 five-hop heal walk, the 08-30
-   days-stale `--from` suggestions, and the 07-28 exclusive-range
-   misfires, the tool's span heuristic is the window's biggest repeated
-   process cost (span-guard row 1319 open; `--print-plan` row minted).
+   - subject three separate times, each needing manual commit-tree
+     repair. Combined with the 06-59 five-hop heal walk, the 08-30
+     days-stale `--from` suggestions, and the 07-28 exclusive-range
+     misfires, the tool's span heuristic is the window's biggest repeated
+     process cost (span-guard row 1319 open; `--print-plan` row minted).
 4. **edit→commit→battery inversion, again and again**: at least 15
    daemon race windows won across 9 sessions (07-28 ×3, 08-30 ×2,
    09-03, 10-35, 12-44 ×2, 12-03, 00-09, 04-18 ×2, 05-23 ×4, 06-59 ×3).
@@ -234,7 +234,7 @@ CHANGELOG Internal entry for the canary layer, TODO ticks 1064/1086,
    2026-10-28 with no row until this pass added it; two closeouts made
    the same confession. A landing-commit checklist line beats post-hoc
    archaeology.
-6. **Receipt hygiene**: mixed `ok`/`ok:`/`ok   ` prefixes make
+6. **Receipt hygiene**: mixed `ok`/`ok:`/`ok` prefixes make
    `grep -c '^ok:'` unreliable fleet-wide (00-52 §f8); failing receipts
    got overwritten by re-runs (04-18 §d6). Run-numbered captures and a
    pinned summary shape are both minted/rowed.
@@ -285,13 +285,14 @@ proxy URL base / WARN constants / lib-silence pins (13-51 section),
 AGENTS budget re-tighten (12-44 section), secretPatternSamples struct
 fixture + dupe cross-links (13-33 item-1 mints), `--parked-class` JSON
 path pin + provider surface parity (07-28 §f5-§f10), heal blocker-scope
-+ amend-first rule (08-30 §f), CI postgres DSN shape (08-30 §g2),
-statusresume forensics + zero-byte guard + dep-sweep execution
-(12-03 §f), stats population-path golden + `--stage-only` + per-commit
-retitle (12-44 §f), report-body gate scope/archives + poisoned-warning
-task-id + type-scoped backoff (04-18 §f/§g), receipt capture conventions
-(04-18 §f22, 00-52 §f8), netns CI leg 824, divergence + go-health rows
-(05-23 section), race-flake row (webui batch section).
+
+- amend-first rule (08-30 §f), CI postgres DSN shape (08-30 §g2),
+  statusresume forensics + zero-byte guard + dep-sweep execution
+  (12-03 §f), stats population-path golden + `--stage-only` + per-commit
+  retitle (12-44 §f), report-body gate scope/archives + poisoned-warning
+  task-id + type-scoped backoff (04-18 §f/§g), receipt capture conventions
+  (04-18 §f22, 00-52 §f8), netns CI leg 824, divergence + go-health rows
+  (05-23 section), race-flake row (webui batch section).
 
 Report-only, not row-worthy yet: `tq dlq --json` surface; poisoned
 warning naming the last dead task id; `backingOff` aggregate in

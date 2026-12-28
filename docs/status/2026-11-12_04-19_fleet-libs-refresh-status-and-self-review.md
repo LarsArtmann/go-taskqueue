@@ -185,6 +185,7 @@ this HEAD by that uncommitted migration (documented in-repo, §b1).
 ## f) NEXT (up to 50, cheapest-first within tiers; NOT harvested to TODO_LIST — see §c1)
 
 **Unblock-first (the tree):**
+
 1. Land or abandon the concurrent session's v4→v5 facade migration
    (internal/queue/{sqlite,postgres} + vendor/ are half-edited at HEAD).
 2. After 1: `go mod vendor` + `check-gomod-vendor-sync.sh` + root build/vet.
@@ -202,92 +203,92 @@ this HEAD by that uncommitted migration (documented in-repo, §b1).
 
 **go-taskqueue capability debt (the libs reports' top opportunities):**
 8. go-retry options-tail migration at the three sites — deletes the last 3
-   `//nolint:exhaustruct` suppressions; last MISSED row (78→89).
+`//nolint:exhaustruct` suppressions; last MISSED row (78→89).
 9. go-error-family `RegisterClassifier` for store-busy — deletes the
-   `isTransientStoreBusy` string sniff (worker.go:442-450).
+`isTransientStoreBusy` string sniff (worker.go:442-450).
 10. go-error-family: collapse `Permanent` onto `WrapOnce` (executor.go:66-73).
 11. go-health: `CoerceValidUTF8` + `Cache-Control: no-cache` in
-    writeHealthJSON (health.go:370-378) — the one unchecked hardening.
+writeHealthJSON (health.go:370-378) — the one unchecked hardening.
 12. go-health: `DurationNanos` in `mkCheck` (finishes row 6 → since+duration).
 13. go-health: per-check deadline abandonment (finishes row 10).
 14. go-health: `health.Off` sentinel for the unmounted projection check.
 15. go-cqrs-lite: `WithPrefetch` on TasksPage (unlocked at pinned
-    metaengine v4.23.0; 82→85+ if the row flips).
+metaengine v4.23.0; 82→85+ if the row flips).
 16. go-health-dashboard: optional `WithMetrics(true)` behind the token gate
-    (last MISSED observability row there).
+(last MISSED observability row there).
 17. templ-components: `CopyButtonProps.NoScript` + `display.CopyButtonScript`
-    at the next pin bump (upstream #63, unreleased).
+at the next pin bump (upstream #63, unreleased).
 18. go-sse: replace the 4 hand-rolled SSE decode loops in webui_test.go with
-    ssetest `RequireDataJSON`/`RequireEventType` (finishes its PARTIAL row).
+ssetest `RequireDataJSON`/`RequireEventType` (finishes its PARTIAL row).
 19. system.HealthCheckDetailed fold-in when the composition root is next
-    touched (cosmetic stitch).
+touched (cosmetic stitch).
 20. If the v4→v5 wave lands upstream: re-audit go-cqrs-lite §5 table +
-    rows 20/21 cites (flagged in its risk note (c)).
+rows 20/21 cites (flagged in its risk note (c)).
 
 **Docs/report hygiene:**
 21. Sweep all 22 reports for stale `AGENTS.md:NNN` cites and re-anchor or
-    de-line-number them (§b3).
+de-line-number them (§b3).
 22. Close the two open "could not verify" items: go-sse upstream coverage
-    claim (measure or drop the claim), go-etag favicon Set-site cite.
+claim (measure or drop the claim), go-etag favicon Set-site cite.
 23. Decide + record the libs-series refresh cadence (monthly? event-driven
-    on tag bumps via depsweep?).
+on tag bumps via depsweep?).
 24. docs-gates freshness: decide §f harvest vs skip for THIS report (the
-    skip comment is in place pending your ruling).
+skip comment is in place pending your ruling).
 25. Record an owner ruling on the skipped `tq verdict` convention for
-    owner-directed (non-dispatched) windows (§c3).
+owner-directed (non-dispatched) windows (§c3).
 26. Keep the AGENTS.md budget trap from re-arming: prune ≥50 B of stale text
-    somewhere before the next content edit (margin is 1 byte).
+somewhere before the next content edit (margin is 1 byte).
 27. Index bloat root-fix: the monthly digest is a patch; consider lowering
-    the live-row floor by archiving the 2026-09 cluster wholesale (265-row
-    floor is documented).
+the live-row floor by archiving the 2026-09 cluster wholesale (265-row
+floor is documented).
 
 **Upstream watchlist (no action until they ship):**
 28. go-health severity-override design (PROPOSED; names go-taskqueue) —
-    shipping it is the ticket out of the duplicated prober classifier
-    (go-health 41 → major re-score).
+shipping it is the ticket out of the duplicated prober classifier
+(go-health 41 → major re-score).
 29. templ-components v1.28 pin bump (88 commits ahead; CopyButton NoScript
-    rides it).
+rides it).
 30. cqrs-htmx huma adapter — only if `tq api` route count ever justifies a
-    published OpenAPI contract (standing trigger in cqrs-htmx.md §6).
+published OpenAPI contract (standing trigger in cqrs-htmx.md §6).
 31. go-credentials-store / cmdguard / go-appkit / cqrs-htmx / go-etag /
-    go-idempotency / go-output / go-atomic-write / go-filewatcher /
-    go-daemon / httputil-root/endpoints: keep-outs re-confirmed 2026-11-11;
-    revisit only on their §6 triggers (multi-user, published spec need,
-    fleet standardization).
+go-idempotency / go-output / go-atomic-write / go-filewatcher /
+go-daemon / httputil-root/endpoints: keep-outs re-confirmed 2026-11-11;
+revisit only on their §6 triggers (multi-user, published spec need,
+fleet standardization).
 32. go-cqrs-lite upstream v5 push (renames constructors) — the depsweep rail
-    owns it; never a hand-edit (gates: conform + facade parity + vendorHash).
+owns it; never a hand-edit (gates: conform + facade parity + vendorHash).
 33. catalog/v4.15.0 upstream — N/A confirmed (module unconsumed), no action.
 
 **Fleet/nits observed in passing:**
 34. Two prior docs/research deep-dive HTMLs are superseded by the libs
-    reports (noted in the index since 11-08); consider a tombstone note in
-    their headers so a fresh reader does not act on the 58/100 cqrs score.
+reports (noted in the index since 11-08); consider a tombstone note in
+their headers so a fresh reader does not act on the 58/100 cqrs score.
 35. docs/status/README.md INDEX BLOAT warning fires on every gate run —
-    alert-fatigue class; item 7 covers it.
+alert-fatigue class; item 7 covers it.
 36. The vendor/ tree carries uncommitted half-edit content — even after 1,
-    audit `git diff` on vendor/ for stray files (the daemon sweeps take
-    staged files too).
+audit `git diff` on vendor/ for stray files (the daemon sweeps take
+staged files too).
 37. `internal/webui/ADOPTION.md` — verify the templ-components navigation
-    row + widened guard regex still match after the next templ pin bump
-    (the sub-subagent verified at current HEAD only).
+row + widened guard regex still match after the next templ pin bump
+(the sub-subagent verified at current HEAD only).
 38. go-error-family.md F8: the erraudit probe was a 11-08 scratch-module
-    experiment (build 5c841cf); re-probe when erraudit bumps past it.
+experiment (build 5c841cf); re-probe when erraudit bumps past it.
 39. go-retry.md: `retry.With*` grep expectation in its verify block says
-    "no output" — re-check after item 8 lands (it will then have hits).
+"no output" — re-check after item 8 lands (it will then have hits).
 40. Consider a tiny `scripts/screenshot-report.sh` wrapping the
-    firefox-temp-profile incantation (this window needed it twice; the
-    webui-screenshots.sh chrome path is a different recipe).
+firefox-temp-profile incantation (this window needed it twice; the
+webui-screenshots.sh chrome path is a different recipe).
 
 **Owner-decision tier (not agent-executable as stated):**
 41. server_timing: KEEP behind `RequestLog` permanently, or time-box a
-    default-on decision for the webui only (§g2).
+default-on decision for the webui only (§g2).
 42. §f harvest policy for this report (§g3).
 43. The v4→v5 migration: whose window owns it, and what is the abandon-by
-    date (§g1).
+date (§g1).
 44. Whether the 12 keep-outs should get an owner-signed one-liner in
-    AGENTS.md (currently only some are named there).
+AGENTS.md (currently only some are named there).
 45. AGENTS.md budget authority: conscious reset vs prune (the 11-09 report
-    asked the same question at 7 B margin; it is now 1 B).
+asked the same question at 7 B margin; it is now 1 B).
 
 (Total: 45 — stopped where the list would start padding.)
 

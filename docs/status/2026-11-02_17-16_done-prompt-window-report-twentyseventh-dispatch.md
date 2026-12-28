@@ -177,7 +177,7 @@ do NOT re-mint.
     (detector landed; the LINE is the deliverable).
 17. Row 1290-class: scripted landed-but-unticked sweep tool.
 18. Row 1311: TODO-dedup detector (check-todo-dedup.sh).
-19–50: standing backlog rows carry the remainder (dead-SHA cures, verdict
+    19–50: standing backlog rows carry the remainder (dead-SHA cures, verdict
     receipt surfaces, transient-retry calibrations, SystemNix deploy rows) —
     deliberately not re-enumerated.
 

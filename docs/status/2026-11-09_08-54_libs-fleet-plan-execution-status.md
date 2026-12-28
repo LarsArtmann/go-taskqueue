@@ -84,41 +84,41 @@ lineage class.
     (cqrs 2026-10-05 AND templ 2026-09-14) struck with pointers to their
     fleet successors.
 15. **M18 dead-SHA heal** (F50): patch-id analysis proved both dead
-   cites content-identical to reachable commits — fork records added:
-   `64b22f25→b9d09371` → `b9d09371`, `573acfee→ae1e13b8` → `ae1e13b8`.
+    cites content-identical to reachable commits — fork records added:
+    `64b22f25→b9d09371` → `b9d09371`, `573acfee→ae1e13b8` → `ae1e13b8`.
 16. **M13 re-score completion** (F42): post-wave delta sections landed —
-   go-datastar 17→83 ("moderate-high post-wave (2.5/3)": row 1 cache
-   identity FULL via static.Version, ScriptHandler flip, client-pin
-   close), go-cqrs-lite honestly HOLDS 82 (the wave closed §5
-   version-currency risk, not a §2 capability row; WithPrefetch now
-   UNLOCKED at the pinned v4.23.0); index.html score rows +
-   cross-cutting cards updated (9/9 adopted libs latest);
-   httputil-server-timing.md trial verdict KEEP.
+    go-datastar 17→83 ("moderate-high post-wave (2.5/3)": row 1 cache
+    identity FULL via static.Version, ScriptHandler flip, client-pin
+    close), go-cqrs-lite honestly HOLDS 82 (the wave closed §5
+    version-currency risk, not a §2 capability row; WithPrefetch now
+    UNLOCKED at the pinned v4.23.0); index.html score rows +
+    cross-cutting cards updated (9/9 adopted libs latest);
+    httputil-server-timing.md trial verdict KEEP.
 17. **M14 render-gate closure** (F43): index.png re-rendered at the
-   baseline's exact 1440×3400 (firefox --headless), ffmpeg blackdetect
-   zero blank frames, structural recheck 33 links / 0 missing / 0
-   broken anchors on the edited index.html.
+    baseline's exact 1440×3400 (firefox --headless), ffmpeg blackdetect
+    zero blank frames, structural recheck 33 links / 0 missing / 0
+    broken anchors on the edited index.html.
 18. **M15 battery** (F44–F46): full `ci-local.sh` receipt over the final
-   tree (log /tmp/m15-cilocal9.log; CI_CHECK=off per the gate's own
-   escape — the red master run c84d2b5a predates this tree): **99
-   ok-countable lines, rc=1, sole red = TestDoctorHealthyEmptyDB
-   (tag-ancestry v0.4.2 forked lineage, §e1, retried 3×)** — identical
-   shape to the 08-10 batch receipt; everything through module
-   isolation green. Companion receipts 2026-11-09: module loop 27 ok,
-   root race rc=0 (20 ok), vendorHash FOD rc=0 ×3, facade parity OK,
-   check-script-syntax 134 ok, 3 random report verify re-runs. The
-   battery forced three real cures en route (§d5).
+    tree (log /tmp/m15-cilocal9.log; CI_CHECK=off per the gate's own
+    escape — the red master run c84d2b5a predates this tree): **99
+    ok-countable lines, rc=1, sole red = TestDoctorHealthyEmptyDB
+    (tag-ancestry v0.4.2 forked lineage, §e1, retried 3×)** — identical
+    shape to the 08-10 batch receipt; everything through module
+    isolation green. Companion receipts 2026-11-09: module loop 27 ok,
+    root race rc=0 (20 ok), vendorHash FOD rc=0 ×3, facade parity OK,
+    check-script-syntax 134 ok, 3 random report verify re-runs. The
+    battery forced three real cures en route (§d5).
 19. **M19 digest ritual** (F51–F53): 266 root reports triaged → exactly
-   5 eligible (2026-10-09 done-prompt passes 12–16 — verify-only
-   DONE-ON-ARRIVAL layers) archived with index rows repointed in place,
-   digest 2026-11 accrual, archived/README.md manifest section;
-   check-status-index + check-ghost-archives + check-docs-gates green
-   (422 live rows stay above the 400 advisory threshold — the full
-   monthly ANNOTATE+ARCHIVE sweep remains its own future pass).
+    5 eligible (2026-10-09 done-prompt passes 12–16 — verify-only
+    DONE-ON-ARRIVAL layers) archived with index rows repointed in place,
+    digest 2026-11 accrual, archived/README.md manifest section;
+    check-status-index + check-ghost-archives + check-docs-gates green
+    (422 live rows stay above the 400 advisory threshold — the full
+    monthly ANNOTATE+ARCHIVE sweep remains its own future pass).
 20. **M20 harvest** (F54–F55): TODO_LIST "Library fleet execution
-   harvest" section — 3 `[x]` receipt rows + the landed-but-unticked
-   vendorHash row ticked; check-todo-list OK + check-docs-gates
-   3 PASS / 2 SKIP / 0 FAIL.
+    harvest" section — 3 `[x]` receipt rows + the landed-but-unticked
+    vendorHash row ticked; check-todo-list OK + check-docs-gates
+    3 PASS / 2 SKIP / 0 FAIL.
 
 ## b) PARTIALLY DONE
 

@@ -9,8 +9,8 @@ SEVENTH done-prompt pass over this window in one day (26th 12:26, 27th 17:16, 28
 29th 18:15, fifth 18:52, sixth 19:13 — all in `docs/status/`, all indexed). Per the
 standing dispatch-dedup convention (fifth/sixth pass precedent; TODO_LIST dispatch-dedup
 row still BLOCKED on the owner ruling), this pass is verification-only: no window fact is
-re-derived, headline artifacts are re-grepped at HEAD, and the *delta since the sixth
-pass (19:13)* is recorded.
+re-derived, headline artifacts are re-grepped at HEAD, and the _delta since the sixth
+pass (19:13)_ is recorded.
 
 ## a) FULLY DONE (re-verified at HEAD f35fc563, not re-derived)
 

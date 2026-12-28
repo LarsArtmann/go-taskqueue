@@ -372,4 +372,3 @@ fail the gate, and re-healing for them would only churn shas.
 
 The three owner rulings in §g still stand, and the `cmd/tq` re-pin still owns
 `verify-ok`/`verify-mismatch` (§f 4-5).
-

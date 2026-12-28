@@ -109,7 +109,8 @@ row's own instruction.
   could not make from the recorded rulings (O11, adoption-over-removal).
 
 ---
-*Indexed in docs/status/README.md (top chronological cluster).
+
+_Indexed in docs/status/README.md (top chronological cluster).
 Retro-verification receipts: `git show <sha> --stat` over all seven
 commits + HEAD greps recorded in §a (sweep.go:208, worktreereap.go,
-doctor.go:969, agentpool.go:887, AGENTS.md:126).*
+doctor.go:969, agentpool.go:887, AGENTS.md:126)._

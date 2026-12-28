@@ -25,14 +25,14 @@ What tq had before the trial (2026-11-08 greps: `server-timing|servertiming` →
 
 ## 2. Capability inventory (fit)
 
-| Capability | Status | Evidence |
-| --- | --- | --- |
-| Per-handler `Server-Timing` header (DevTools/RUM-visible) | 🟢 TRIAL ADOPTED (2026-11-09) | webui.go:441 mounts `ServerTimingMiddlewareWhen`; header ships under RequestLog, pinned requestlog_test.go:28–38 |
-| Auto `total` (TTFB) metric | 🟢 TRIAL ADOPTED | rides the mount (server_timing.go:345–348); requestlog.go:23 still logs the slog-only duration alongside |
-| Named sub-metrics from handler internals | 🟢 TRIAL ADOPTED | `facts` + `stats` segments recorded before the first write (handlers.go:166–173, 204–209) |
-| SSE-safe wrapper (Flush/Hijack passthrough) | 🟢 TRIAL ADOPTED (required: webui is SSE-first) | server_timing.go:275–303 delegatingWriter; "SSE-safe" note in the mount comment webui.go:436–440 |
-| Conditional enablement (debug/role predicate) | 🟢 TRIAL ADOPTED (matches tq's loopback + token posture) | the predicate IS the RequestLog flag (webui.go:441–443; README:62) |
-| Injection-safe header serialization | ⚪ N/A (no tq-owned header producer to harden) | fuzz-tested per README:64 |
+| Capability                                                | Status                                                   | Evidence                                                                                                         |
+| --------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Per-handler `Server-Timing` header (DevTools/RUM-visible) | 🟢 TRIAL ADOPTED (2026-11-09)                            | webui.go:441 mounts `ServerTimingMiddlewareWhen`; header ships under RequestLog, pinned requestlog_test.go:28–38 |
+| Auto `total` (TTFB) metric                                | 🟢 TRIAL ADOPTED                                         | rides the mount (server_timing.go:345–348); requestlog.go:23 still logs the slog-only duration alongside         |
+| Named sub-metrics from handler internals                  | 🟢 TRIAL ADOPTED                                         | `facts` + `stats` segments recorded before the first write (handlers.go:166–173, 204–209)                        |
+| SSE-safe wrapper (Flush/Hijack passthrough)               | 🟢 TRIAL ADOPTED (required: webui is SSE-first)          | server_timing.go:275–303 delegatingWriter; "SSE-safe" note in the mount comment webui.go:436–440                 |
+| Conditional enablement (debug/role predicate)             | 🟢 TRIAL ADOPTED (matches tq's loopback + token posture) | the predicate IS the RequestLog flag (webui.go:441–443; README:62)                                               |
+| Injection-safe header serialization                       | ⚪ N/A (no tq-owned header producer to harden)           | fuzz-tested per README:64                                                                                        |
 
 ## 3. Findings (buy vs cost)
 
@@ -101,4 +101,3 @@ test last executed clean that day, rc=0).
 Keep-or-remove: revisit when (a) the read-model fold-vs-read split ever
 needs explaining in anger, or (b) RequestLog usage shows nobody opens
 DevTools on this surface — remove is a 3-line revert plus the dep.
-

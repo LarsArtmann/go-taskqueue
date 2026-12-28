@@ -178,7 +178,7 @@ at the closeout commit.
 
 ## f) UP TO 50 THINGS TO GET DONE NEXT
 
-*Owner-ritual items marked (OWNER); everything else agent-executable.*
+_Owner-ritual items marked (OWNER); everything else agent-executable._
 
 1. (OWNER) Doctor-test exemption: acknowledge option B (exclude
    tag-ancestry from TestDoctorHealthyEmptyDB's worst-status walk) —

@@ -38,7 +38,7 @@ Battery: **10 ok / 0 fail** (counts from captured gate-output files, §Receipts)
 
 Nothing at the code level — all shipped edits compile, test green, and are semantically verified. Two self-inflicted process failures, owned:
 
-1. **Knew-but-anyway `PIPESTATUS` misuse.** AGENTS.md §Known Issues explicitly warns session shells have no usable `PIPESTATUS`; I still wrote `echo "erraudit rc: ${PIPESTATUS[0]:-$?}"` and briefly reported "erraudit rc: 0" from a pipeline whose rc was actually grep's. Caught it myself one step later with a clean rc-to-file re-run (which flipped to rc=2 and drove the real finding). Mitigation: none needed in code; lesson re-priced in §e. Severity: none shipped — but it *was* a wrong claim briefly made.
+1. **Knew-but-anyway `PIPESTATUS` misuse.** AGENTS.md §Known Issues explicitly warns session shells have no usable `PIPESTATUS`; I still wrote `echo "erraudit rc: ${PIPESTATUS[0]:-$?}"` and briefly reported "erraudit rc: 0" from a pipeline whose rc was actually grep's. Caught it myself one step later with a clean rc-to-file re-run (which flipped to rc=2 and drove the real finding). Mitigation: none needed in code; lesson re-priced in §e. Severity: none shipped — but it _was_ a wrong claim briefly made.
 2. **Two wasted round trips on flag rejection.** Ran `lint ./... --max --modules=all --violations-only` (rejected `--violations-only`), then `lint ./... --max --modules=all` (rejected `--modules`) before reading the subcommand's actual contract — the root `--help` table documents both flags as if generic, which is exactly why the tool's own hint also lies. Cost: ~2 minutes. The lesson (subcommand help ≠ root help) is now in AGENTS.md §Known Issues.
 
 Pre-existing, observed, NOT mine, deliberately untouched: plain `cd cmd/tq && go build` fails against proxy floors (`ReadWorkerFailedMarker`, `ScanWorktreeOrphans`, `DedupPrefix` undefined — the symbols exist in local siblings; ADR-0017 replace-free floors predate them). Expected state; the devmod shim gate is green. Mentioned because a future agent must not "fix" it by editing cmd/tq/go.mod by hand.
@@ -54,70 +54,70 @@ Pre-existing, observed, NOT mine, deliberately untouched: plain `cd cmd/tq && go
 
 ## f) 50 things to get done next (brainstorm — HARVEST routing applies; most are ROADMAP fuel)
 
-| # | Task | Impact | Effort | Category |
-|---|------|--------|--------|----------|
-| 1 | Owner ruling on `generic_return`: permanent non-fix vs go-error-family migration project | Critical | S | Decision |
-| 2 | Owner ruling: wire erraudit as a hard gate (ci-local) or keep advisory | Critical | S | Decision |
-| 3 | Write `scripts/check-erraudit.sh`: per-module loop, composed flags, rc-to-file, fleet table, `--self-test` per the countable-gate convention | High | M | Quality |
-| 4 | Wire the gate into `scripts/ci-local.sh` (and lint-baseline story: in-baseline or explicitly scoped out) | High | M | Quality |
-| 5 | File erraudit upstream: `lint` rejects `--modules` while its own hint recommends it | High | S | Bug (external) |
-| 6 | File erraudit upstream: `lint` rejects `--violations-only` (root-help lists it) | Medium | S | Bug (external) |
-| 7 | File erraudit upstream: exit-code shape rc=2 `[Rejection:violations.found]` vs documented rc=1 (skill drift) | Medium | S | Bug (external) |
-| 8 | Update `go-error-modernization` skill: `--max` semantics, `--disable` composition, `--no-suppress`×max interplay, lint-subcommand rejections, rc table (crush-config repo, by commit) | High | M | Documentation |
-| 9 | Cheap `legacy_as` tripwire: grep-based check-script-style gate for `errors.As(` growth in non-vendor Go, independent of erraudit gate decision | High | S | Quality |
-| 10 | `git log -S "errors.As"` archaeology on the 5 re-grown sites — find which merges reintroduced the class after the September zero-out; consider a review guard | Medium | M | Quality |
-| 11 | Archive the session's sweep captures via `scripts/archive-evidence.sh` (git check-ignore first) so receipts outlive /tmp | Low | S | Documentation |
-| 12 | `docs/problems/` page for the generic_return ruling: numbers (197 findings / 24 modules), rationale, adoption criteria | Medium | S | Documentation |
-| 13 | TODO_LIST harvest of this §f (docs-health HARVEST, routing rigor) | Medium | S | Documentation |
-| 14 | Targeted test pass pinning the migrated sites: `isDangling` nil-err path, `Owns` exit-1 path, gitscan empty-repo path (confirm coverage exists; add if thin) | Medium | M | Quality |
-| 15 | Re-read `verifygate_test.go:266+312` diffs once for negative-assertion semantics (ok-branch equality) — cheap second look | Low | S | Quality |
-| 16 | Run `erraudit fix ./... --type-aware` dry-run fleet-wide to confirm the fix-subcommand agrees with the hand edits (parity check, no writes) | Low | M | Quality |
-| 17 | Decide the gate form: `--disable legacy_is` vs skill Option B `--type legacy_as` (equivalent intent; pick one, document) | Low | S | Decision |
-| 18 | Investigate erraudit config-file support (would replace CLI `--disable` flags with a committed config) | Medium | S | Feature |
-| 19 | Pin erraudit binary version/source (61a744c — where from, nix-pinned?) so fleet sessions run the same analyzer | Medium | S | Cleanup |
-| 20 | `erraudit portfolio` fleet audit across all LarsArtmann projects (cross-project error-health view) | Medium | M | Quality |
-| 21 | `erraudit errorflow` JSON export of tq's error surface for docs/architecture consumption | Low | S | Documentation |
-| 22 | Verify GOEXPERIMENT=jsonv2 is actually required by erraudit (skill flags it unverified): A/B one module without it | Low | S | Quality |
-| 23 | Curated `//nolint:legacyerrors` inventory: grep the fleet (1 site today), keep the list reasoned and minimal | Low | S | Cleanup |
-| 24 | Confirm nolint-audit story: repo doesn't run it; if it ever does, scope to erraudit-token files and expect permanent-stale legacyerrors rows (AGENTS.md now warns) | Low | S | Documentation |
-| 25 | Idempotency: re-run the composed green command ×2 to confirm determinism (findings are static; cheap sanity) | Low | S | Quality |
-| 26 | `--enforce-deferred-close` currently 0 findings under `--max` — decide whether to keep it enabled-by-`--max` or explicitly disable to freeze the gate shape | Low | S | Decision |
-| 27 | `--enforce-coded-errors` / go-error-family: separate, bigger policy question (error codes across tq's error surface) — park in ROADMAP unless Q1 adopts | Medium | L | Decision |
-| 28 | CHANGELOG O14 check: confirm no operator-visible row needed for this session (internal tooling + internal code) — assert in next release review | Low | S | Documentation |
-| 29 | Consider an erraudit `watch` mode loop during future error-refactor batches (exists as subcommand) | Low | S | Feature |
-| 30 | erraudit `lsp` subcommand: evaluate editor/crush integration for inline legacyerror diagnostics | Low | M | Feature |
-| 31 | Root-command `erraudit . --max` (analyze, not lint): does the root analyze path handle nested modules correctly (`--modules=all` is ITS flag)? If yes, it's the fleet one-shot the hint meant | Medium | S | Quality |
-| 32 | Doc the "nested-module blindness" pattern in AGENTS.md §Known Issues (root-only linter runs under-count; generalizes beyond erraudit) | Medium | S | Documentation |
-| 33 | Scripts convention: every new gate script's rc goes to a captured file by construction (helper in scripts/lib) | Medium | M | Quality |
-| 34 | cmd/tq floor drift: plan the next release cut so cmd/tq floors carry ReadWorkerFailedMarker/ScanWorktreeOrphans/DedupPrefix and plain builds stop failing (go-release flow, NOT hand-edited floors) | Medium | L | Release |
-| 35 | After the release cut (34): re-run `cd cmd/tq && go build ./...` to confirm plain-build green again | Low | S | Quality |
-| 36 | Sweep the remaining `--enforce-*` classes' docs into AGENTS.md only if they ever fire (they're all clean today — no action, just a checkpoint note) | Low | S | Documentation |
-| 37 | DOMAIN_LANGUAGE.md: error-taxonomy terms (PermanentError, VerifyGateError classes, sentinel conventions) — check for drift while the error surface is fresh | Low | S | Documentation |
-| 38 | Explore `--explain` capture for one generic_return example and embed it in the problems doc (12) so the ruling shows the linter's actual claim | Low | S | Documentation |
-| 39 | Confirm the daemon-swept commits (4530d59b, ce77552c, 977b0dff) carry exactly the 5 intended files + nolint line — `git show --stat` audit | Low | S | Quality |
-| 40 | Commit the AGENTS.md policy bullet (working tree now; daemon will sweep — verify it lands intact given the size guard lives in cmd/tq tests) | Medium | S | Cleanup |
-| 41 | Raise `TestAgentsDocSizeGuard` budget headroom policy question: 22,446/23,600 leaves ~1.1k — next Known-Issues bullet may trip it | Low | S | Cleanup |
-| 42 | Session-shell hazard addition candidate: "linter root hints can name flags the subcommand rejects — verify per subcommand" (already in AGENTS.md erraudit bullet; consider generalizing) | Low | S | Documentation |
-| 43 | Try `erraudit lint ./... --type legacy_as --modules`... n/a — instead: document the one-true per-module invocation in scripts/README or AGENTS.md Commands block | Low | S | Documentation |
-| 44 | Cross-check facade packages (task/, queue/, worker/ …) for error-type re-export implications IF generic_return is ever adopted (facades re-export internals; new error types must appear there) | Low | S | Documentation |
-| 45 | Bench: time the 24-module sweep (measured ~2–3 min this session) and record a CI budget number for the future gate | Low | S | Quality |
-| 46 | Evaluate `--severity-threshold`/`--severity` flags once more against 61a744c (skill lists them broken; one cheap A/B while the binary is fresh) | Low | S | Quality |
-| 47 | `--no-suppress` A/B on this repo to inventory ALL suppressed findings (audit mode) — expect the 1 legacyerrors site + unknown AST-heuristic skips; document | Medium | S | Quality |
-| 48 | Add the composed green command to the repo's Commands block in AGENTS.md (currently only inside the Known-Issues bullet) if it becomes the standing manual gate | Low | S | Documentation |
-| 49 | Next session: run full `./scripts/ci-local.sh` once to confirm nothing else drifted while this session worked (pre-push gate, foreign-break retry aware) | High | M | Quality |
-| 50 | Close the loop on this report: index row added (done at write time); verify `scripts/check-status-index.sh --mine` passes after the daemon folds the file | Medium | S | Quality |
+| #  | Task                                                                                                                                                                                                | Impact   | Effort | Category       |
+| -- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | -------------- |
+| 1  | Owner ruling on `generic_return`: permanent non-fix vs go-error-family migration project                                                                                                            | Critical | S      | Decision       |
+| 2  | Owner ruling: wire erraudit as a hard gate (ci-local) or keep advisory                                                                                                                              | Critical | S      | Decision       |
+| 3  | Write `scripts/check-erraudit.sh`: per-module loop, composed flags, rc-to-file, fleet table, `--self-test` per the countable-gate convention                                                        | High     | M      | Quality        |
+| 4  | Wire the gate into `scripts/ci-local.sh` (and lint-baseline story: in-baseline or explicitly scoped out)                                                                                            | High     | M      | Quality        |
+| 5  | File erraudit upstream: `lint` rejects `--modules` while its own hint recommends it                                                                                                                 | High     | S      | Bug (external) |
+| 6  | File erraudit upstream: `lint` rejects `--violations-only` (root-help lists it)                                                                                                                     | Medium   | S      | Bug (external) |
+| 7  | File erraudit upstream: exit-code shape rc=2 `[Rejection:violations.found]` vs documented rc=1 (skill drift)                                                                                        | Medium   | S      | Bug (external) |
+| 8  | Update `go-error-modernization` skill: `--max` semantics, `--disable` composition, `--no-suppress`×max interplay, lint-subcommand rejections, rc table (crush-config repo, by commit)               | High     | M      | Documentation  |
+| 9  | Cheap `legacy_as` tripwire: grep-based check-script-style gate for `errors.As(` growth in non-vendor Go, independent of erraudit gate decision                                                      | High     | S      | Quality        |
+| 10 | `git log -S "errors.As"` archaeology on the 5 re-grown sites — find which merges reintroduced the class after the September zero-out; consider a review guard                                       | Medium   | M      | Quality        |
+| 11 | Archive the session's sweep captures via `scripts/archive-evidence.sh` (git check-ignore first) so receipts outlive /tmp                                                                            | Low      | S      | Documentation  |
+| 12 | `docs/problems/` page for the generic_return ruling: numbers (197 findings / 24 modules), rationale, adoption criteria                                                                              | Medium   | S      | Documentation  |
+| 13 | TODO_LIST harvest of this §f (docs-health HARVEST, routing rigor)                                                                                                                                   | Medium   | S      | Documentation  |
+| 14 | Targeted test pass pinning the migrated sites: `isDangling` nil-err path, `Owns` exit-1 path, gitscan empty-repo path (confirm coverage exists; add if thin)                                        | Medium   | M      | Quality        |
+| 15 | Re-read `verifygate_test.go:266+312` diffs once for negative-assertion semantics (ok-branch equality) — cheap second look                                                                           | Low      | S      | Quality        |
+| 16 | Run `erraudit fix ./... --type-aware` dry-run fleet-wide to confirm the fix-subcommand agrees with the hand edits (parity check, no writes)                                                         | Low      | M      | Quality        |
+| 17 | Decide the gate form: `--disable legacy_is` vs skill Option B `--type legacy_as` (equivalent intent; pick one, document)                                                                            | Low      | S      | Decision       |
+| 18 | Investigate erraudit config-file support (would replace CLI `--disable` flags with a committed config)                                                                                              | Medium   | S      | Feature        |
+| 19 | Pin erraudit binary version/source (61a744c — where from, nix-pinned?) so fleet sessions run the same analyzer                                                                                      | Medium   | S      | Cleanup        |
+| 20 | `erraudit portfolio` fleet audit across all LarsArtmann projects (cross-project error-health view)                                                                                                  | Medium   | M      | Quality        |
+| 21 | `erraudit errorflow` JSON export of tq's error surface for docs/architecture consumption                                                                                                            | Low      | S      | Documentation  |
+| 22 | Verify GOEXPERIMENT=jsonv2 is actually required by erraudit (skill flags it unverified): A/B one module without it                                                                                  | Low      | S      | Quality        |
+| 23 | Curated `//nolint:legacyerrors` inventory: grep the fleet (1 site today), keep the list reasoned and minimal                                                                                        | Low      | S      | Cleanup        |
+| 24 | Confirm nolint-audit story: repo doesn't run it; if it ever does, scope to erraudit-token files and expect permanent-stale legacyerrors rows (AGENTS.md now warns)                                  | Low      | S      | Documentation  |
+| 25 | Idempotency: re-run the composed green command ×2 to confirm determinism (findings are static; cheap sanity)                                                                                        | Low      | S      | Quality        |
+| 26 | `--enforce-deferred-close` currently 0 findings under `--max` — decide whether to keep it enabled-by-`--max` or explicitly disable to freeze the gate shape                                         | Low      | S      | Decision       |
+| 27 | `--enforce-coded-errors` / go-error-family: separate, bigger policy question (error codes across tq's error surface) — park in ROADMAP unless Q1 adopts                                             | Medium   | L      | Decision       |
+| 28 | CHANGELOG O14 check: confirm no operator-visible row needed for this session (internal tooling + internal code) — assert in next release review                                                     | Low      | S      | Documentation  |
+| 29 | Consider an erraudit `watch` mode loop during future error-refactor batches (exists as subcommand)                                                                                                  | Low      | S      | Feature        |
+| 30 | erraudit `lsp` subcommand: evaluate editor/crush integration for inline legacyerror diagnostics                                                                                                     | Low      | M      | Feature        |
+| 31 | Root-command `erraudit . --max` (analyze, not lint): does the root analyze path handle nested modules correctly (`--modules=all` is ITS flag)? If yes, it's the fleet one-shot the hint meant       | Medium   | S      | Quality        |
+| 32 | Doc the "nested-module blindness" pattern in AGENTS.md §Known Issues (root-only linter runs under-count; generalizes beyond erraudit)                                                               | Medium   | S      | Documentation  |
+| 33 | Scripts convention: every new gate script's rc goes to a captured file by construction (helper in scripts/lib)                                                                                      | Medium   | M      | Quality        |
+| 34 | cmd/tq floor drift: plan the next release cut so cmd/tq floors carry ReadWorkerFailedMarker/ScanWorktreeOrphans/DedupPrefix and plain builds stop failing (go-release flow, NOT hand-edited floors) | Medium   | L      | Release        |
+| 35 | After the release cut (34): re-run `cd cmd/tq && go build ./...` to confirm plain-build green again                                                                                                 | Low      | S      | Quality        |
+| 36 | Sweep the remaining `--enforce-*` classes' docs into AGENTS.md only if they ever fire (they're all clean today — no action, just a checkpoint note)                                                 | Low      | S      | Documentation  |
+| 37 | DOMAIN_LANGUAGE.md: error-taxonomy terms (PermanentError, VerifyGateError classes, sentinel conventions) — check for drift while the error surface is fresh                                         | Low      | S      | Documentation  |
+| 38 | Explore `--explain` capture for one generic_return example and embed it in the problems doc (12) so the ruling shows the linter's actual claim                                                      | Low      | S      | Documentation  |
+| 39 | Confirm the daemon-swept commits (4530d59b, ce77552c, 977b0dff) carry exactly the 5 intended files + nolint line — `git show --stat` audit                                                          | Low      | S      | Quality        |
+| 40 | Commit the AGENTS.md policy bullet (working tree now; daemon will sweep — verify it lands intact given the size guard lives in cmd/tq tests)                                                        | Medium   | S      | Cleanup        |
+| 41 | Raise `TestAgentsDocSizeGuard` budget headroom policy question: 22,446/23,600 leaves ~1.1k — next Known-Issues bullet may trip it                                                                   | Low      | S      | Cleanup        |
+| 42 | Session-shell hazard addition candidate: "linter root hints can name flags the subcommand rejects — verify per subcommand" (already in AGENTS.md erraudit bullet; consider generalizing)            | Low      | S      | Documentation  |
+| 43 | Try `erraudit lint ./... --type legacy_as --modules`... n/a — instead: document the one-true per-module invocation in scripts/README or AGENTS.md Commands block                                    | Low      | S      | Documentation  |
+| 44 | Cross-check facade packages (task/, queue/, worker/ …) for error-type re-export implications IF generic_return is ever adopted (facades re-export internals; new error types must appear there)     | Low      | S      | Documentation  |
+| 45 | Bench: time the 24-module sweep (measured ~2–3 min this session) and record a CI budget number for the future gate                                                                                  | Low      | S      | Quality        |
+| 46 | Evaluate `--severity-threshold`/`--severity` flags once more against 61a744c (skill lists them broken; one cheap A/B while the binary is fresh)                                                     | Low      | S      | Quality        |
+| 47 | `--no-suppress` A/B on this repo to inventory ALL suppressed findings (audit mode) — expect the 1 legacyerrors site + unknown AST-heuristic skips; document                                         | Medium   | S      | Quality        |
+| 48 | Add the composed green command to the repo's Commands block in AGENTS.md (currently only inside the Known-Issues bullet) if it becomes the standing manual gate                                     | Low      | S      | Documentation  |
+| 49 | Next session: run full `./scripts/ci-local.sh` once to confirm nothing else drifted while this session worked (pre-push gate, foreign-break retry aware)                                            | High     | M      | Quality        |
+| 50 | Close the loop on this report: index row added (done at write time); verify `scripts/check-status-index.sh --mine` passes after the daemon folds the file                                           | Medium   | S      | Quality        |
 
 ## §Receipts
 
 Counts are `grep -c` over captured gate-output files, not summarized lines:
 
-| Check | Receipt |
-|---|---|
-| Composed `--max` green, fleet | 24 ok / 0 fail — `grep -c 'rc=0' /tmp/erraudit-final.txt` (per-module loop, rc-to-file) |
-| Default lint green, fleet | 24 ok / 0 fail — `grep -c 'rc=0' /tmp/ea-default-sweep.txt` |
-| `--max` finding classes, fleet | 197 generic_return / 5 legacy_as / 1 legacy_is / 0 other — `/tmp/erraudit-permod.txt` (24 rows) |
-| Module gates | harvest ok 2.7s · session ok -race 1.6s · executor ok 32.6s + 17.5s · root build+vet rc=0 · cmd/tq devmod targeted ok · gofmt 5 files clean |
-| AGENTS.md size | 22,446 ≤ 23,600 bytes, `TestAgentsDocSizeGuard` ok |
+| Check                          | Receipt                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Composed `--max` green, fleet  | 24 ok / 0 fail — `grep -c 'rc=0' /tmp/erraudit-final.txt` (per-module loop, rc-to-file)                                                     |
+| Default lint green, fleet      | 24 ok / 0 fail — `grep -c 'rc=0' /tmp/ea-default-sweep.txt`                                                                                 |
+| `--max` finding classes, fleet | 197 generic_return / 5 legacy_as / 1 legacy_is / 0 other — `/tmp/erraudit-permod.txt` (24 rows)                                             |
+| Module gates                   | harvest ok 2.7s · session ok -race 1.6s · executor ok 32.6s + 17.5s · root build+vet rc=0 · cmd/tq devmod targeted ok · gofmt 5 files clean |
+| AGENTS.md size                 | 22,446 ≤ 23,600 bytes, `TestAgentsDocSizeGuard` ok                                                                                          |
 
 Reproduce the fleet sweep: `find . -name go.mod -not -path "*/vendor/*" | sort | while read -r gomod; do d=$(dirname "$gomod"); (cd "$d" && GOEXPERIMENT=jsonv2 erraudit lint ./... --max --disable generic_return --disable legacy_is >/dev/null 2>&1); echo "$d rc=$?"; done`
 

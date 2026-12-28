@@ -7,17 +7,16 @@ until done).
 
 ## a) FULLY DONE
 
-1. **The webui smoke red is ROOT-CAUSED and FIXED (M08 slice 2
-   unblocked).** The projectionhost live tail passed `SeqToEventID(after
-   - 1) `to` ReadFrom `, but` ReadFrom `is EXCLUSIVE of the ID it is
+1. ## **The webui smoke red is ROOT-CAUSED and FIXED (M08 slice 2unblocked).** The projectionhost live tail passed `SeqToEventID(after
+   1. `to` ReadFrom `, but` ReadFrom `is EXCLUSIVE of the ID it is
    given (`journal.AfterSeq`): every poll boundary permanently skipped
    the fact at anchor+1, and a skipped terminal fact (Completed,
    DeadLettered) wedged the fold's ledger — the smoke's persistent
    running=1. This was a GAP, not a lag; no amount of waiting would
    converge it. Fix:`tailAnchor(after)` anchors at the LAST delivered
-     seq; the zero event ID reads from the journal start. Committed as
-     the session's own fix, then rebased overnight to b6b1fd11 by a
-     concurrent agent — content intact.
+      seq; the zero event ID reads from the journal start. Committed as
+      the session's own fix, then rebased overnight to b6b1fd11 by a
+      concurrent agent — content intact.
 2. **Regression pin proven to catch the bug**: fast internal-package
    test (10ms poll, one fact per poll window, asserts exactly
    [3 4 5]). Sensitivity proven empirically in a /tmp copy: under the

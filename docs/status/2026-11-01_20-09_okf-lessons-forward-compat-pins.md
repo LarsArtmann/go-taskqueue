@@ -19,7 +19,7 @@ daemon sweeps absorbed this session's files as it went (see §d6).
     gracefully", §4.1 Extensions "MUST NOT reject documents with unrecognized
     fields", §5.5 "An absolute instant, not a relative TTL…", §5.4 "Absent
     `status` ⇒ `stable`", §5.2 "bare mapping as a one-element list", §11 "MUST
-    NOT reject a bundle because of", §10.3 "MAY only supply *values*", §10.6
+    NOT reject a bundle because of", §10.3 "MAY only supply _values_", §10.6
     "doc-level, slow, and recorded in the bundle", §6.1 "directed edges of an
     untyped" relationship, §3.1 reserved filenames, §8 `index.md` "no
     frontmatter, with one exception", §12 `okf_version`.
@@ -40,7 +40,7 @@ daemon sweeps absorbed this session's files as it went (see §d6).
   verdicts, with no `verified` twin), freshness (same-HEAD gate inheritance,
   already an absolute anchor), lifecycle (dated DONE re-verified notes, legacy
   read paths preserved), attestation ("agents never edit their own gate").
-  OKF's contribution is therefore a *form*, not a feature: make the signal
+  OKF's contribution is therefore a _form_, not a feature: make the signal
   optional, additive, carried on the row surface a consumer already filters
   on, and graded by a deterministic checker instead of a paid reader.
 - **The highest-value gap identified: tq has no receipt artifact.**
@@ -59,7 +59,7 @@ daemon sweeps absorbed this session's files as it went (see §d6).
   giving up the pin, and `tq doctor --hygiene` already audits stale pins
   (`cmd/tq/doctor.go:1096`). Two lessons compose instead of trading.
 - **A boundary OKF does not state, and tq already gets right.** §11's
-  "never reject unknowns" is scoped to *knowledge* consumers. tq keeps
+  "never reject unknowns" is scoped to _knowledge_ consumers. tq keeps
   refusing newer execution contracts (`p.V > 1` in the agent payload path,
   and the sibling check in `depbump`) because a misparsed execution payload
   runs the wrong action while a misparsed knowledge row merely renders blank.
@@ -89,18 +89,18 @@ daemon sweeps absorbed this session's files as it went (see §d6).
 
 ### Gates run this session (rc to files, never counted in context)
 
-| Gate | Command | rc |
-| --- | --- | --- |
-| readmodel module | `GOWORK=off go test ./... -count=1` | 0 |
-| executor module | `GOWORK=off go test ./... -count=1` | 0 (27.7 s, full suite) |
-| new pins only | `-run 'TestDecodePayload\|TestEventForSkips…\|TestKnownFact…' -v` | 0, 3+3 passed |
-| root build | `go build ./...` | 0 |
-| root vet | `go vet ./...` | 0 |
-| TODO list | `check-todo-list.sh` | 0 (10 advisory WARNs, all pre-existing) |
-| doc refs | `check-doc-refs.sh` | 0 |
-| release docs (O14) | `check-release-docs.sh` | 0 |
-| index phrase drift | `check-index-phrase-drift.sh` | 0 (10 pre-existing WARNs) |
-| dead-sha refs | `check-dead-sha-refs.sh` | **1 — foreign, not mine** |
+| Gate               | Command                                                           | rc                                      |
+| ------------------ | ----------------------------------------------------------------- | --------------------------------------- |
+| readmodel module   | `GOWORK=off go test ./... -count=1`                               | 0                                       |
+| executor module    | `GOWORK=off go test ./... -count=1`                               | 0 (27.7 s, full suite)                  |
+| new pins only      | `-run 'TestDecodePayload\|TestEventForSkips…\|TestKnownFact…' -v` | 0, 3+3 passed                           |
+| root build         | `go build ./...`                                                  | 0                                       |
+| root vet           | `go vet ./...`                                                    | 0                                       |
+| TODO list          | `check-todo-list.sh`                                              | 0 (10 advisory WARNs, all pre-existing) |
+| doc refs           | `check-doc-refs.sh`                                               | 0                                       |
+| release docs (O14) | `check-release-docs.sh`                                           | 0                                       |
+| index phrase drift | `check-index-phrase-drift.sh`                                     | 0 (10 pre-existing WARNs)               |
+| dead-sha refs      | `check-dead-sha-refs.sh`                                          | **1 — foreign, not mine**               |
 
 ## b) PARTIALLY DONE
 
@@ -133,7 +133,7 @@ daemon sweeps absorbed this session's files as it went (see §d6).
 ## c) NOT STARTED (with reasons)
 
 1. **Typed gate receipt** — needs a design first (storage location is the
-   open question: OKF is explicit that attestation is *not* stored in the
+   open question: OKF is explicit that attestation is _not_ stored in the
    bundle, which argues for a sidecar or a non-authoritative detail rather
    than a journal fact).
 2. **Deterministic attester** — depends on (1); cannot land before the receipt
@@ -291,12 +291,12 @@ daemon sweeps absorbed this session's files as it went (see §d6).
 28. Extend the forward-compat pins to `internal/queue`'s detail decoders
     (`ParseReprioritizeEvidence` and siblings).
 29. Extend them to the `internal/journal/cqrs` adapter's fact decoding.
-30. Pin `eventFor`'s KNOWN skip families explicitly (heartbeat, session.*,
-    question-*, cancel/release/orphan), so a new family cannot be silently
+30. Pin `eventFor`'s KNOWN skip families explicitly (heartbeat, session._,
+    question-_, cancel/release/orphan), so a new family cannot be silently
     mis-classified as "unknown".
 31. Add a type-mismatch case to the payload table (string where an int is
-    expected) so jsonv2's strictness on *types* is distinguished from
-    tolerance on *members*.
+    expected) so jsonv2's strictness on _types_ is distinguished from
+    tolerance on _members_.
 32. Note in `payload_test.go` that a future Go default of strict members would
     make the counterfactual test itself fail — a canary worth having.
 33. Confirm `payload_test.go` really is portable (no build tag) by running the
@@ -336,7 +336,7 @@ daemon sweeps absorbed this session's files as it went (see §d6).
 46. Consider whether `status: draft|stable|deprecated` has an honest analogue
     for a TODO row (today: open / BLOCKED / deleted-on-close). Probably not,
     but it is worth a written rejection.
-47. Consider `stale_after` on a *research note* (this note's own claims rot;
+47. Consider `stale_after` on a _research note_ (this note's own claims rot;
     a `stale_after` would let a future reader filter). That is the most
     self-consistent application of the subject matter and costs nothing.
 48. Consider the same for AGENTS.md's dated convention lines, which already

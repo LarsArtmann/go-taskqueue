@@ -24,18 +24,18 @@ What cqrs-htmx is (SKILL.md + root go.mod): an `App` builder that binds CQRS com
 
 ## 2. Capability inventory (fit)
 
-| Capability | Status | Evidence / reason |
-| --- | --- | --- |
-| Command/query handler builder + dispatch middleware | ⚪ N/A — tq has no HTTP dispatch boundary; api handlers call the store directly (httpapi.go:195-198) |
-| SSE broadcaster (drop stats, reconnect) | ⚪ N/A — webui hub + `metaengine.ServeSSE` already own this (hub.go; readmodel/model.go:640), purpose-built for TaskRow fragments |
-| httperr → RFC 9457 error documents | 🟡 overlap — httpapi has its own pinned `{error, fix}` JSON contract (ADR-0008; httpapi_test.go TestAuthPlaneBodyShape); adopting would CHANGE a tested wire contract |
-| Embedded HTMX assets / htmx extensions | ⚪ N/A — webui deliberately blanks HTMX (vanilla EventSource board; Datastar only on the adopted health page — components.go:633-646, ADR-0018) |
-| ETagResults conditional query results (v4.18.1) | ⚪ N/A — same verdict as go-etag: the authed API is `no-store` by contract (httpapi.go:247) |
-| OpenAPI 3.1/3.2 generation (+ huma typed ops) | 🔴 nearest miss — the machine API has no published spec; huma/v4.0.0 would generate one from typed handlers |
-| usermgmt (+webauthn/oauth2/totp, Casbin) | ⚪ N/A — tq is single-operator; auth = one machine token + lockout (httpauth, lockout) |
-| adminui (users/tenants/members/audit) | ⚪ N/A — no identity domain to administer |
-| dashboardui (event-store observability panel) | 🟡 overlap — the closest module (read-only, projections health, live SSE), but tq's webui is domain-rich (board, evidence-stage filters, agent feed, verify receipts) on a different UI stack (templ/Datastar vs HTMX) |
-| setup / loginpage / datastar / health / auditlog / systemadapter bridges | ⚪ N/A — health is already served by adopted go-health-dashboard; setup composes usermgmt panels tq does not have |
+| Capability                                                               | Status                                                                                                                                                                                                                 | Evidence / reason |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Command/query handler builder + dispatch middleware                      | ⚪ N/A — tq has no HTTP dispatch boundary; api handlers call the store directly (httpapi.go:195-198)                                                                                                                   |                   |
+| SSE broadcaster (drop stats, reconnect)                                  | ⚪ N/A — webui hub + `metaengine.ServeSSE` already own this (hub.go; readmodel/model.go:640), purpose-built for TaskRow fragments                                                                                      |                   |
+| httperr → RFC 9457 error documents                                       | 🟡 overlap — httpapi has its own pinned `{error, fix}` JSON contract (ADR-0008; httpapi_test.go TestAuthPlaneBodyShape); adopting would CHANGE a tested wire contract                                                  |                   |
+| Embedded HTMX assets / htmx extensions                                   | ⚪ N/A — webui deliberately blanks HTMX (vanilla EventSource board; Datastar only on the adopted health page — components.go:633-646, ADR-0018)                                                                        |                   |
+| ETagResults conditional query results (v4.18.1)                          | ⚪ N/A — same verdict as go-etag: the authed API is `no-store` by contract (httpapi.go:247)                                                                                                                            |                   |
+| OpenAPI 3.1/3.2 generation (+ huma typed ops)                            | 🔴 nearest miss — the machine API has no published spec; huma/v4.0.0 would generate one from typed handlers                                                                                                            |                   |
+| usermgmt (+webauthn/oauth2/totp, Casbin)                                 | ⚪ N/A — tq is single-operator; auth = one machine token + lockout (httpauth, lockout)                                                                                                                                 |                   |
+| adminui (users/tenants/members/audit)                                    | ⚪ N/A — no identity domain to administer                                                                                                                                                                              |                   |
+| dashboardui (event-store observability panel)                            | 🟡 overlap — the closest module (read-only, projections health, live SSE), but tq's webui is domain-rich (board, evidence-stage filters, agent feed, verify receipts) on a different UI stack (templ/Datastar vs HTMX) |                   |
+| setup / loginpage / datastar / health / auditlog / systemadapter bridges | ⚪ N/A — health is already served by adopted go-health-dashboard; setup composes usermgmt panels tq does not have                                                                                                      |                   |
 
 ## 3. Findings (buy vs cost)
 

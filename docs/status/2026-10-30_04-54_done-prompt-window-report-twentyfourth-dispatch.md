@@ -37,8 +37,8 @@ the storm exists to collect. Band-drift query note: the first
    (f941edb5); zero-byte statusresume.go daemon artifact removed.
 6. **TODO tick-sweep** (000001a17d0e9e8e): rows 1037/1218 ticked via 7
    evidence channels; statsPayload wire goldens (TestStatsPayloadGoldenJSON
-   + bare shape); AGENTS.md heal-refusal clause + compress-only prune
-   23,885 → 21,587 B (closeout 12-44).
+   - bare shape); AGENTS.md heal-refusal clause + compress-only prune
+     23,885 → 21,587 B (closeout 12-44).
 7. **§b-partials sweep + TODO self-dedup** (000001a17d3c674b): ~40
    partial candidates all verified already rowed; 2 minted; 7 reworded
    duplicate pairs consolidated (510cf105/f4b5ca06).
@@ -60,9 +60,9 @@ the storm exists to collect. Band-drift query note: the first
     scans every docs/status report through RedactSecrets (5344d9b9);
     zero live-shaped hits.
 13. **pool-health DLQ backoff** (000001a180325195b item 2 + 000001a18096fad8
-    + 000001a180e08acd3): `--dlq-backoff` fold (01e2442f), pool-config
-    seeding (c34679fb), expiry boundary pin (094f87f0), summary count
-    (ae5de6fd), `tq dlq` cross-link (46571509).
+    - 000001a180e08acd3): `--dlq-backoff` fold (01e2442f), pool-config
+      seeding (c34679fb), expiry boundary pin (094f87f0), summary count
+      (ae5de6fd), `tq dlq` cross-link (46571509).
 14. **netns diagnostics** (000001a18096fad8 items 1,3 + 000001a180325195b
     item 3): tri-state netns_is_empty with UNREADABLE distinct diagnostic
     (35cbfde1), gate widened to docs/problems+planning+README (e3d9cbdc),
@@ -126,6 +126,7 @@ all standing BLOCKED owner rows.
 ## f) NEXT THINGS (appended to TODO_LIST; deduped against 633 open rows)
 
 Appended (see the twenty-fourth-dispatch section at TODO_LIST tail):
+
 1. Resolve the stale repo-root `./tasks.db` scratch journal trap
    (untracked; bare `tq facts` in the repo reads 189 stale facts and
    answers journal queries WRONG — hit live this dispatch) — owner
@@ -134,7 +135,7 @@ Appended (see the twenty-fourth-dispatch section at TODO_LIST tail):
    SC1007 re-green.
 3. Consolidate inline canary greps onto `expect-branch.sh`
    (from the retro closeout §f1).
-Plus 1 blocked question (tasks.db disposal ruling folded into item 1).
+   Plus 1 blocked question (tasks.db disposal ruling folded into item 1).
 
 ## g) QUESTIONS (owner-only)
 

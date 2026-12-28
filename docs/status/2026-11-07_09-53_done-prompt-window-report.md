@@ -14,7 +14,7 @@ Verified landed (closeout evidence + artifact exists at HEAD):
    11-02_17-06): the executor flip to file-channel-only was already at HEAD
    (`internal/executor/result.go:379`); this task fixed the stale "stdout is
    only a fallback" lie in `verdictRailTmpl` (`internal/executor/agent.go:586`)
-   + prompt pin; commit dcd2d542.
+   - prompt pin; commit dcd2d542.
 2. **Counter-key upstream recheck** (…423000, 11-02_17-38): clean-room repro
    harness in go-cqrs-lite `scratch/counterkey/repro_test.go` (6928da434); bug
    did NOT reproduce — nothing filed upstream (verify-before-filing honored).

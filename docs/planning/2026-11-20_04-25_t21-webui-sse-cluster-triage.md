@@ -47,34 +47,34 @@ ruling or cross-session context.
 
 ## KEEP (lands by hand — 33 rows)
 
-| Lines | Why hand |
-|---|---|
-| 1809 | upstream go-sse ssetest change — external repo, verify-before-filing first |
-| 1810, 1811, 1815, 1833, 1852, 1864, 1884, 1947 | AGENTS.md prose (budget-gated, one-edit discipline, hand-worded conventions) |
-| 1832 | claim→spawn journal fact — queue-core feature crossing the store contract, not a pin |
-| 1846 | process verification (preflight-battery skippability) — needs a real doc-only batch to observe |
-| 1857 | cmd/tq `GOWORK=off` release-floor surgery — flip-flopping Known Issue, needs the release flow |
-| 1878 | owner ruling duplicate (D17 in the 2026-11-18 digest) — parked with its BLOCKED twin |
-| 1923, 1924, 1925, 1926, 1927 | go-cqrs-lite sibling rows — one sibling session each, not this repo |
-| 1931 | AGENTS multi-convention size-conscious edit — hand |
-| 1932–1937 | go-cqrs-lite sibling rows (BuildFlow residue, AGENTS prune, canonical helpers, doctor hygiene, fused-row audit, WithPrefetch retry) |
-| 1943 | superseded in spirit by the landed `--fold-below` mode (41587f59) but asks a distinct `--files`-style surface — hand judgment on whether to build it |
-| 1964, 1967, 1968, 1973, 2016, 2003, 2008, 2018 | verification receipts, host ops, standing rituals — session/hand work, not dispatchable pins |
-| 1974, 1975, 1978, 1979 | external waits and platform changes (nixpkgs templ, re-dispatch preamble, docs-gates upstream ask, dispatch envelopes) |
-| 2004–2007 | go-cqrs-lite sibling rows |
+| Lines                                          | Why hand                                                                                                                                             |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1809                                           | upstream go-sse ssetest change — external repo, verify-before-filing first                                                                           |
+| 1810, 1811, 1815, 1833, 1852, 1864, 1884, 1947 | AGENTS.md prose (budget-gated, one-edit discipline, hand-worded conventions)                                                                         |
+| 1832                                           | claim→spawn journal fact — queue-core feature crossing the store contract, not a pin                                                                 |
+| 1846                                           | process verification (preflight-battery skippability) — needs a real doc-only batch to observe                                                       |
+| 1857                                           | cmd/tq `GOWORK=off` release-floor surgery — flip-flopping Known Issue, needs the release flow                                                        |
+| 1878                                           | owner ruling duplicate (D17 in the 2026-11-18 digest) — parked with its BLOCKED twin                                                                 |
+| 1923, 1924, 1925, 1926, 1927                   | go-cqrs-lite sibling rows — one sibling session each, not this repo                                                                                  |
+| 1931                                           | AGENTS multi-convention size-conscious edit — hand                                                                                                   |
+| 1932–1937                                      | go-cqrs-lite sibling rows (BuildFlow residue, AGENTS prune, canonical helpers, doctor hygiene, fused-row audit, WithPrefetch retry)                  |
+| 1943                                           | superseded in spirit by the landed `--fold-below` mode (41587f59) but asks a distinct `--files`-style surface — hand judgment on whether to build it |
+| 1964, 1967, 1968, 1973, 2016, 2003, 2008, 2018 | verification receipts, host ops, standing rituals — session/hand work, not dispatchable pins                                                         |
+| 1974, 1975, 1978, 1979                         | external waits and platform changes (nixpkgs templ, re-dispatch preamble, docs-gates upstream ask, dispatch envelopes)                               |
+| 2004–2007                                      | go-cqrs-lite sibling rows                                                                                                                            |
 
 ## OBSOLETE (premise dead at HEAD — tick with this doc as citation)
 
-| Line | Why dead |
-|---|---|
+| Line                   | Why dead                                                                                                                                                                                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1819, 1821, 1823, 1824 | fuzz.yml/rewrite-rate observation rows: the 2026-11-04+ scheduled runs have long since executed with fetch-depth: 0 — re-verify each premise at the ticking window before ticking (the AGENTS premise gate applies); classification PROVISIONAL-obsolete pending that one command |
-| 1822 | TQ_HOOK_ADVISORY_LOG wiring — verify current crushrc still lacks the pointer before ticking (config lives in the crush-config repo) |
-| 1826 | check-hook-fp-triage pass — the ~7-day advisory accumulation has elapsed many times over; either run it (KEEP if the log has hot rules) or tick obsolete after one empty-log check |
-| 1862 | the cited /tmp nix receipts are PRUNED (verified 2026-11-20 durable-evidence sweep: both paths gone); row 42's tick note carries the surviving pass counts — quote-cite it and tick |
-| 1873 | `tq calibration` reader SHIPPED (cmd/tq/calibration.go:38, main.go:120) |
-| 1875 | erraudit #12/#13/#14 CLOSED + pushed, verified ALREADY-LANDED 2026-11-19 (T24 tick) |
-| 1922 | go-cqrs-lite archive ritual landed 2026-11-19 (T25/T26: 709324f82/0f0d8a74f — 53 KEEP, 141 archived) |
-| 1943's twin shape | the `--fold-below` mode for the daemon-commit-BELOW-footer shape landed 41587f59 with a 45-check self-test — only the distinct mixed-sweep `--files` split (1977, POOL) remains of the family |
+| 1822                   | TQ_HOOK_ADVISORY_LOG wiring — verify current crushrc still lacks the pointer before ticking (config lives in the crush-config repo)                                                                                                                                               |
+| 1826                   | check-hook-fp-triage pass — the ~7-day advisory accumulation has elapsed many times over; either run it (KEEP if the log has hot rules) or tick obsolete after one empty-log check                                                                                                |
+| 1862                   | the cited /tmp nix receipts are PRUNED (verified 2026-11-20 durable-evidence sweep: both paths gone); row 42's tick note carries the surviving pass counts — quote-cite it and tick                                                                                               |
+| 1873                   | `tq calibration` reader SHIPPED (cmd/tq/calibration.go:38, main.go:120)                                                                                                                                                                                                           |
+| 1875                   | erraudit #12/#13/#14 CLOSED + pushed, verified ALREADY-LANDED 2026-11-19 (T24 tick)                                                                                                                                                                                               |
+| 1922                   | go-cqrs-lite archive ritual landed 2026-11-19 (T25/T26: 709324f82/0f0d8a74f — 53 KEEP, 141 archived)                                                                                                                                                                              |
+| 1943's twin shape      | the `--fold-below` mode for the daemon-commit-BELOW-footer shape landed 41587f59 with a 45-check self-test — only the distinct mixed-sweep `--files` split (1977, POOL) remains of the family                                                                                     |
 
 ## Keep-set (T22 input)
 

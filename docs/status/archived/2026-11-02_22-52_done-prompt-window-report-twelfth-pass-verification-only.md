@@ -11,7 +11,7 @@ ninth 20:43, tenth 22:12, eleventh 22:29 — all in `docs/status/`, all indexed)
 Per the standing dispatch-dedup convention (fifth-through-eleventh pass
 precedent; queue-side window-dedup row 1515 still BLOCKED on the owner ruling),
 this pass is verification-only: no window fact re-derived, headline artifacts
-re-grepped at HEAD, and the *delta since the eleventh pass (22:29)* recorded.
+re-grepped at HEAD, and the _delta since the eleventh pass (22:29)_ recorded.
 Work evidence per task: all 13 window commits re-checked
 `git merge-base --is-ancestor` at HEAD this pass (`df2addff` `cb85ee51`
 `c5fa8f9d` `4d2ac0f4` `d1ae7a60` `12c3049a` `e9168c2c` `ef2f843e` `df3ce1c0`

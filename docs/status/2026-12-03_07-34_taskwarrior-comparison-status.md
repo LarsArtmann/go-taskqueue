@@ -116,15 +116,15 @@ Framing: Taskwarrior is a human todo manager, tq a machine execution queue — e
 gates, budgets, asks and the facts journal have no Taskwarrior counterpart; ADR-0001 already
 rejected it as a foundation, so this is about borrowing.
 
-| Area | Taskwarrior 3.6.0 (how verified) | tq today |
-| --- | --- | --- |
-| Query | Boolean filters, virtual tags (`+BLOCKING`, `+OVERDUE`), date math (probed) | AND-only flags over a fixed store filter (`internal/queue/queue.go:305`) |
-| Reports | 17 column reports + user-defined columns/sort/filter (config read); calendar, burndown, history, timesheet (existence only) | Fixed `tasks`/`stats`/`top` columns; hard-coded sort |
-| Recurrence | `rec:` templates (probed); iterative tasks with `fixed`/`fixed+`/`chained` missed-run policies (man page) | None; an unbuilt roadmap gap (`ROADMAP.md:80`, `ROADMAP.md:100`) |
-| Sync | Encrypted TaskChampion sync via server, S3, GCS or git remote (man page only) | One DB; non-loopback serving needs `--auth-token` |
-| Interchange | JSON export; `task import` upserts by UUID (probed) | `--json` on read commands only; no import |
-| CLI feel | Default command, aliases, `undo` (probed); contexts (half-probed); zsh completion helpers (existence only) | Bare `tq` prints usage; none of these |
-| Extensibility | Hooks dir (`<data>/hooks/on-add.<name>`, JSON protocol; probed) | Go code only (executors, sweepers, bridges) |
+| Area          | Taskwarrior 3.6.0 (how verified)                                                                                            | tq today                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Query         | Boolean filters, virtual tags (`+BLOCKING`, `+OVERDUE`), date math (probed)                                                 | AND-only flags over a fixed store filter (`internal/queue/queue.go:305`) |
+| Reports       | 17 column reports + user-defined columns/sort/filter (config read); calendar, burndown, history, timesheet (existence only) | Fixed `tasks`/`stats`/`top` columns; hard-coded sort                     |
+| Recurrence    | `rec:` templates (probed); iterative tasks with `fixed`/`fixed+`/`chained` missed-run policies (man page)                   | None; an unbuilt roadmap gap (`ROADMAP.md:80`, `ROADMAP.md:100`)         |
+| Sync          | Encrypted TaskChampion sync via server, S3, GCS or git remote (man page only)                                               | One DB; non-loopback serving needs `--auth-token`                        |
+| Interchange   | JSON export; `task import` upserts by UUID (probed)                                                                         | `--json` on read commands only; no import                                |
+| CLI feel      | Default command, aliases, `undo` (probed); contexts (half-probed); zsh completion helpers (existence only)                  | Bare `tq` prints usage; none of these                                    |
+| Extensibility | Hooks dir (`<data>/hooks/on-add.<name>`, JSON protocol; probed)                                                             | Go code only (executors, sweepers, bridges)                              |
 
 Leverage options, ranked as given: (1) take the recurrence vocabulary for the cron gap; (2) take
 the query surface (algebraic `tq tasks` filter + saved reports); (3) use Taskwarrior as the human
@@ -177,18 +177,18 @@ contexts half-probed, several reports existence-only.
 
 ## c) NOT STARTED
 
-| # | Item | Why not | Still wanted? |
-| --- | --- | --- | --- |
-| 1 | Research note (b1) | Not requested; the question read as exploration | Owner call |
-| 2 | ROADMAP / TODO rows for the four options | Minting = paid dispatch; awaits a ruling | Owner call |
-| 3 | Routines design note (template row, bucketed dedup key, `fixed` / `fixed+` / `chained`) | Depends on 2 | Likely: closes ROADMAP.md:80 and ROADMAP.md:100 |
-| 4 | Filter grammar design + parser | Depends on 2 | Likely |
-| 5 | `tq export --taskwarrior` prototype | Depends on §g question 1 | Unknown |
-| 6 | Taskwarrior → `tq api` intake bridge | Depends on §g question 1 + a threat-model ruling | Unknown |
-| 7 | Operator ergonomics (default command, completion, contexts) | Idea only | Owner call |
-| 8 | Evidence archive of the probe outputs | Scratch trashed before archiving; needs a re-run | Yes if the note is written |
-| 9 | CI run 46716099818 | Out of scope by the owner's directive; instruction provenance unknown | Owner call |
-| 10 | Stray `~/.local/share/task/tasks.db` (0 bytes) | Outside the repo; not touched | Confirm first |
+| #  | Item                                                                                    | Why not                                                               | Still wanted?                                   |
+| -- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
+| 1  | Research note (b1)                                                                      | Not requested; the question read as exploration                       | Owner call                                      |
+| 2  | ROADMAP / TODO rows for the four options                                                | Minting = paid dispatch; awaits a ruling                              | Owner call                                      |
+| 3  | Routines design note (template row, bucketed dedup key, `fixed` / `fixed+` / `chained`) | Depends on 2                                                          | Likely: closes ROADMAP.md:80 and ROADMAP.md:100 |
+| 4  | Filter grammar design + parser                                                          | Depends on 2                                                          | Likely                                          |
+| 5  | `tq export --taskwarrior` prototype                                                     | Depends on §g question 1                                              | Unknown                                         |
+| 6  | Taskwarrior → `tq api` intake bridge                                                    | Depends on §g question 1 + a threat-model ruling                      | Unknown                                         |
+| 7  | Operator ergonomics (default command, completion, contexts)                             | Idea only                                                             | Owner call                                      |
+| 8  | Evidence archive of the probe outputs                                                   | Scratch trashed before archiving; needs a re-run                      | Yes if the note is written                      |
+| 9  | CI run 46716099818                                                                      | Out of scope by the owner's directive; instruction provenance unknown | Owner call                                      |
+| 10 | Stray `~/.local/share/task/tasks.db` (0 bytes)                                          | Outside the repo; not touched                                         | Confirm first                                   |
 
 ## d) TOTALLY FUCKED UP (be brutal)
 

@@ -25,7 +25,7 @@ All 13 closeout reports re-read; headline artifacts re-grepped at HEAD:
    confirmed present at HEAD (commits df2addff/cb85ee51/4d2ac0f4 window work
    per closeouts).
 2. **Failure-evidence surface, 4 tasks** — `internal/executor/evidence.go`
-   exists (5 `LastFailureEvidence*` symbols); `tq dlq` ` evidence=` suffix +
+   exists (5 `LastFailureEvidence*` symbols); `tq dlq` `evidence=` suffix +
    webui evidence filter + `filterChip` fragment cure (74d34566) confirmed;
    `--evidence-stage` set-spec with `!`-negation (bccc75ac) confirmed, with the
    unknown-term warning (2026-10-31 CHANGELOG entry) landed on top since.

@@ -43,9 +43,9 @@ Skeleton committed per checkpoint-early and amended at finish.
    unindexed). Re-verified at HEAD: smoke file present, ci-local step
    present.
 4. **Lockstep-pin reviewer fix** (task 000001a1d4459f192a, commits 1fad15c5
-   + 6e0e9551, closeout 2026-11-13_17-11): AGENTS.md Known Issues toolchain
-   pin 1.27.3→1.27.4 matching flake `goToolchainVersion` + 8 setup-go pins
-   (verified first per the reviewer finding). Size guard green 27142/27200.
+   - 6e0e9551, closeout 2026-11-13_17-11): AGENTS.md Known Issues toolchain
+     pin 1.27.3→1.27.4 matching flake `goToolchainVersion` + 8 setup-go pins
+     (verified first per the reviewer finding). Size guard green 27142/27200.
 5. **2026-11-09 harvest batch** (task 000001a1d5b3d6d9, closeout
    2026-11-14_06-10, commits c9fb0ae7, fbb93b6c, 22f7bb29, dd97adae et al):
    all 5 items landed and ticked — doctor tag-ancestry exclusion
@@ -135,6 +135,7 @@ Skeleton committed per checkpoint-early and amended at finish.
    when the shape allows.
 
 ## f) NEXT THINGS (deduped against the standing TODO_LIST; the harvest batch's
+
 50-item list was already harvested as rows 1898–1906+ by its own closeout)
 
 1. Record the first live verification-only done-prompt pass receipt for the

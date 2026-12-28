@@ -13,17 +13,17 @@ messages with `parts` TEXT blobs, files, read_files — ON DELETE CASCADE from
 sessions). Schema comments claim Unix-milli timestamps; the values are Unix
 SECONDS. Top stores:
 
-| Project | crush.db | sessions | span | msgs last 14d | >90d old |
-| --- | --- | --- | --- | --- | --- |
-| SystemNix | 10.7 GiB | 7283 | 331 d | 69k (4955/d) | 5004 |
-| CV | 7.4 GiB | 3158 | 186 d | 62k (4436/d) | 1475 |
-| go-taskqueue | 6.3 GiB | 1656 | 73 d | 15k (1076/d) | 0 |
-| go-cqrs-lite | 5.6 GiB | 4829 | 185 d | 19k | 4438 |
-| projects-root | 5.1 GiB | 10535 | 231 d | 5k | 10386 |
-| pbx-artmann | 3.2 GiB | 413 | 64 d | 31k (2201/d) | 0 |
-| BuildFlow | 3.0 GiB | 3664 | 186 d | 11k | 3415 |
-| DiscordSync | 2.6 GiB | 2602 | 179 d | 0.3k | 2425 |
-| monitor365 | 2.3 GiB | 3115 | 207 d | 3k | 3027 |
+| Project       | crush.db | sessions | span  | msgs last 14d | >90d old |
+| ------------- | -------- | -------- | ----- | ------------- | -------- |
+| SystemNix     | 10.7 GiB | 7283     | 331 d | 69k (4955/d)  | 5004     |
+| CV            | 7.4 GiB  | 3158     | 186 d | 62k (4436/d)  | 1475     |
+| go-taskqueue  | 6.3 GiB  | 1656     | 73 d  | 15k (1076/d)  | 0        |
+| go-cqrs-lite  | 5.6 GiB  | 4829     | 185 d | 19k           | 4438     |
+| projects-root | 5.1 GiB  | 10535    | 231 d | 5k            | 10386    |
+| pbx-artmann   | 3.2 GiB  | 413      | 64 d  | 31k (2201/d)  | 0        |
+| BuildFlow     | 3.0 GiB  | 3664     | 186 d | 11k           | 3415     |
+| DiscordSync   | 2.6 GiB  | 2602     | 179 d | 0.3k          | 2425     |
+| monitor365    | 2.3 GiB  | 3115     | 207 d | 3k            | 3027     |
 
 (Top-9 db total 46.2 GiB; the remaining ~38 GiB is the long tail of ~40
 smaller projects + logs/shell-output.) `parts` blobs dominate: go-taskqueue
