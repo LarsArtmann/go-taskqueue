@@ -6,10 +6,11 @@ package webui
 
 //lint:file-ignore SA4006 This context is only used if a nested component is present.
 
-import "github.com/a-h/templ"
-import templruntime "github.com/a-h/templ/runtime"
-
-import "github.com/larsartmann/templ-components/layout"
+import (
+	"github.com/a-h/templ"
+	templruntime "github.com/a-h/templ/runtime"
+	"github.com/larsartmann/templ-components/layout"
+)
 
 // Page is the full dashboard page (ADR-0003): a live read-only projection of
 // the journal. Fragments are server-rendered into the #frag-* containers so
