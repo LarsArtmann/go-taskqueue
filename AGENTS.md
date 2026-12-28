@@ -5,8 +5,6 @@ Projects-aware task queue / worker pool for Go — see README.md.
 **STATUS: v0.4.2 pushed; supersession local; concurrent agents** — re-read files,
 re-run tests; uncommitted changes: read, judge, build on, never revert (size: TestAgentsDocSizeGuard)
 
-
-
 **READER ROUTE — your lanes only**: executors → §Payload contracts +
 §Conventions; review/dlqfix/status → §Conventions + §Operational contracts; gate
 runners → §Commands + §Known Issues; store/queue → §Store invariants;
@@ -65,34 +63,33 @@ Facts-first: every state change is an immutable fact in an append-only journal;
 queue views, retry state and the DLQ are projections. Claim exclusivity = lease
 TTL + expiry reclaim. Vocabulary: docs/DOMAIN_LANGUAGE.md.
 
-
-| Package | Purpose |
-| --- | --- |
-| `internal/task` | Task record, Status, sentinels |
-| `internal/journal` | Fact types + append-only Journal |
-| `internal/journal/cqrs` | Read-only go-cqrs-lite adapter (ADR-0014) |
-| `internal/queue` | Store contract, Filter, Queue facade, Waker |
-| `internal/queue/{sqlite,postgres}` | Thin v4-adapter drivers; conform suite: `internal/queue/companion/conform` |
-| `internal/queue/{sqlitev4,postgresv4}` | tq Store over the go-cqrs-lite queue engines |
-| `internal/queue/companion` | Shared tq surfaces: reads, watermarks, scores, exclusivity |
-| `internal/{readmodel,composition}` | S3 projection `<db>.readmodel.db` (`--read-model` ON) + S4 root: `system.New`, `ProjectionRuntime` |
-| `internal/retryx` | Shared transient-retry file ops (Windows sharing violations) |
-| `internal/worker` | Claim → heartbeat → execute loop; requeue ladder |
-| `internal/bridge` | papdashboard + cqa bridges → fix tasks |
-| `internal/executor` | sh/HTTP/agent/review/status executors + registry |
-| `internal/harvest` | TODO_LIST.md → tasks; drift audit; prune-stale |
-| `internal/budget` | Daily-cap + session-usage projections |
-| `internal/{dlqfix,review,status}` | DLQ autopsies (`--dlq-fix`); review sweeper (`--review-autofix`); done-prompt sweeper (`--status-every`) |
-| `internal/dlqbackoff` | Own module: poisoned-repo backoff fold shared by `pool-health`, `tq dlq`, webui |
-| `internal/prioritize` | AI batch scorer (`--prioritize`), priority_scores cache |
-| `internal/depsweep` | Dependency-upgrade sweeper `--dep-sweep` |
-| `internal/docsgates` | docs-gates bridge sweeper `--docs-gates`: FAIL gate → agent fix task (dedup `docs-gates:<repo>:<gate>`, watermark `docsgates-bridge`) |
-| `internal/watermark` | Durable journal cursor shared by the sweepers |
-| `internal/consumer` | Journal dispatcher, per-subscriber cursors (ADR-0009) |
-| `internal/runactor` | run.Group actors, LIFO shutdown, InterruptOn |
-| `internal/webui` | Live dashboard (`tq serve`): tailer→hub→SSE (ADR-0003); bounded surfaces = DLQ window (newest 25 + "showing N of M" ledger link) + active strip |
-| `internal/httpapi`+`httpauth`/`lockout` | Machine API (`tq api`): token-mandatory, nosniff, lockout, 3-strikes |
-| `internal/incident` | Error reports → fix tasks (ADR-0021) |
+| Package                                 | Purpose                                                                                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `internal/task`                         | Task record, Status, sentinels                                                                                                                  |
+| `internal/journal`                      | Fact types + append-only Journal                                                                                                                |
+| `internal/journal/cqrs`                 | Read-only go-cqrs-lite adapter (ADR-0014)                                                                                                       |
+| `internal/queue`                        | Store contract, Filter, Queue facade, Waker                                                                                                     |
+| `internal/queue/{sqlite,postgres}`      | Thin v4-adapter drivers; conform suite: `internal/queue/companion/conform`                                                                      |
+| `internal/queue/{sqlitev4,postgresv4}`  | tq Store over the go-cqrs-lite queue engines                                                                                                    |
+| `internal/queue/companion`              | Shared tq surfaces: reads, watermarks, scores, exclusivity                                                                                      |
+| `internal/{readmodel,composition}`      | S3 projection `<db>.readmodel.db` (`--read-model` ON) + S4 root: `system.New`, `ProjectionRuntime`                                              |
+| `internal/retryx`                       | Shared transient-retry file ops (Windows sharing violations)                                                                                    |
+| `internal/worker`                       | Claim → heartbeat → execute loop; requeue ladder                                                                                                |
+| `internal/bridge`                       | papdashboard + cqa bridges → fix tasks                                                                                                          |
+| `internal/executor`                     | sh/HTTP/agent/review/status executors + registry                                                                                                |
+| `internal/harvest`                      | TODO_LIST.md → tasks; drift audit; prune-stale                                                                                                  |
+| `internal/budget`                       | Daily-cap + session-usage projections                                                                                                           |
+| `internal/{dlqfix,review,status}`       | DLQ autopsies (`--dlq-fix`); review sweeper (`--review-autofix`); done-prompt sweeper (`--status-every`)                                        |
+| `internal/dlqbackoff`                   | Own module: poisoned-repo backoff fold shared by `pool-health`, `tq dlq`, webui                                                                 |
+| `internal/prioritize`                   | AI batch scorer (`--prioritize`), priority_scores cache                                                                                         |
+| `internal/depsweep`                     | Dependency-upgrade sweeper `--dep-sweep`                                                                                                        |
+| `internal/docsgates`                    | docs-gates bridge sweeper `--docs-gates`: FAIL gate → agent fix task (dedup `docs-gates:<repo>:<gate>`, watermark `docsgates-bridge`)           |
+| `internal/watermark`                    | Durable journal cursor shared by the sweepers                                                                                                   |
+| `internal/consumer`                     | Journal dispatcher, per-subscriber cursors (ADR-0009)                                                                                           |
+| `internal/runactor`                     | run.Group actors, LIFO shutdown, InterruptOn                                                                                                    |
+| `internal/webui`                        | Live dashboard (`tq serve`): tailer→hub→SSE (ADR-0003); bounded surfaces = DLQ window (newest 25 + "showing N of M" ledger link) + active strip |
+| `internal/httpapi`+`httpauth`/`lockout` | Machine API (`tq api`): token-mandatory, nosniff, lockout, 3-strikes                                                                            |
+| `internal/incident`                     | Error reports → fix tasks (ADR-0021)                                                                                                            |
 
 ### Store invariants
 
@@ -328,7 +325,7 @@ TTL + expiry reclaim. Vocabulary: docs/DOMAIN_LANGUAGE.md.
 - Generated `*_templ.go` + minified `app.css` COMMITTED; after template
   edits run `templ generate` (nix shell ONLY — host templ 0.3.1123 skews
   go.mod's 0.3.1100; `check-templ-header.sh` rejects drifted headers)
-  + `nix run .#webui-css` (REPO ROOT).
+  - `nix run .#webui-css` (REPO ROOT).
 - Web UI uses templ-components (guard-pinned; table
   internal/webui/ADOPTION.md); REJECTED display.Eyebrow,
   KanbanBoard, errorpage, icons.Render.
