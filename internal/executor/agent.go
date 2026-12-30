@@ -1166,8 +1166,10 @@ func (e *AgentExecutor) parkedAfterCloseout(id task.ID, repoDir, session, questi
 
 // resumePendingCloseout resumes a parked close-out when a prior attempt of
 // this task registered one for this repoDir (rate-limited or question
-// parked). Returns handled=false when nothing was registered or the
-// registration went stale — the caller proceeds with the normal work turn.
+// parked): the in-process map first, the task's journal trail second, so
+// an executor restart forgets nothing the facts carry. Returns
+// handled=false when nothing was registered or the registration went
+// stale — the caller proceeds with the normal work turn.
 func (e *AgentExecutor) resumePendingCloseout(
 	ctx context.Context,
 	id task.ID,
@@ -1175,16 +1177,8 @@ func (e *AgentExecutor) resumePendingCloseout(
 	p *AgentPayload,
 	verdictPath, questionPath string,
 ) (string, bool, error) {
-	v, ok := e.closeoutPending.Load(id.String())
+	pending, ok := loadPendingCloseout(ctx, e, id, repoDir)
 	if !ok {
-		return "", false, nil
-	}
-
-	pending := v.(closeoutPending)
-
-	e.closeoutPending.Delete(id.String())
-
-	if pending.repoDir != repoDir {
 		return "", false, nil
 	}
 
