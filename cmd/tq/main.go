@@ -2719,6 +2719,11 @@ func cmdShow(args []string) error {
 		false,
 		"also scan the task's repo git log for Task-Queue-ID footer commits: 0 = missing footer, >1 = normal (work + close-out), AMBIGUOUS only when a commit also references a FOREIGN task ID; folded_here lists footer-less daemon commits claimed by adjacency, with their changed files (flag order: tq show ID --commits)",
 	)
+	sessions := fs.Bool(
+		"sessions",
+		false,
+		"print only the task's crush-session lineage (one line per session the fact trail names, first-seen order) instead of the full JSON (flag order: tq show ID --sessions)",
+	)
 
 	db := dbFlag(fs)
 	if err := fs.Parse(args); err != nil {
@@ -2757,6 +2762,23 @@ func cmdShow(args []string) error {
 		return err
 	}
 
+	// The lineage-only view: sessionLineageLines renders one line per
+	// session the fact trail names — the one-glance answer to "which crush
+	// sessions did this task's attempts run in, and where did the trail
+	// leave each one?".
+	if *sessions {
+		trail, err := store.FactsForTask(ctx, t.ID.String(), 0)
+		if err != nil {
+			return err
+		}
+
+		for _, line := range sessionLineageLines(sessionLineage(trail)) {
+			fmt.Fprintln(os.Stdout, line)
+		}
+
+		return nil
+	}
+
 	return showTaskJSON(ctx, store, os.Stdout, t, *commits)
 }
 
@@ -2779,6 +2801,7 @@ func showTaskJSON(ctx context.Context, store *sqlite.Store, w io.Writer, t task.
 	var (
 		commitView  any
 		failureView *failureEvidenceView
+		sessions    []sessionStop
 	)
 
 	if withCommits {
@@ -2786,6 +2809,7 @@ func showTaskJSON(ctx context.Context, store *sqlite.Store, w io.Writer, t task.
 	}
 
 	failureView = buildFailureEvidenceView(ctx, store, t.ID)
+	sessions = sessionLineage(trail)
 
 	return enc.Encode(struct {
 		Task      task.Task            `json:"task"`
@@ -2798,10 +2822,12 @@ func showTaskJSON(ctx context.Context, store *sqlite.Store, w io.Writer, t task.
 		Questions []questionView       `json:"questions,omitempty"`
 		Priority  priorityProvenance   `json:"priority"`
 		Liveness  livenessView         `json:"liveness"`
+		Sessions  []sessionStop        `json:"sessions,omitempty"`
 	}{
 		t, trail, resultDetail(t, trail), commitView, failureView,
 		buildVerifyReceiptView(trail), statusWindowFor(t),
 		buildQuestionView(trail), buildPriorityProvenance(ctx, store, t, trail), buildLivenessView(t),
+		sessions,
 	})
 }
 

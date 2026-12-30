@@ -11,13 +11,15 @@ import (
 	"github.com/larsartmann/go-taskqueue/internal/queue"
 )
 
-// sessionStop is one crush session a task's fact trail names.
+// sessionStop is one crush session a task's fact trail names. It renders
+// as one stop of `tq show`'s sessions section (JSON) and one line of
+// `tq show --sessions` (text).
 type sessionStop struct {
-	Session string    // the full session id
-	First   time.Time // the first fact that names it
-	Last    time.Time // the last fact that names it
-	Facts   int       // how many facts name it
-	EndsAs  string    // the type of the last fact that names it (task.requeued, task.failed, task.completed)
+	Session string    `json:"session"`
+	First   time.Time `json:"first"`
+	Last    time.Time `json:"last"`
+	Facts   int       `json:"facts"`
+	EndsAs  string    `json:"ends_as"`
 }
 
 // completedDetail is the one key of the executor's result document (the
