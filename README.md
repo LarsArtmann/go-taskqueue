@@ -251,6 +251,15 @@ checkbox, commit, never push). The executor enforces the safety rails:
 - **Durable** — lease claims with heartbeats, exponential backoff, DLQ on
   exhaustion (`tq dlq --rescue` to retry), and the whole lifecycle replayable
   via `tq facts`.
+- **Session lineage survives restarts** — every attempt that ran a crush
+  session records the session id in the journal (requeue and failure facts
+  carry it), so a pool restart mid-window changes nothing: the retry ladder
+  resumes the same session on parks (rate limit, network outage, owner
+  question) and owed closeouts, instead of minting a fresh one. A session
+  that never produced model output resumes as a fresh run (nothing was
+  lost); from the second BURNED retry on, the ladder goes fresh. `tq show
+  <id> --sessions` prints the lineage per hop; `tq tasks --parked` shows
+  the session each parked row will resume.
 
 **Model selection rides the repo `.crushrc`, not the pool**: bootstrap pins
 the model + reasoning effort into a managed `.crushrc` block per repo.
