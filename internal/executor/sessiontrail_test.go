@@ -50,6 +50,86 @@ func failedFact(t *testing.T, evidence FailureEvidence) journal.Fact {
 	return journal.Fact{Type: journal.Failed, Detail: raw}
 }
 
+// TestRetrySessionBurnedCountCutoff pins the fresh-session cutoff as a
+// BURNED count, never a claim or park count: the ladder resumes the
+// recorded session while Attempts ≤ 1 no matter how many NO-BURN parks
+// (rate limit, network, owner question, crush-server death) came before,
+// and goes fresh from the second burned retry on. A park requeue that
+// advanced the cutoff would mint a fresh session per outage window —
+// the exact DNS-outage session spam of 2026-11-17 (2026-12-12 audit §f17-19).
+func TestRetrySessionBurnedCountCutoff(t *testing.T) {
+	t.Parallel()
+
+	park := func(class string) journal.Fact {
+		return requeuedFact(t, queue.RequeueEvidence{
+			Reason:  "parked",
+			RetryIn: 60000,
+			Class:   class,
+			Session: "sess-parked",
+		})
+	}
+
+	tests := []struct {
+		name     string
+		attempts int
+		facts    []journal.Fact
+		want     string
+	}{
+		{
+			name:     "first claim after a rate-limit park resumes",
+			attempts: 1,
+			facts:    []journal.Fact{park(queue.RequeueClassRateLimit)},
+			want:     "sess-parked",
+		},
+		{
+			name:     "zero attempts (pre-burn claim shape) resumes",
+			attempts: 0,
+			facts:    []journal.Fact{park(queue.RequeueClassRateLimit)},
+			want:     "sess-parked",
+		},
+		{
+			name:     "network park after a burn still resumes",
+			attempts: 1,
+			facts: []journal.Fact{
+				requeuedFact(t, queue.RequeueEvidence{Reason: "retry", Session: "sess-burned"}),
+				park(queue.RequeueClassNetwork),
+			},
+			want: "sess-parked",
+		},
+		{
+			name:     "question park after a burn still resumes",
+			attempts: 1,
+			facts:    []journal.Fact{park(queue.RequeueClassQuestion)},
+			want:     "sess-parked",
+		},
+		{
+			name:     "two burns go fresh",
+			attempts: 2,
+			facts:    []journal.Fact{park(queue.RequeueClassRateLimit)},
+			want:     "",
+		},
+		{
+			name:     "three burns stay fresh",
+			attempts: 3,
+			facts:    []journal.Fact{park(queue.RequeueClassRateLimit)},
+			want:     "",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			tk := task.Task{ID: task.ID("t-cutoff"), Attempts: tc.attempts}
+			ctx := WithFactTrail(context.Background(), &fakeTrail{facts: tc.facts})
+
+			if got := retrySession(ctx, tk); got != tc.want {
+				t.Fatalf("retrySession(attempts=%d) = %q, want %q", tc.attempts, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestLastSessionFromTrail(t *testing.T) {
 	t.Parallel()
 
