@@ -1532,8 +1532,8 @@ exit 0
 	parked := &AgentExecutor{Bin: stub, CloseoutPrompt: "self-review"}
 	tk := agentTaskT(t, AgentPayload{Repo: repo, Prompt: "hi", RequireClean: &noClean})
 
-	if err := parked.Execute(context.Background(), tk); !errors.AsType[*RateLimitError](err) {
-		t.Fatalf("first execute err = %v, want *RateLimitError from the closeout 429", err)
+	if _, ok := errors.AsType[*RateLimitError](parked.Execute(context.Background(), tk)); !ok {
+		t.Fatal("first execute err must be *RateLimitError from the closeout 429")
 	}
 
 	// The restart's journal: the worker recorded the closeout park as a
