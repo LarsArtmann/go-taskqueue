@@ -44,6 +44,21 @@ func TestSessionLost(t *testing.T) {
 		},
 		{name: "leading spaces before the line", out: "      Session not found: abc.\n", want: true},
 		{
+			name: "child-session wording, agent-tool shape",
+			out:  "cannot continue an agent tool session: 9f2c1a44$$call_mock_11\n",
+			want: true,
+		},
+		{
+			name: "child-session wording, plain child shape",
+			out:  "cannot continue a child session: 9f2c1a44-1111-4222-8333-444455556666\n",
+			want: true,
+		},
+		{
+			name: "child-session wording mid-transcript is agent output",
+			out:  "I saw: cannot continue a child session: abc\nall good\n",
+			want: false,
+		},
+		{
 			name: "the words mid-transcript are agent output, not the verdict",
 			out:  "INFO  Starting run\nI think this session is broken: Session not found: abc.\ndone, exiting 0\n",
 			want: false,

@@ -20,6 +20,12 @@ var (
 	// sessionLostServer is the same diagnosis through the thin client,
 	// where the session lives on the shared crush server.
 	sessionLostServer = regexp.MustCompile(`^Session "[^"]+" not found\.$`)
+
+	// sessionLostChild is crush's refusal to resume a session id that
+	// resolves to a subagent's child session (an agent-tool call's
+	// `<messageID>$$<toolCallID>` row) — the shape a stale sidecar can
+	// pin when the captured id was a child turn, never a resumable root.
+	sessionLostChild = regexp.MustCompile(`^cannot continue (?:an agent tool|a child) session: \S+$`)
 )
 
 // sessionLost reports whether a crush run's output ends with the
@@ -39,7 +45,8 @@ func sessionLost(output string) bool {
 			continue
 		}
 
-		return sessionLostLocal.MatchString(trimmed) || sessionLostServer.MatchString(trimmed)
+		return sessionLostLocal.MatchString(trimmed) || sessionLostServer.MatchString(trimmed) ||
+			sessionLostChild.MatchString(trimmed)
 	}
 
 	return false
