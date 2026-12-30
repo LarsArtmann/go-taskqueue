@@ -1397,6 +1397,11 @@ func TestAgentExecutorRateLimitClassifiedAndGated(t *testing.T) {
 // re-claim RESUMES at closeout — the work turn must NOT run a second time
 // (it already succeeded and cost real agent tokens).
 func TestCloseoutRateLimitResumesNotReRuns(t *testing.T) {
+	// Isolate the sidecar rung from an inherited TQ_LOG_DIR: every
+	// zero-id task in the package shares one sidecar name in a real log
+	// dir, so an unisolated failure sidecar feeds the next test's ladder.
+	t.Setenv("TQ_LOG_DIR", t.TempDir())
+
 	repo := t.TempDir()
 	setupGitRepo(t, repo)
 
@@ -1499,6 +1504,10 @@ func runInOutput(dir, cmdLine string) (string, error) {
 // and resumes the closeout turn. The work turn must not re-run on the
 // restart path either (13:29 f15 / 2026-12-12 §f11-13).
 func TestCloseoutRateLimitResumesAfterRestart(t *testing.T) {
+	// Same isolation as the map-path twin: a real log dir's zero-id
+	// sidecar would feed this test's session-retry ladder.
+	t.Setenv("TQ_LOG_DIR", t.TempDir())
+
 	repo := t.TempDir()
 	setupGitRepo(t, repo)
 
