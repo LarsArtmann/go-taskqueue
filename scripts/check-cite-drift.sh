@@ -31,8 +31,12 @@
 #   - an identifier the doc names but the file never mentions is SKIPPED:
 #     living docs legitimately name concepts, not just symbols
 #     (`executor.AgentResult` vs the file's `type AgentResult`).
-#   - cites into paths that are obviously foreign (absolute, `../`, or an
-#     `http(s)://` URL fragment) are skipped, not judged.
+#   - cites into paths that are obviously foreign (absolute, `../`, a
+#     `github.com/*` module-path, or an `http(s)://` URL fragment) are
+#     skipped, not judged. The module-path case is the 2026-12-30 owner
+#     ruling: foreign cites carry the full module path
+#     (`github.com/larsartmann/go-cqrs-lite/...`), which is never a claim
+#     about this repo.
 #
 # Escapes:
 #   - baseline file scripts/cite-drift-baseline.txt (`path:lineno` per line,
@@ -100,7 +104,7 @@ resolve_cite() {
 foreign_path() {
 	local p=$1
 	case "$p" in
-	/* | ../* | http://* | https://* | *://*) return 0 ;;
+	/* | ../* | github.com/* | http://* | https://* | *://*) return 0 ;;
 	esac
 	return 1
 }
@@ -271,6 +275,11 @@ EOF
 	cat >"$tmp/docs/skip.md" <<'EOF'
 `SomeConceptFromElsewhere` at pkg/anchor.go:30.
 EOF
+	# pins: module-path-branch — a github.com/ module-path cite names another
+	# repo (2026-12-30 owner ruling), so it is skipped, not judged (rc=0)
+	cat >"$tmp/docs/foreignmod.md" <<'EOF'
+see github.com/larsartmann/go-cqrs-lite/metaengine/v4/observability.go:22
+EOF
 
 	cd "$tmp" || exit 1
 
@@ -315,6 +324,19 @@ EOF
 	out=$(run_gate) && rc=0 || rc=$?
 	[ "$rc" = 0 ] || {
 		echo "cite-drift self-test FAIL: non-mentioned anchor judged rc=$rc out: $out"
+		exit 1
+	}
+
+	# module-path branch: a github.com/ cite names another repo and must be
+	# skipped entirely — no MISSING FILE finding.
+	files=(docs/foreignmod.md)
+	out=$(run_gate) && rc=0 || rc=$?
+	[ "$rc" = 0 ] || {
+		echo "cite-drift self-test FAIL: module-path cite judged rc=$rc out: $out"
+		exit 1
+	}
+	grep -q 'cite-drift summary: 0 new, 0 baselined, 1 file(s) scanned' <<<"$out" || {
+		echo "cite-drift self-test FAIL: module-path summary shape drifted: $out"
 		exit 1
 	}
 
@@ -363,7 +385,7 @@ EOF
 		exit 1
 	}
 
-	echo "cite-drift self-test ok (clean rc=0, missing file, past-EOF, anchor drift, non-mentioned anchor skipped, baseline silent unless TQ_CITE_VERBOSE=1, emit-baseline greens its own gate)"
+	echo "cite-drift self-test ok (clean rc=0, missing file, past-EOF, anchor drift, non-mentioned anchor skipped, module-path cite skipped, baseline silent unless TQ_CITE_VERBOSE=1, emit-baseline greens its own gate)"
 	exit 0
 fi
 
