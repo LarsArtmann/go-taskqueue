@@ -1489,6 +1489,90 @@ func runInOutput(dir, cmdLine string) (string, error) {
 	return string(out), err
 }
 
+// TestCloseoutRateLimitResumesAfterRestart pins the durable half of the
+// closeout resume: the owed close-out is a FACT, not process state. The
+// first executor parks on a closeout 429; a SECOND executor instance — the
+// restart, whose closeoutPending map is cold — re-claims through the task's
+// journal trail (the requeue fact carries resume_closeout + the session)
+// and resumes the closeout turn. The work turn must not re-run on the
+// restart path either (13:29 f15 / 2026-12-12 §f11-13).
+func TestCloseoutRateLimitResumesAfterRestart(t *testing.T) {
+	repo := t.TempDir()
+	setupGitRepo(t, repo)
+
+	reset := time.Now().Add(2 * time.Hour).Format("2006-01-02 15:04:05")
+	stub := makeStubAgent(t, `
+is_closeout=
+prev=
+for a in "$@"; do
+	[ "$prev" = "--session" ] && is_closeout=1
+	prev="$a"
+done
+if [ -z "$is_closeout" ]; then
+	n=$(($(cat work.log 2>/dev/null | wc -l) + 1))
+	echo "run $n" >> work.log
+	echo "session: sess-$n"
+	echo 'TQ_RESULT: {"verdict":"complete"}'
+	exit 0
+fi
+n=$(($(cat closeout.log 2>/dev/null | wc -l) + 1))
+echo "closeout $n" >> closeout.log
+if [ "$n" = "1" ]; then
+	echo 'WARN Provider request failed status_code=429 message="Usage limit reached for 5 hour. Your limit will reset at RESET_TS"'
+	exit 1
+fi
+echo 'TQ_RESULT: {"verdict":"complete"}'
+exit 0
+`)
+	stub = strings.Replace(stub, "RESET_TS", reset, 1)
+
+	noClean := false // stub writes work.log/closeout.log into the repo; this pin is not the clean-tree preflight's business
+	parked := &AgentExecutor{Bin: stub, CloseoutPrompt: "self-review"}
+	tk := agentTaskT(t, AgentPayload{Repo: repo, Prompt: "hi", RequireClean: &noClean})
+
+	if err := parked.Execute(context.Background(), tk); !errors.AsType[*RateLimitError](err) {
+		t.Fatalf("first execute err = %v, want *RateLimitError from the closeout 429", err)
+	}
+
+	// The restart's journal: the worker recorded the closeout park as a
+	// requeue fact carrying resume_closeout and the session (the shape
+	// TestRequeueFactCarriesResumeCloseout pins on the store side).
+	trail := &fakeTrail{facts: []journal.Fact{
+		requeuedFact(t, queue.RequeueEvidence{
+			Reason:         "agent closeout failed: 429",
+			RetryIn:        60000,
+			Class:          queue.RequeueClassRateLimit,
+			ResumeCloseout: true,
+			Session:        "sess-1",
+		}),
+	}}
+
+	// A fresh executor instance: the restart. Its closeoutPending map is
+	// cold — only the journal rung can route this re-claim.
+	restarted := &AgentExecutor{Bin: stub, CloseoutPrompt: "self-review"}
+	if err := restarted.Execute(WithFactTrail(context.Background(), trail), tk); err != nil {
+		t.Fatalf("resumed execute after restart: %v", err)
+	}
+
+	work, err := os.ReadFile(filepath.Join(repo, "work.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if lines := len(nonEmptyLines(string(work))); lines != 1 {
+		t.Fatalf("work turn ran %d times after the restart, want 1 (the journal rung must skip the paid work turn)", lines)
+	}
+
+	closeoutLog, err := os.ReadFile(filepath.Join(repo, "closeout.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if lines := len(nonEmptyLines(string(closeoutLog))); lines != 2 {
+		t.Fatalf("closeout ran %d times, want 2 (429 turn + restart-resumed turn)", lines)
+	}
+}
+
 // makeSessionLostStub writes the shared stand-in for the session-lost
 // tests: every invocation appends its argv (one element per line) and a
 // lone "---" separator line to argvLog. A run whose argv carries --session
