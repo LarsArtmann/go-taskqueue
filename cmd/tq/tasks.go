@@ -227,6 +227,7 @@ func cmdTasks(args []string) error {
 					Task:         t,
 					Provider:     requeueEvidence[t.ID.String()].Provider,
 					RequeueClass: requeueEvidence[t.ID.String()].Class,
+					Session:      requeueEvidence[t.ID.String()].Session,
 				}
 			}
 
@@ -269,12 +270,14 @@ func cmdTasks(args []string) error {
 
 // parkedTaskRow joins a task with its requeue-evidence provider and class
 // for the parked JSON surface; the embedded task keeps the wire shape
-// additive.
+// additive. Session is the crush session the parked attempt ran in — the
+// lineage the re-claim will resume (absent for parks that ran no agent).
 type parkedTaskRow struct {
 	task.Task
 
 	Provider     string `json:"provider,omitempty"`
 	RequeueClass string `json:"requeue_class,omitempty"`
+	Session      string `json:"session,omitempty"`
 }
 
 // printTaskList renders the list view: full IDs (they are the handle into
@@ -338,6 +341,13 @@ func printTaskListTo(
 		if requeueEvidence != nil && requeueEvidence[t.ID.String()].Class == queue.RequeueClassPreflight &&
 			strings.Contains(oneLine(t.LastError), "dirty tree") {
 			fmt.Fprintln(w, "       ↳ parked by a dirty tree — waits for the tree to clean; no attempt burn")
+		}
+
+		// The resume session renders on the text surface too: a parked row
+		// names the crush session its re-claim resumes, so the lineage the
+		// journal carries is visible without a `tq show --sessions` hop.
+		if session := requeueEvidence[t.ID.String()].Session; requeueEvidence != nil && session != "" {
+			fmt.Fprintf(w, "       ↳ resumes session %s\n", shortenSessionID(session))
 		}
 	}
 
