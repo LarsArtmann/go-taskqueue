@@ -134,6 +134,13 @@ func TestResumeHonorsRepoCrushModel(t *testing.T) {
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
+			// Isolate the sidecar rung from an inherited TQ_LOG_DIR (the
+			// pool exports one): every subtest here shares the zero task
+			// id, so a real log dir would let one subtest's success
+			// sidecar (its body carries the stub's Created-session line)
+			// feed the next subtest's session-retry ladder.
+			t.Setenv("TQ_LOG_DIR", t.TempDir())
+
 			dir := t.TempDir()
 			argvLog := filepath.Join(dir, "argv.log")
 
