@@ -1,6 +1,7 @@
 package executor
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"regexp"
@@ -134,17 +135,42 @@ func providerTag(output string) string {
 	return ""
 }
 
+// Reset-parse outcomes the calibration dataset records on rate-limit
+// rows (CalibrationRow.ResetParse): how the detection treated the
+// provider's reset time, so the wait-cap rules (maxRateLimitWait, the
+// default backoff) tune from data instead of by feel.
+const (
+	// ResetParsed: a provider reset timestamp was found and applied.
+	ResetParsed = "parsed"
+	// ResetCapped: a reset timestamp was found but lies beyond
+	// maxRateLimitWait — the wait was capped at the ceiling.
+	ResetCapped = "capped"
+	// ResetUnparsed: exhaustion with no usable reset timestamp (the
+	// default backoff, or a numeric retry-after hint stood in).
+	ResetUnparsed = "unparsed"
+)
+
 // DetectRateLimit scans agent output for provider exhaustion and returns
 // how long to wait before the next attempt. The delay is, in order of
 // trustworthiness: the provider's reset timestamp (+ grace), a numeric
 // retry-after hint (+ grace), then defaultRateLimitBackoff. now is
 // injectable for tests.
 func DetectRateLimit(output string, now time.Time) (time.Duration, bool) {
+	delay, ok, _ := DetectRateLimitOutcome(output, now)
+
+	return delay, ok
+}
+
+// DetectRateLimitOutcome is DetectRateLimit plus the reset-parse outcome
+// (ResetParsed / ResetCapped / ResetUnparsed; "" when the output is not a
+// rate limit at all) the calibration dataset records on rate-limit rows.
+func DetectRateLimitOutcome(output string, now time.Time) (delay time.Duration, ok bool, resetParse string) {
 	if !rateLimitRe.MatchString(output) {
-		return 0, false
+		return 0, false, ""
 	}
 
-	delay := defaultRateLimitBackoff
+	delay = defaultRateLimitBackoff
+	resetParse = ResetUnparsed
 
 	if m := resetAtRe.FindStringSubmatch(output); m != nil {
 		for _, layout := range resetAtLayouts {
@@ -155,10 +181,13 @@ func DetectRateLimit(output string, now time.Time) (time.Duration, bool) {
 				switch {
 				case reset.After(now.Add(maxRateLimitWait)):
 					delay = maxRateLimitWait
+					resetParse = ResetCapped
 				default:
 					if until := reset.Sub(now); until > 0 {
 						delay = until + rateLimitGrace
 					}
+
+					resetParse = ResetParsed
 				}
 
 				break
@@ -170,12 +199,7 @@ func DetectRateLimit(output string, now time.Time) (time.Duration, bool) {
 		}
 	}
 
-	return min(delay, maxRateLimitWait), true
-}
-
-// detectRateLimit is the production entry point (wall clock).
-func detectRateLimit(output string) (time.Duration, bool) {
-	return DetectRateLimit(output, time.Now())
+	return min(delay, maxRateLimitWait), true, resetParse
 }
 
 // armRateLimit records the soonest the provider is expected to accept
@@ -261,11 +285,16 @@ func (e *AgentExecutor) rateLimitWaitRepo(repoDir string) (time.Duration, bool) 
 // the arm when known (provider isolation per .crushrc); repo-less turns
 // fall back to the shared gate. nil means the failure is NOT a rate limit
 // and the caller's ordinary wrapping applies.
-func (e *AgentExecutor) rateLimitedTurn(stage string, repoDir string, runErr error, output string) error {
-	wait, ok := detectRateLimit(output)
+func (e *AgentExecutor) rateLimitedTurn(ctx context.Context, stage string, repoDir string, runErr error, output string) error {
+	wait, ok, resetParse := DetectRateLimitOutcome(output, time.Now())
 	if !ok {
 		return nil
 	}
+
+	// The calibration row for this park records HOW the reset time was
+	// parsed (parsed/capped/unparsed) — the wait-cap rules tune from the
+	// distribution, so every real detection stamps the sink.
+	SetResetParse(ctx, resetParse)
 
 	if repoDir != "" {
 		e.armRateLimitRepo(repoDir, wait)

@@ -10,6 +10,47 @@ import (
 	"github.com/larsartmann/go-taskqueue/internal/task"
 )
 
+// TestCalibrationRowCarriesRateLimitObservability pins the rate-limit
+// observability fields on the calibration dataset: an attempt whose run
+// hit the provider gate writes rows carrying the reset-parse outcome
+// (parsed/capped/unparsed) and — once the worker parks it — the requeue
+// class, so the wait-cap rules tune from data instead of by feel.
+func TestCalibrationRowCarriesRateLimitObservability(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("TQ_LOG_DIR", dir)
+
+	ctx, sink := NewSink(context.Background())
+	SetResetParse(ctx, ResetCapped)
+	sink.SetRequeueClass("rate-limit")
+
+	id := task.NewID()
+
+	recordCalibration(sink, "agent", id, nil, nil)
+	RecordCalibrationFailure("agent", id, nil, sink)
+
+	rows := readCalibrationRows(t, dir)
+	if len(rows) != 2 {
+		t.Fatalf("rows = %d, want 2", len(rows))
+	}
+
+	for _, row := range rows {
+		if row.ResetParse != ResetCapped || row.RequeueClass != "rate-limit" {
+			t.Fatalf("row %s rate-limit fields = %q/%q, want capped/rate-limit", row.Kind, row.ResetParse, row.RequeueClass)
+		}
+	}
+
+	raw, err := os.ReadFile(filepath.Join(dir, CalibrationDataset))
+	if err != nil {
+		t.Fatalf("read dataset: %v", err)
+	}
+
+	for line := range strings.SplitSeq(strings.TrimSpace(string(raw)), "\n") {
+		if !strings.Contains(line, `"reset_parse":"capped"`) || !strings.Contains(line, `"requeue_class":"rate-limit"`) {
+			t.Fatalf("row misses the rate-limit observability texts: %s", line)
+		}
+	}
+}
+
 // TestCalibrationRowCarriesResumeShape pins the resume shape on the
 // calibration dataset: when the attempt resumed a session that already
 // produced model output, both the completion row and the failure row

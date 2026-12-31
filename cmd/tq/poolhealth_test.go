@@ -83,6 +83,85 @@ func TestPoolHealthSkipStreakWarns(t *testing.T) {
 	if r.RequeuesByClass[queue.RequeueClassRateLimit] != 3 {
 		t.Fatalf("RequeuesByClass[rate-limit] = %d, want 3", r.RequeuesByClass[queue.RequeueClassRateLimit])
 	}
+
+	if r.RateLimitParks != 3 {
+		t.Fatalf("RateLimitParks = %d, want 3 (the rate-limit lane counts the same parks)", r.RateLimitParks)
+	}
+
+	var buf bytes.Buffer
+
+	printPoolHealthTo(&buf, report)
+
+	if !strings.Contains(buf.String(), "rateLimitParks=3 in window") {
+		t.Fatalf("human output misses the rate-limit lane line:\n%s", buf.String())
+	}
+}
+
+// TestPoolHealthRateLimitParksLane pins the lane's edges: gate-parked
+// siblings share the lane, other park classes stay out, and the lane
+// only counts the report window's parks.
+func TestPoolHealthRateLimitParksLane(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	store := journalAuditStore(t)
+
+	seed := func(project, class string) {
+		t.Helper()
+
+		enq, err := store.Enqueue(ctx, task.New{Project: project, Type: "sh", Payload: []byte(`"true"`)})
+		if err != nil {
+			t.Fatalf("Enqueue: %v", err)
+		}
+
+		claimed, claim, err := store.ClaimDue(ctx, "w1", time.Minute)
+		if err != nil {
+			t.Fatalf("ClaimDue: %v", err)
+		}
+
+		if claimed.ID != enq.ID {
+			t.Fatalf("claimed %s, want the seeded task %s", claimed.ID, enq.ID)
+		}
+
+		// A real delay parks the task so the next seed's ClaimDue cannot
+		// grab it.
+		if err := store.Requeue(ctx, claimed.ID, claim, "park", time.Hour, false, class, ""); err != nil {
+			t.Fatalf("Requeue: %v", err)
+		}
+	}
+
+	seed("gated", queue.RequeueClassRateLimitGate)
+	seed("gated", queue.RequeueClassRateLimit)
+	seed("gated", queue.RequeueClassBudget)
+
+	report, err := poolHealth(ctx, store, 24*time.Hour, time.Now(), 0)
+	if err != nil {
+		t.Fatalf("poolHealth: %v", err)
+	}
+
+	r := poolRepoByName(t, report, "gated")
+	if r.RateLimitParks != 2 {
+		t.Fatalf("RateLimitParks = %d, want 2 (gate + genuine parks share the lane, budget stays out)", r.RateLimitParks)
+	}
+
+	var buf bytes.Buffer
+
+	printPoolHealthTo(&buf, report)
+
+	if strings.Count(buf.String(), "rateLimitParks=") != 1 {
+		t.Fatalf("want exactly one rateLimitParks line:\n%s", buf.String())
+	}
+
+	// Out-of-window parks stay out of the count: a since in the future
+	// excludes every fact just written.
+	future, err := poolHealth(ctx, store, -time.Second, time.Now(), 0)
+	if err != nil {
+		t.Fatalf("poolHealth future since: %v", err)
+	}
+
+	if fr := poolRepoByName(t, future, "gated"); fr.RateLimitParks != 0 {
+		t.Fatalf("out-of-window RateLimitParks = %d, want 0", fr.RateLimitParks)
+	}
 }
 
 // TestPoolHealthDirtyTreeOwnLane pins the dirty-tree lane split: a long

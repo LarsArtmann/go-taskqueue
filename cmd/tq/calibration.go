@@ -17,8 +17,10 @@ import (
 // ($TQ_LOG_DIR/calibration.jsonl) so auto-dismiss/review rules tune from
 // data instead of by feel: rows per kind, the verdict-value distribution,
 // the review approve→commits-shipped cross-tab, and the attestation
-// refusal rates. Read-only; the dataset is the same one every paid run
-// appends to (best-effort by contract — no log dir, no rows).
+// refusal rates. --requeue-class slices the dataset to one park family
+// (e.g. rate-limit) so the wait-cap rules tune from the parked rows
+// alone. Read-only; the dataset is the same one every paid run appends
+// to (best-effort by contract — no log dir, no rows).
 func cmdCalibration(args []string) error {
 	fs := flag.NewFlagSet("calibration", flag.ExitOnError)
 	fs.SetOutput(io.Discard)
@@ -28,6 +30,11 @@ func cmdCalibration(args []string) error {
 		os.Getenv("TQ_LOG_DIR"),
 		"pool log dir holding calibration.jsonl (default $TQ_LOG_DIR)",
 	)
+	requeueClass := fs.String(
+		"requeue-class",
+		"",
+		"only count rows parked under this requeue class (rate-limit, rate-limit-gate; rows predating the field match by their provider-window failure class)",
+	)
 	asJSON := fs.Bool("json", false, "emit the summary as JSON instead of the human table")
 
 	if err := fs.Parse(args); err != nil {
@@ -35,7 +42,7 @@ func cmdCalibration(args []string) error {
 	}
 
 	if fs.NArg() != 0 {
-		return errors.New("usage: tq calibration [--log-dir DIR] [--json]")
+		return errors.New("usage: tq calibration [--log-dir DIR] [--requeue-class CLASS] [--json]")
 	}
 
 	if *logDir == "" {
@@ -46,7 +53,7 @@ func cmdCalibration(args []string) error {
 
 	path := filepath.Join(*logDir, executor.CalibrationDataset)
 
-	summary, err := executor.SummarizeCalibration(path)
+	summary, err := executor.SummarizeCalibrationFiltered(path, *requeueClass)
 	if err != nil {
 		return err
 	}
@@ -63,6 +70,10 @@ func cmdCalibration(args []string) error {
 	}
 
 	fmt.Printf("dataset: %s\nrows: %d", summary.Path, summary.Rows)
+
+	if *requeueClass != "" {
+		fmt.Printf(" (requeue-class filter: %s)", *requeueClass)
+	}
 
 	if summary.Malformed > 0 {
 		fmt.Printf(" (malformed lines skipped: %d)", summary.Malformed)
@@ -94,6 +105,23 @@ func cmdCalibration(args []string) error {
 			fmt.Printf("  approve → commits shipped: %d/%d (%.0f%%)\n",
 				st.ApproveWithCommits, st.ApproveRows,
 				100*float64(st.ApproveWithCommits)/float64(st.ApproveRows))
+		}
+
+		if len(st.ResetParses) > 0 {
+			parses := make([]string, 0, len(st.ResetParses))
+			for p := range st.ResetParses {
+				parses = append(parses, p)
+			}
+
+			sort.Strings(parses)
+
+			fmt.Printf("  reset parse:")
+
+			for _, p := range parses {
+				fmt.Printf(" %s=%d", p, st.ResetParses[p])
+			}
+
+			fmt.Println()
 		}
 
 		fmt.Printf("  attested ok: %d", st.AttestedOK)

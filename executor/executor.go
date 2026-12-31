@@ -70,9 +70,10 @@ type (
 )
 
 var (
-	RecordCalibrationFailure = internalexecutor.RecordCalibrationFailure
-	SummarizeCalibration     = internalexecutor.SummarizeCalibration
-	TrimCalibrationDataset   = internalexecutor.TrimCalibrationDataset
+	RecordCalibrationFailure     = internalexecutor.RecordCalibrationFailure
+	SummarizeCalibration         = internalexecutor.SummarizeCalibration
+	SummarizeCalibrationFiltered = internalexecutor.SummarizeCalibrationFiltered
+	TrimCalibrationDataset       = internalexecutor.TrimCalibrationDataset
 )
 
 // CalibrationMaxBytes is the retention cap for calibration.jsonl (the
@@ -82,7 +83,17 @@ const CalibrationMaxBytes = internalexecutor.CalibrationMaxBytes
 
 // CalibrationDataset is the JSONL file name of the dataset under the
 // pool's log dir (one row per line; absent without a log dir).
-const CalibrationDataset = internalexecutor.CalibrationDataset
+const (
+	CalibrationDataset = internalexecutor.CalibrationDataset
+
+	// Reset-parse outcomes the calibration rows record on rate-limit
+	// attempts (CalibrationRow.ResetParse): the provider reset timestamp
+	// was parsed and applied, found but capped at the wait ceiling, or
+	// absent/unusable — the distribution the wait-cap rules tune from.
+	ResetParsed   = internalexecutor.ResetParsed
+	ResetCapped   = internalexecutor.ResetCapped
+	ResetUnparsed = internalexecutor.ResetUnparsed
+)
 
 var (
 	LastFailureEvidence          = internalexecutor.LastFailureEvidence
@@ -292,6 +303,7 @@ var (
 	AgentVersion               = internalexecutor.AgentVersion
 	CommandFromPayload         = internalexecutor.CommandFromPayload
 	DetectRateLimit            = internalexecutor.DetectRateLimit
+	DetectRateLimitOutcome     = internalexecutor.DetectRateLimitOutcome
 	DetectVerify               = internalexecutor.DetectVerify
 	Excerpt                    = internalexecutor.Excerpt
 	ExtractSessionID           = internalexecutor.ExtractSessionID
@@ -310,6 +322,7 @@ var (
 	SetResultDetail            = internalexecutor.SetResultDetail
 	SetSession                 = internalexecutor.SetSession
 	SetSessionResume           = internalexecutor.SetSessionResume
+	SetResetParse              = internalexecutor.SetResetParse
 	WithFactTrail              = internalexecutor.WithFactTrail
 	FactTrailFrom              = internalexecutor.FactTrailFrom
 	LastSessionFromTrail       = internalexecutor.LastSessionFromTrail

@@ -113,6 +113,76 @@ func TestSummarizeCalibrationMissingFile(t *testing.T) {
 	}
 }
 
+// TestSummarizeCalibrationRateLimitObservability pins the reader half of
+// the rate-limit observability row: the ResetParses distribution sums
+// only rows that carry one, and the --requeue-class filter slices the
+// dataset to the park family — exact on rows that carry requeue_class,
+// provider-window fallback on legacy rows that predate the field.
+func TestSummarizeCalibrationRateLimitObservability(t *testing.T) {
+	dataset := strings.Join([]string{
+		// rate-limit row: reset parsed.
+		`{"task_id":"t1","kind":"agent","at":1,"failure":{"stage":"agent","class":"provider-window"},"reset_parse":"parsed","requeue_class":"rate-limit"}`,
+		// gate-parked sibling: capped.
+		`{"task_id":"t2","kind":"agent","at":2,"failure":{"stage":"agent","class":"provider-window"},"reset_parse":"capped","requeue_class":"rate-limit-gate"}`,
+		// rate-limit row without a timestamp: unparsed.
+		`{"task_id":"t3","kind":"agent","at":3,"failure":{"stage":"agent","class":"provider-window"},"reset_parse":"unparsed","requeue_class":"rate-limit"}`,
+		// completion row: no rate-limit fields at all.
+		`{"task_id":"t4","kind":"agent","at":4,"commit_count":1}`,
+		// failure of another family.
+		`{"task_id":"t5","kind":"agent","at":5,"failure":{"stage":"verify","class":"environment"}}`,
+		// LEGACY rate-limit row: predates both fields, class only.
+		`{"task_id":"t6","kind":"agent","at":6,"failure":{"stage":"agent","class":"provider-window"}}`,
+	}, "\n") + "\n"
+
+	path := filepath.Join(t.TempDir(), CalibrationDataset)
+	if err := os.WriteFile(path, []byte(dataset), 0o600); err != nil {
+		t.Fatalf("write dataset: %v", err)
+	}
+
+	all, err := SummarizeCalibration(path)
+	if err != nil {
+		t.Fatalf("SummarizeCalibration: %v", err)
+	}
+
+	if all.Rows != 6 {
+		t.Fatalf("Rows=%d, want 6", all.Rows)
+	}
+
+	parses := all.ByKind[0].ResetParses
+	if parses[ResetParsed] != 1 || parses[ResetCapped] != 1 || parses[ResetUnparsed] != 1 {
+		t.Fatalf("ResetParses=%+v, want one parsed/capped/unparsed each", parses)
+	}
+
+	for _, want := range []struct {
+		class    string
+		wantRows int
+	}{
+		// rate-limit: t1, t3 + legacy t6 (the provider-window fallback).
+		{class: "rate-limit", wantRows: 3},
+		// rate-limit-gate: t2 + legacy t6.
+		{class: "rate-limit-gate", wantRows: 2},
+		// the failure-taxonomy spelling matches only the LEGACY rows:
+		// rows carrying requeue_class match their exact class alone.
+		{class: "provider-window", wantRows: 1},
+		{class: "budget", wantRows: 0},
+	} {
+		t.Run("filter="+want.class, func(t *testing.T) {
+			got, err := SummarizeCalibrationFiltered(path, want.class)
+			if err != nil {
+				t.Fatalf("SummarizeCalibrationFiltered: %v", err)
+			}
+
+			if got.Rows != want.wantRows {
+				t.Fatalf("Rows=%d, want %d", got.Rows, want.wantRows)
+			}
+
+			if want.wantRows > 0 && len(got.ByKind[0].ResetParses) == 0 && want.class != "provider-window" {
+				t.Fatal("filtered summary lost the ResetParses distribution")
+			}
+		})
+	}
+}
+
 func TestTrimCalibrationDataset(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, CalibrationDataset)

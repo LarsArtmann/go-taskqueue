@@ -1107,7 +1107,7 @@ func (e *AgentExecutor) runAgentTurn(
 		// requeue-able class instead of a plain failure, so the worker
 		// parks the task until the provider resets WITHOUT burning an
 		// attempt. Detection also arms the gate for sibling runs.
-		if rl := e.rateLimitedTurn("agent run", repoDir, err, buf.String()); rl != nil {
+		if rl := e.rateLimitedTurn(ctx, "agent run", repoDir, err, buf.String()); rl != nil {
 			return finish(buf.String(), rl)
 		}
 
@@ -1409,7 +1409,7 @@ func (e *AgentExecutor) runCloseoutTurn(
 		return &CloseoutSessionLostError{Session: session}
 	}
 
-	if rl := e.rateLimitedTurn("agent closeout", repoDir, err, buf.String()); rl != nil {
+	if rl := e.rateLimitedTurn(ctx, "agent closeout", repoDir, err, buf.String()); rl != nil {
 		// The work turn SUCCEEDED and its session is alive: on re-claim,
 		// resume at closeout instead of paying for the work turn twice
 		// (13:29 report f15). The flag rides the error so the worker pins

@@ -1,6 +1,7 @@
 package executor
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -159,6 +160,71 @@ func TestDetectRateLimit(t *testing.T) {
 	}
 }
 
+// TestDetectRateLimitOutcome pins the reset-parse column the calibration
+// dataset records on rate-limit rows (CalibrationRow.ResetParse): a
+// usable reset timestamp is parsed, one beyond the wait cap is capped,
+// exhaustion without a timestamp (default backoff or retry-after hint)
+// is unparsed, and non-rate-limit output carries no outcome at all.
+func TestDetectRateLimitOutcome(t *testing.T) {
+	now := time.Date(2026, 9, 11, 12, 0, 0, 0, time.Local)
+
+	tests := []struct {
+		name      string
+		output    string
+		wantOK    bool
+		wantParse string
+	}{
+		{
+			name:      "reset timestamp within cap is parsed",
+			output:    `status_code=429 message="Usage limit reached. Your limit will reset at ` + now.Add(2*time.Hour).Format("2006-01-02 15:04:05") + `"`,
+			wantOK:    true,
+			wantParse: ResetParsed,
+		},
+		{
+			name:      "reset timestamp beyond the cap is capped",
+			output:    "status_code=429 usage limit reached; resets at " + now.Add(24*time.Hour).Format("2006-01-02 15:04:05"),
+			wantOK:    true,
+			wantParse: ResetCapped,
+		},
+		{
+			name:      "no reset timestamp is unparsed",
+			output:    `WARN Provider request failed status_code=429 message="Rate limit reached for requests"`,
+			wantOK:    true,
+			wantParse: ResetUnparsed,
+		},
+		{
+			name:      "numeric retry-after hint is unparsed (no timestamp)",
+			output:    "ERROR 429 too many requests retry_after=120",
+			wantOK:    true,
+			wantParse: ResetUnparsed,
+		},
+		{
+			name:      "reset-shaped text no layout parses stays unparsed",
+			output:    "status_code=429 rate limit, resets at 9999-99-99 99:99:99",
+			wantOK:    true,
+			wantParse: ResetUnparsed,
+		},
+		{
+			name:   "plain failure carries no outcome",
+			output: "agent run failed: exit status 1: fatal: not a git repository",
+			wantOK: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, ok, parse := DetectRateLimitOutcome(tt.output, now)
+			if ok != tt.wantOK {
+				t.Fatalf("ok = %v, want %v", ok, tt.wantOK)
+			}
+
+			if parse != tt.wantParse {
+				t.Fatalf("reset parse = %q, want %q", parse, tt.wantParse)
+			}
+		})
+	}
+}
+
 // FuzzDetectRateLimit hammers the untrusted-output regexes (same treatment
 // as FuzzParseRepo): no panics, no negative delays, no unbounded waits.
 // Seed corpus: the real provider failure logs from the 2026-09-11 incident.
@@ -284,7 +350,7 @@ func TestRateLimitGateRepoIsolation(t *testing.T) {
 func TestRateLimitedTurnArmsRepoGate(t *testing.T) {
 	e := &AgentExecutor{}
 
-	rl := e.rateLimitedTurn("agent run", "/srv/zai", errors.New("exit 1"),
+	rl := e.rateLimitedTurn(context.Background(), "agent run", "/srv/zai", errors.New("exit 1"),
 		`status_code=429 message="Usage limit reached. Your limit will reset at 2099-01-01 00:00:00"`)
 	if rl == nil {
 		t.Fatal("expected a *RateLimitError")
@@ -307,7 +373,7 @@ func TestRateLimitedTurnArmsRepoGate(t *testing.T) {
 func TestRateLimitedTurnCarriesProviderTag(t *testing.T) {
 	e := &AgentExecutor{}
 
-	rl := e.rateLimitedTurn("agent run", "/srv/zai", errors.New("exit 1"),
+	rl := e.rateLimitedTurn(context.Background(), "agent run", "/srv/zai", errors.New("exit 1"),
 		`INFO ModelProvider called provider=zai model=glm-5.3-flash
 WARN Provider request failed status_code=429 message="Usage limit reached"`)
 	if rl == nil {
@@ -328,6 +394,7 @@ WARN Provider request failed status_code=429 message="Usage limit reached"`)
 	}
 
 	if tagged := e.rateLimitedTurn(
+		context.Background(),
 		"agent run",
 		"",
 		errors.New("exit 1"),

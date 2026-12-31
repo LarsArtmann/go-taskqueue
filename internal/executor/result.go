@@ -194,6 +194,15 @@ type Sink struct {
 	// from data, so every row must know how its attempt was shaped.
 	resumedSession  bool
 	priorFirstToken string
+
+	// Rate-limit observability of the current attempt, for the calibration
+	// dataset: how the detection parsed the provider's reset time (the
+	// wait-cap rules tune from that distribution) and which requeue class
+	// the worker parked the attempt under (the row joins the journal
+	// taxonomy). Both stay empty on attempts that never hit the provider
+	// gate.
+	resetParse   string
+	requeueClass string
 }
 
 // NewSink returns a context carrying the sink and the sink itself.
@@ -322,6 +331,46 @@ func (s *Sink) PriorFirstToken() string {
 	defer s.mu.Unlock()
 
 	return s.priorFirstToken
+}
+
+// SetResetParse records how the attempt's rate-limit detection treated
+// the provider's reset time (executor.ResetParsed / ResetCapped /
+// ResetUnparsed), so the calibration dataset can tune the wait-cap rules
+// from the distribution. A no-op without a sink.
+func SetResetParse(ctx context.Context, outcome string) {
+	if sink, ok := ctx.Value(sinkKey{}).(*Sink); ok {
+		sink.mu.Lock()
+		sink.resetParse = outcome
+		sink.mu.Unlock()
+	}
+}
+
+// ResetParse reports the attempt's rate-limit reset-parse outcome, or ""
+// when the attempt never hit the provider gate.
+func (s *Sink) ResetParse() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.resetParse
+}
+
+// SetRequeueClass records the requeue-fact class the worker parked this
+// attempt under (the queue.RequeueClass* spellings), so the calibration
+// row joins the journal taxonomy. The worker is the only writer: only it
+// sees the final error wrapper chain that picks the class.
+func (s *Sink) SetRequeueClass(class string) {
+	s.mu.Lock()
+	s.requeueClass = class
+	s.mu.Unlock()
+}
+
+// RequeueClass reports the requeue class the worker recorded, or "" when
+// the attempt was never parked under a dedicated class.
+func (s *Sink) RequeueClass() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.requeueClass
 }
 
 // SetVerifyFailureEvidence attaches verify-gate forensics with the death

@@ -83,7 +83,16 @@ type RepoHealth struct {
 	// their OWN lane (split from SkipStreak 2026-10-31): foreign dirt
 	// waiting for the tree to clean is not environment sickness, so it
 	// must not hold the env-skip streak at WARN forever.
-	DirtyTreeStreak int        `json:"dirtyTreeStreak,omitempty"`
+	DirtyTreeStreak int `json:"dirtyTreeStreak,omitempty"`
+	// RateLimitParks counts the window's rate-limit parks for the repo
+	// (requeue classes rate-limit + rate-limit-gate): provider exhaustion
+	// requeues WITHOUT attempt burn, parked until the provider window
+	// resets. RequeuesByClass already carries the split; this lane exists
+	// so scripts and operators read one number for "how much of this
+	// repo's skip streak is provider windows" — the parks still count
+	// into SkipStreak (a stalled provider IS a stalled loop, the streak's
+	// own WARN applies), this adds the per-repo per-window magnitude.
+	RateLimitParks  int        `json:"rateLimitParks,omitempty"`
 	DLQBackoffUntil *time.Time `json:"dlqBackoffUntil,omitempty"`
 	LastHarvest     *time.Time `json:"lastHarvest,omitempty"`
 	LastActivity    *time.Time `json:"lastActivity,omitempty"`
@@ -359,6 +368,10 @@ func poolHealthFrom(
 				}
 
 				r.RequeuesByClass[class]++
+
+				if class == queue.RequeueClassRateLimit || class == queue.RequeueClassRateLimitGate {
+					r.RateLimitParks++
+				}
 			}
 
 			if poolSkipClasses[class] {
@@ -685,6 +698,10 @@ func printPoolHealthTo(w io.Writer, report PoolHealthReport) {
 
 		if r.DirtyTreeStreak > 0 {
 			fmt.Fprintf(w, "       ↳ dirtyTreeStreak=%d (own lane; no attempt burn)\n", r.DirtyTreeStreak)
+		}
+
+		if r.RateLimitParks > 0 {
+			fmt.Fprintf(w, "       ↳ rateLimitParks=%d in window (provider exhaustion parks; no attempt burn)\n", r.RateLimitParks)
 		}
 
 		for _, warn := range r.Warnings {

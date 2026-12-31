@@ -952,16 +952,17 @@ func (p *Pool) execute(ctx context.Context, t task.Task, claim queue.Claim) {
 		// The paid turn still happened — record its failure row so the
 		// calibration dataset counts 429-parked attempts, not only
 		// completions and burns (the evidence is typically empty: the
-		// provider refused before any output worth tailing).
-		judgedFailureEvidence(t, sink, rl.Cause)
-
-		// A sibling gate refusal (the executor's in-process gate refused
-		// before any run) rides its own class so the journal counts
-		// gate-parked siblings separately from genuine 429s (02-28 §e2).
+		// provider refused before any output worth tailing). The row also
+		// joins the journal taxonomy (the requeue class) and carries the
+		// executor's reset-parse outcome, so the wait-cap rules tune from
+		// data.
 		class := queue.RequeueClassRateLimit
 		if rl.FastRefused {
 			class = queue.RequeueClassRateLimitGate
 		}
+
+		sink.SetRequeueClass(string(class))
+		judgedFailureEvidence(t, sink, rl.Cause)
 
 		if err := p.persistOutcome(terminalCtx, t.ID, func(c context.Context) error {
 			return p.store.Requeue(c, t.ID, claim, rl.Error(), delay, rl.ResumeCloseout, class, rl.Provider)

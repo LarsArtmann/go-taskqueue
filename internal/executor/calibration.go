@@ -78,6 +78,19 @@ type CalibrationRow struct {
 	// read. OPTIONAL: absent when the ladder found no previous session (a
 	// first attempt) and on rows that predate the field.
 	PriorFirstToken string `json:"prior_first_token,omitempty"`
+	// ResetParse records how the attempt's rate-limit detection treated
+	// the provider's reset time: ResetParsed / ResetCapped /
+	// ResetUnparsed — the wait-cap rules (maxRateLimitWait, the default
+	// backoff) tune from this distribution. OPTIONAL: absent on rows that
+	// never hit the provider gate and on rows predating the field.
+	ResetParse string `json:"reset_parse,omitempty"`
+	// RequeueClass is the requeue-fact class the worker parked the attempt
+	// under (the queue.RequeueClass* spellings, e.g. "rate-limit" for a
+	// genuine provider refusal, "rate-limit-gate" for a sibling fast
+	// refusal). OPTIONAL: absent on completion rows, on failure rows
+	// whose class taxonomy is already carried by Failure.Class, and on
+	// rows predating the field.
+	RequeueClass string `json:"requeue_class,omitempty"`
 }
 
 // RecordCalibrationFailure appends ONE verdict-less calibration row for a
@@ -113,6 +126,8 @@ func RecordCalibrationFailure(kind string, id task.ID, evidence *FailureEvidence
 		Failure:         evidence,
 		ResumedSession:  resumed,
 		PriorFirstToken: priorFirstToken,
+		ResetParse:      sinkResetParse(sink),
+		RequeueClass:    sinkRequeueClass(sink),
 	})
 	if err != nil {
 		return
@@ -126,6 +141,24 @@ func RecordCalibrationFailure(kind string, id task.ID, evidence *FailureEvidence
 	defer func() { _ = f.Close() }()
 
 	_, _ = f.Write(append(b, '\n'))
+}
+
+// sinkResetParse reads the sink's reset-parse outcome; "" when nil.
+func sinkResetParse(sink *Sink) string {
+	if sink == nil {
+		return ""
+	}
+
+	return sink.ResetParse()
+}
+
+// sinkRequeueClass reads the sink's requeue class; "" when nil.
+func sinkRequeueClass(sink *Sink) string {
+	if sink == nil {
+		return ""
+	}
+
+	return sink.RequeueClass()
 }
 
 // calibrationDetail mirrors the shared subset of the registered result
@@ -190,6 +223,8 @@ func recordCalibration(sink *Sink, kind string, id task.ID, verdict, detail json
 		SessionPromptTokens: d.SessionPromptTokens,
 		SessionCompletion:   d.SessionCompletionTokens,
 		PreflightDone:       d.PreflightDone,
+		ResetParse:          sinkResetParse(sink),
+		RequeueClass:        sinkRequeueClass(sink),
 	}
 
 	if sink != nil {

@@ -38,6 +38,10 @@ type CalibrationKindStats struct {
 	// from the row is "(no-receipt)"); the receipt-refusal rate the
 	// tuning rules watch.
 	AttestationRefusals map[string]int
+	// ResetParses groups the reset-parse outcomes of the rows that carry
+	// one (the rate-limit family): parsed / capped / unparsed — the
+	// distribution the wait-cap rules tune from.
+	ResetParses map[string]int
 	// TotalCostUSD sums the session cost of the rows (0 tolerated).
 	TotalCostUSD float64
 }
@@ -59,6 +63,42 @@ type CalibrationSummary struct {
 // rolls it up per executor kind. A missing file is an error — the caller
 // (tq calibration) points at the pool's log dir explicitly.
 func SummarizeCalibration(path string) (CalibrationSummary, error) {
+	return summarizeCalibration(path, "")
+}
+
+// SummarizeCalibrationFiltered is SummarizeCalibration restricted to rows
+// parked under requeueClass (the queue.RequeueClass* spellings; empty =
+// no filter) — the rate-limit wait-cap rules tune from
+// --requeue-class rate-limit slices of the dataset.
+func SummarizeCalibrationFiltered(path, requeueClass string) (CalibrationSummary, error) {
+	return summarizeCalibration(path, requeueClass)
+}
+
+// rowMatchesRequeueClass reports whether a row belongs to the requeue
+// class a --requeue-class filter names. A row's own requeue_class matches
+// exactly; rows predating the field fall back to their failure class —
+// the rate-limit family ("rate-limit", "rate-limit-gate" and the
+// failure-taxonomy spelling "provider-window") is one fact family in the
+// legacy rows, so a provider-window failure matches all three queries.
+func rowMatchesRequeueClass(row CalibrationRow, class string) bool {
+	if class == "" {
+		return true
+	}
+
+	if row.RequeueClass != "" {
+		return row.RequeueClass == class
+	}
+
+	switch class {
+	case "rate-limit", "rate-limit-gate", string(FailureClassProviderWindow):
+		return row.Failure != nil && row.Failure.Class == string(FailureClassProviderWindow)
+	default:
+		return false
+	}
+}
+
+// summarizeCalibration is the shared scan behind both entry points.
+func summarizeCalibration(path, requeueClass string) (CalibrationSummary, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return CalibrationSummary{}, fmt.Errorf("open calibration dataset: %w", err)
@@ -84,6 +124,10 @@ func SummarizeCalibration(path string) (CalibrationSummary, error) {
 			continue
 		}
 
+		if !rowMatchesRequeueClass(row, requeueClass) {
+			continue
+		}
+
 		summary.Rows++
 
 		st := kinds[row.Kind]
@@ -106,6 +150,14 @@ func SummarizeCalibration(path string) (CalibrationSummary, error) {
 			}
 
 			st.Failures[class]++
+		}
+
+		if row.ResetParse != "" {
+			if st.ResetParses == nil {
+				st.ResetParses = map[string]int{}
+			}
+
+			st.ResetParses[row.ResetParse]++
 		}
 
 		if len(row.Verdict) > 0 {
