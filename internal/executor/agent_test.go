@@ -1812,6 +1812,92 @@ func TestCloseoutSessionLostSkipsCloseout(t *testing.T) {
 	}
 }
 
+// TestCloseoutTurnNeverOverlapsWorkTurn pins the one-process-per-session
+// invariant at the closeout seam (research note 2026-12-13, L1: local-mode
+// `crush run` has no session lock — two processes on one session
+// interleave the stored transcript, each sees the other's open tool call
+// as orphaned, and each can print the other's reply). The close-out turn
+// resumes the work turn's session, so the executor must never start it
+// before the work turn's process is done: the stub's first (work) turn
+// sleeps and records start/end seconds, and the close-out's start may not
+// precede the work turn's end.
+func TestCloseoutTurnNeverOverlapsWorkTurn(t *testing.T) {
+	t.Setenv("TQ_LOG_DIR", t.TempDir())
+
+	turnsLog := filepath.Join(t.TempDir(), "turns.log")
+
+	script := `#!/bin/sh
+log="` + turnsLog + `"
+echo "start $(date +%s)" >> "$log"
+case " $* " in
+	*--session*) ;;
+	*) sleep 2 ;;
+esac
+echo "Created session for non-interactive run session_id=sess-order"
+echo "end $(date +%s)" >> "$log"
+exit 0
+`
+	bin := filepath.Join(t.TempDir(), "order-agent")
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatalf("write stub: %v", err)
+	}
+
+	repo := t.TempDir()
+	if err := os.WriteFile(filepath.Join(repo, ".crushrc"), []byte("permissions allow view\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	e := &AgentExecutor{Bin: bin, CloseoutPrompt: "close out task {{TASK_ID}}"}
+	tk := agentTaskT(t, AgentPayload{Repo: repo, Prompt: "do the work"})
+	tk.ID = task.ID("000001a0closeoutorder000001")
+
+	if err := e.Execute(context.Background(), tk); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	raw, err := os.ReadFile(turnsLog)
+	if err != nil {
+		t.Fatalf("read turns log: %v", err)
+	}
+
+	var starts, ends []int
+
+	for line := range strings.SplitSeq(string(raw), "\n") {
+		prefix, sec, found := strings.Cut(line, " ")
+		if !found {
+			continue
+		}
+
+		n, perr := strconv.Atoi(strings.TrimSpace(sec))
+		if perr != nil {
+			t.Fatalf("turns log line %q: %v", line, perr)
+		}
+
+		switch prefix {
+		case "start":
+			starts = append(starts, n)
+		case "end":
+			ends = append(ends, n)
+		}
+	}
+
+	if len(starts) != 2 || len(ends) != 2 {
+		t.Fatalf("want 2 start + 2 end lines, got %d/%d:\n%s", len(starts), len(ends), raw)
+	}
+
+	if ends[0]-starts[0] < 1 {
+		t.Fatalf("work turn slept too briefly to pin anything: start=%d end=%d", starts[0], ends[0])
+	}
+
+	if starts[1] < ends[0] {
+		t.Fatalf(
+			"closeout started (%d) before the work turn ended (%d): two processes on one session — the L1 transcript-interleave class",
+			starts[1],
+			ends[0],
+		)
+	}
+}
+
 // TestSessionLostResumedCloseoutSkipsCloseout pins the RESUMED close-out
 // degrade: a parked close-out whose session crush no longer has logs the
 // skip and completes the attempt instead of failing it, and the paid work

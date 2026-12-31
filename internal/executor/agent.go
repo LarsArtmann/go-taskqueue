@@ -691,6 +691,17 @@ const sessionTrailLimit = 16
 // verbose Created/Continuing marker, a "session:" line the agent itself
 // printed) are only the fallback for a sidecar that carries no trailer,
 // and a lost session's id is never re-pinned out of prose.
+//
+// One-process-per-session invariant (research note 2026-12-13, L1): local
+// mode `crush run` has NO session lock — two processes on one session run
+// concurrently, interleave the stored transcript, and each can print the
+// other's reply (the second sees the first's open tool call as orphaned).
+// tq keeps the invariant structurally, which is what makes resuming the
+// session below safe: the work turn and its close-out run sequentially on
+// one goroutine (pinned by TestCloseoutTurnNeverOverlapsWorkTurn), a park
+// re-claims the task LATER (never alongside the dead attempt), the lease
+// TTL keeps two workers off one task, and per-repo exclusivity — when
+// armed — keeps sibling tasks of the same repo off the same session.
 func retrySession(ctx context.Context, t task.Task) string {
 	if t.Attempts > 1 {
 		return "" // fresh: the session had two burned chances — it is the prime suspect
