@@ -83,7 +83,7 @@ Verified-and-routed or already-owned (NOT re-minted; the owner row is named):
 5. Writer-hunt row (minted by 14-29): **new bisect seeds from this run** — re-plants at 723f0896 (2026-12-12 14:40, +6 lines, 7 minutes after the deletion) and 1377df90 (2026-12-13 21:08, +3 lines); both footer-less daemon sweeps, both within `cmd/tq/go.work.sum` only.
 6. Thief-detection cure (row 2235): six theft-class events this window (§d3); the wrapper ruling (row owner §g3 of the 14-10 report) remains the only blocker.
 7. 2026-12 digest ritual (minted row): owns the ANNOTATE+ARCHIVE sweep; this run added the two missing index rows and fixed the stale SKELETON tail on the 12-46 row but did NOT sweep the corpus (scope discipline, cited here).
-8. cqrs-lint pin bump + quiet repro (gated row 2336-area): #206 fixed on master; re-derive the TAG state at execution time (this run's tag query was inconclusive — only watermill/* surfaced in the first page).
+8. cqrs-lint pin bump + quiet repro (gated row 2336-area): #206 fixed on master; re-derive the TAG state at execution time (this run's tag query was inconclusive — only watermill/* surfaced in the first page) <!-- fresh:skip: owned by the gated cqrs-lint bump row (12-28 report §f23/§f24); report-only re-derivation note -->
 9. F004 early-retire + adapter wiring (gated row): premise met (adapter shipped on master, untagged); the wiring row's BLOCKED suffix needs the tag-or-pseudo-version decision — owner call folded into the row's next dispatch.
 10. The 12-28 report's minted rows 25-29 (cardinality comment, F004 reason cite #205, AGENTS known-issue bullet + twin reset, /tmp evidence archive, cqrs-lint regression smoke): all still open; row 25's premise changed (§e6) — re-derive before executing.
 11. The 14-00 report's minted rows (buildflow cache staleness upstream filing, cache-line receipt convention, buildflow binary rebuild, waiver re-litigation deadline walk 2027-05-31, buildflow disk reclaim): all still open, none touched this window.
@@ -93,7 +93,7 @@ Verified-and-routed or already-owned (NOT re-minted; the owner row is named):
 15. `tq tasks --parked`/webui timeline session renders beyond the CLI surface (routed arrows in the 12-15 report's §f items 1-3): the CLI half landed (§a7); the webui timeline half is unverified this run — belongs to the retro-closeout's §b honesty, not a new row.
 16. Full ci-local battery at a quiet HEAD (soak rows 151/276/352 own it): unchanged, still owed — every window verification was scoped.
 17. Ruling-batch rows 6-10 execution (task a2cac60c commits landed; the task itself still PENDING): claim/complete per §c1; the rows' ticks ride its (missing) closeout — same cure as item 1.
-18. Upstream #206 verification on the tq side: once a tag carries the fix, run the 2×2 repro against the fixed build to confirm the subdir policy gate is quiet (gated row; the 12-28 report's §f24 shape).
+18. Upstream #206 verification on the tq side: once a tag carries the fix, run the 2×2 repro against the fixed build to confirm the subdir policy gate is quiet (gated row; the 12-28 report's §f24 shape) <!-- fresh:skip: same gated row owns the repro; nothing new to harvest -->
 
 Report-only observations (no row — covered, stale, or cosmetic):
 
