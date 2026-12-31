@@ -96,8 +96,10 @@ resolve_cite() {
 	[ -n "${tracked_index:-}" ] && [ -f "$tracked_index" ] || return 1
 	local hits
 	hits=$(grep -cE "(^|/)${p//./\\.}$" "$tracked_index" || true)
-	[ "${hits:-0}" = 1 ] || return 1
-	grep -E "(^|/)${p//./\\.}$" "$tracked_index"
+	case "${hits:-0}" in
+	1) grep -E "(^|/)${p//./\\.}$" "$tracked_index" ;;
+	*) [ "${hits:-0}" -gt 1 ] && printf 'AMBIGUOUS' ;;
+	esac
 }
 
 # foreign_path <path>: rc=0 when the cited path is not ours to judge.
@@ -167,6 +169,13 @@ run_gate() {
 				*/*) resolved=$(resolve_cite "$path" || true) ;;
 				*) resolved="" ;;
 				esac
+				if [ "$resolved" = "AMBIGUOUS" ]; then
+					# Two+ tracked files share the cited suffix: judging it would
+					# be guessing which one the author meant — the resolve_cite
+					# docstring contract is SKIP, never a MISSING FILE finding
+					# (a facade twin of an internal file is the live case).
+					continue
+				fi
 				if [ -z "$resolved" ]; then
 					# Unresolvable: a path-shaped cite that matches no tracked
 					# file is either a rename or a deletion.
@@ -281,6 +290,19 @@ EOF
 see github.com/larsartmann/go-cqrs-lite/metaengine/v4/observability.go:22
 EOF
 
+	# pins: ambiguous-branch — two tracked files share the cited suffix, so
+	# judging would be guessing; the cite is skipped, not MISSING FILE (rc=0)
+	mkdir -p "$tmp/lib/pkg"
+	cat >"$tmp/pkg/dup.go" <<'EOF'
+package pkg
+EOF
+	cat >"$tmp/lib/pkg/dup.go" <<'EOF'
+package pkg
+EOF
+	cat >"$tmp/docs/ambiguous.md" <<'EOF'
+see pkg/dup.go:1
+EOF
+
 	cd "$tmp" || exit 1
 
 	baseline="$tmp/base.txt"
@@ -340,6 +362,19 @@ EOF
 		exit 1
 	}
 
+	# ambiguous branch: two tracked files share the suffix — the docstring
+	# contract says skip, not MISSING FILE.
+	files=(docs/ambiguous.md)
+	out=$(run_gate) && rc=0 || rc=$?
+	[ "$rc" = 0 ] || {
+		echo "cite-drift self-test FAIL: ambiguous suffix judged rc=$rc out: $out"
+		exit 1
+	}
+	grep -q 'cite-drift summary: 0 new, 0 baselined, 1 file(s) scanned' <<<"$out" || {
+		echo "cite-drift self-test FAIL: ambiguous summary shape drifted: $out"
+		exit 1
+	}
+
 	# baseline: membership silences a finding, and only under the verbose flag
 	# does it print.
 	printf '%s\n' "pkg/anchor.go:30" >>"$baseline"
@@ -385,7 +420,7 @@ EOF
 		exit 1
 	}
 
-	echo "cite-drift self-test ok (clean rc=0, missing file, past-EOF, anchor drift, non-mentioned anchor skipped, module-path cite skipped, baseline silent unless TQ_CITE_VERBOSE=1, emit-baseline greens its own gate)"
+	echo "cite-drift self-test ok (clean rc=0, missing file, past-EOF, anchor drift, non-mentioned anchor skipped, module-path cite skipped, ambiguous-suffix cite skipped, baseline silent unless TQ_CITE_VERBOSE=1, emit-baseline greens its own gate)"
 	exit 0
 fi
 

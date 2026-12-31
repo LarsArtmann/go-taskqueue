@@ -14,6 +14,7 @@ This plan covers ALL standing TODOs after the 2026-12-30 ruling batch and the
 | Row 5 forensics OPEN | batch died `context deadline exceeded` mid-item-5; the 12-15 session already recomputed it once (13 fresh / 14 gate / 9 dead / 10 cancelled / 12 unnamed) — reconcile, don't re-run |
 | Row 6 trailer-first MINTED | task `000001a2cac60cdb` pending, dedup `batch:a321b461f1507372`, rate-limited retry ≈3h36m — rides the pool, zero manual cost |
 | Rows 7–11 OPEN, unminted | one-in-flight-per-repo pacing; they mint after the pending batch runs |
+| **Harvest re-arm deadline** | the pending task (row 6) opens ≈22:10 today; the next pool tick after it completes re-harvests the section — unaudited rows 5/8/10 would mint as duplicates. **Interlock T00 executed 2026-12-31 18:50**: those rows carry a temporary `— BLOCKED: landed-state audit pending` suffix until T01/T02 resolve them |
 | Q2 heal CLOSED | folds `4f88a76c`/`60a7e28f`/`4f5ee8f4` are ancestors of origin/master (verified `git branch -r --contains`) — pushed-history policy bars rewrite; the attribution gap stays recorded in `docs/status/2026-12-30_22-04_12-question-ruling-batch-status.md` + its index row |
 | #205 + #206 CLOSED upstream | adapter SHIPPED on go-cqrs-lite master UNTAGGED → the two ship-gated wiring rows re-key from "ship" to "tag" |
 | Window residue | §f 24 items (2 minted: retro-closeout for `a2c8b47cbf`, deliberate-closeout ruling for `a2cac60c`); §g 2 owner questions; §h zero `task.reprioritized` facts all-time |
@@ -35,8 +36,9 @@ attributed, observed.
 
 | # | Task | Layer | Min | Impact | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| T01 | Verify-and-tick rows 8 + 10: run the ea8a8f90/window pins (one-process-per-session regression, keeper env strip + idle test), tick with receipts | 1% | 45 | blocks duplicate mints | — |
-| T02 | Row 5 forensics: reconcile the 12-15 recompute with the row ask (parked/burned/retried verdict), write the verdict into the row, tick | 1% | 45 | closes a died-mid-batch item without re-paying it | — |
+| T00 | **INTERLOCK (executed 18:50)**: rows 5/8/10 temporarily `— BLOCKED: landed-state audit pending` — the pool cannot mint them before T01/T02; suffix lifted on verify+tick | 1% | 12 | prevents duplicate mints across the 22:10 harvest re-arm | — |
+| T01 | Verify-and-tick rows 8 + 10: run the ea8a8f90/window pins (one-process-per-session regression, keeper env strip + idle test) **+ spot-verify the batch's four tick receipts ONCE (executor Session/Resume battery + facade parity)**; verify-before-tick: a false landing claim keeps the row open with the reason | 1% | 45 | blocks duplicate mints | T00 |
+| T02 | Row 5 forensics: **check the dead batch's working-tree residue first (status/stash)**, reconcile the 12-15 recompute with the row ask (parked/burned/retried verdict — note the 12-15 numbers lack the changed-prompt dimension), write the verdict into the row, tick, lift the interlock | 1% | 45 | closes a died-mid-batch item without re-paying it | T00 |
 | T03 | Rows 7/9/11 residue confirmation: read the three code/doc sites, confirm genuinely open (no narrowing edits unless discovered landed) | 1% | 30 | protects the next harvest | — |
 | T04 | Row 7 implement: calibration reset-parse outcome column + pool-health parks-per-repo lane + `tq calibration` requeue_class filter | 4% | 100 | last big GO'd feature | T03 |
 | T05 | Row 9 implement: fix the stale `--verbose` rationale comment (executor), sharpen glossary Session resume entry, link the research note | 4% | 60 | cheap truth pass | T03 |
@@ -44,7 +46,7 @@ attributed, observed.
 | T07 | CHANGELOG `### Internal` entries: `github.com/*` cite skip + gate self-test growth (+ session-lineage line if the window missed it) | 20% | 30 | operator-visible-change contract | — |
 | T08 | COVERAGE.md: confirm/add the check-cite-drift row | 20% | 12 | coverage honesty | — |
 | T09 | Full `./scripts/ci-local.sh`; classify every red (tick-claims 54>35, dprint, script-syntax SC2034, docs-gates freshness) mine vs foreign with receipts | 20% | 100 | the pre-push truth battery | T01–T03 (tree quiet) |
-| T10 | Status-index digest ritual (429 > 400; ANNOTATE+ARCHIVE sweep + `digest 2026-12` row per ratified format) | 20% | 100 | index scannability | — |
+| T10 | Status-index digest ritual (432 > 400; ANNOTATE+ARCHIVE sweep + `digest 2026-12` row per ratified format), **run via T11's helper — the 12-12 sweep paid a theft loop on an ephemeral /tmp script** | 20% | 100 | index scannability | T11 |
 | T11 | digest-sweep helper script (banner + git mv + index repoint + manifest + counter, one atomic dry-run-first step, --self-test) | 20% | 100 | makes T10 repeatable | — |
 | T12 | Archive-counter honesty gate (README counter == `ls docs/status/archived/*.md \| wc -l`, --self-test battery) | 20% | 60 | kills the drifted-counter class | — |
 | T13 | Archived-report discoverability gate (manifest line XOR disposition banner) | 20% | 60 | archive integrity | — |
@@ -60,12 +62,12 @@ attributed, observed.
 | T23 | BuildFlow: disk reclaim (state DB VACUUM, cache DB delete) | 80% | 60 | 1.8 GB back | — |
 | T24 | File buildflow result-cache staleness upstream (verify-before-filing against latest pinned release) | 80% | 60 | upstream fix | T22 |
 | T25 | F004 re-key: confirm #205 adapter tag; update `.cqrs-lint.json` F004 disable-reason to cite #205 by number | 80% | 30 | waiver citation truth | — |
-| T26 | Duplicate-waiver regression smoke (root waiver config + subdir target → expect GREEN on master build now that #206 is closed) | 80% | 60 | return-trip alarm | — |
+| T26 | Duplicate-waiver regression smoke (root waiver config + subdir target): **the PINNED v4.22.2 build stays RED until T28's tag bump — that red is the designed return-trip alarm, not a failure**; optionally add a master-build leg for an early green | 80% | 60 | return-trip alarm | — |
 | T27 | #205 ship-gate: when the adapter is TAGGED → wire cqrsprometheus + adapter into `tq serve --health-metrics`, extend the otel-span smoke | 80% | 100 | the F004 early-retirement path | T25, tag |
 | T28 | #206 ship-gate: when TAGGED → bump pinned cqrs-lint build + quiet repro | 80% | 60 | owner-policy gate quiet | tag |
 | T29 | F004/F005 re-litigation prep ≤ 2027-05-31 (evidence refresh for both waivers) | 80% | 30 | deadline discipline | T25 |
 | T30 | cmdServe `composition.New` error path store.Close (row 1278-class) — first verify whether the window's cmdServe work covered it | 80% | 30 | hygiene | — |
-| T31 | Window §g: surface the 2 owner questions + deliberate-closeout ruling; record rulings in the rows | 80% | 30 | unblocks window residue | owner |
+| T31 | Window §g: surface the 2 owner questions + deliberate-closeout ruling; record rulings in the rows. **Batch ALL owner questions (T19, T21-D1, T31, T32) into ONE native-tool session** — one interruption instead of four | 80% | 30 | unblocks window residue | owner |
 | T32 | Closeout-less completion ruling (§g2) + engine-tier span ledger shape (§g1) — owner inputs to two open rows | 80% | 30 | two rows unblock | owner |
 | T33 | Evidence-archive row: /tmp artifacts after a day — verify existence; salvage what survives via scripts/archive-evidence.sh, else close with dated note | 80% | 12 | receipt preservation | — |
 | T34 | single_choice-over-yes/no ruling → crush-config `references/lessons.md` (commit THERE) + foreign_path other-forges YAGNI note | 80% | 30 | cross-session behavior | — |
@@ -75,14 +77,17 @@ attributed, observed.
 
 | Sub | Task | Min | Action | Verify |
 | --- | --- | --- | --- | --- |
-| S01.1 | T01 | 12 | Read rows 8+10 live text + the 12-15/12-31 receipts naming their landings | receipts cite file:line |
+| S00.1 | T00 | 6 | Append temporary `— BLOCKED: landed-state audit pending` to rows 5/8/10 | todo gate green; grep = 3 suffixes |
+| S00.2 | T00 | 6 | Lift each suffix on verify+tick or re-scope (audit step) | rows resolved or ticked |
 | S01.2 | T01 | 12 | Locate + run the one-process-per-session regression test at ea8a8f90/window | test rc=0 |
 | S01.3 | T01 | 12 | Locate + run the keeper env-strip test (CRUSH_SPAWNED_SERVER) | test rc=0 |
-| S01.4 | T01 | 9 | Tick rows 8+10 with dated DONE notes citing test + commit | grep receipt |
+| S01.1 | T01 | 12 | Read rows 8+10 live text + the 12-15/12-31 receipts naming their landings | receipts cite file:line |
+| S01.5 | T01 | 12 | Spot-verify the batch's four tick receipts in ONE pass: executor Session/Resume battery + facade parity | battery rc=0, parity rc=0 |
 | S02.1 | T02 | 12 | Pull the 12-15 recompute numbers (index row 2026-12-15) + batch closeout § | numbers in one place |
 | S02.2 | T02 | 12 | Run the read-only journal query for the 58 sessions against TQ_DB (if the 12-15 numbers lack the parked/burned split) | query output saved |
 | S02.3 | T02 | 12 | Write the parked/burned/retried verdict into row 5; tick | row reads verdict+date |
-| S02.4 | T02 | 9 | Cross-check verdict vs window §h (zero reprioritized facts) | consistency note |
+| S02.4 | T02 | 9 | FIRST: check the dead batch's leftover worktree residue (`git status`/`git stash list`) — salvage or discard with a note | tree clean |
+| S02.5 | T02 | 9 | Lift the row-5 interlock suffix when the verdict lands | suffix gone |
 | S03.1 | T03 | 10 | Row 7: grep calibration/pool-health for reset-parse + parks lanes — confirm absent | grep receipts |
 | S03.2 | T03 | 10 | Row 9: read the executor `--verbose` rationale comment + glossary entry — confirm stale | lines quoted |
 | S03.3 | T03 | 10 | Row 11: read audit §g Q3 — confirm unannotated | quote |
@@ -183,9 +188,14 @@ attributed, observed.
 ```mermaid
 flowchart TD
     subgraph P0["P0 - 1% to 51%: queue truth (blocks duplicate paid mints)"]
-        T01["T01 verify+tick rows 8+10"]
+        T00["T00 interlock: rows 5/8/10 BLOCKED until audited"]
+        T01["T01 verify+tick rows 8+10 + batch receipts"]
         T02["T02 forensics reconciliation row 5"]
         T03["T03 residue confirm rows 7/9/11"]
+        DL["deadline: rate-limit opens ~22:10; harvest re-arms after row 6"]
+        T00 --> T01
+        T00 --> T02
+        DL -.-> T00
     end
     subgraph PR["Pool rides (no manual work)"]
         R6["row 6 pending a2cac60cdb"]
@@ -227,6 +237,9 @@ flowchart TD
 
 ## Rails (Verschlimmbesser guards)
 
+0. **The interlock is the first move** — unaudited rows stay BLOCKED until the
+   audit resolves them; lifting the interlock is part of the audit task
+   itself, never a separate sweep.
 1. **No history rewrite** — the 12-30 folds are PUSHED; Q2 heal is closed, not
    pending. Any future heal only while unpushed AND top-of-history.
 2. **The pool owns rows 6–11 minting** — never hand-edit a row the pool has
@@ -240,3 +253,16 @@ flowchart TD
    yes/no only for pure propositions.
 6. **Premise-check every row against the status index before acting on its
    text** — the 12-30 lesson, now a rail.
+
+## Done-when (plan completion criteria)
+
+- rows 5/8/10 audited: ticked or re-scoped, interlock suffixes lifted —
+  `grep -c 'landed-state audit pending' TODO_LIST.md` = 0
+- the GO'd section fully closed or pool-assigned with a named verification
+  owner per minted task
+- ci-local truth receipt exists (every red classified mine/foreign) and the
+  digest ritual landed with the index under 400
+- every owner-gated row carries a dated ruling or stays explicitly BLOCKED
+- critical path: T00 ✓ → T01 → T02 → T03 → T04–T06 → T09 · total ≈ 34 h
+  across 35 tasks (+T00) · the pool executes rows 6–11 mints in parallel;
+  in-session work claims nothing the pool has already minted
