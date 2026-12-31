@@ -997,15 +997,18 @@ func (e *AgentExecutor) runAgentTurn(
 	}
 
 	// Work turns are ALWAYS verbose: quiet mode suppresses the "Created
-	// session … session_id=" line ExtractSessionID needs for the
-	// session-retry ladder (and for session-usage attribution on the
-	// success path — quiet runs never expose their session id anywhere),
-	// and --continue would race for the most recent session when another
-	// pool agent finishes at the same moment. Routed runs additionally
-	// need verbose for the severed-stream WARN ("Events stream ended") —
-	// the only output discriminator a mid-run server death leaves on the
-	// rc-0 lie path (observed v0.99.0; pinned live by the pool smoke's
-	// V2.10 leg).
+	// session … session_id=" line on STDERR that ExtractSessionID needs
+	// for the session-retry ladder (and for session-usage attribution on
+	// the success path — on stderr the quiet run exposes no session id;
+	// the id DOES still reach crush's own project log at
+	// <data-dir>/logs/crush.log even quiet (research note N1, 2026-12-13),
+	// but tq does not parse that file, so the ladder still needs verbose
+	// stderr). Verbose also avoids a --continue race for the most recent
+	// session when another pool agent finishes at the same moment. Routed
+	// runs additionally need verbose for the severed-stream WARN ("Events
+	// stream ended") — the only output discriminator a mid-run server
+	// death leaves on the rc-0 lie path (observed v0.99.0; pinned live by
+	// the pool smoke's V2.10 leg).
 	args := []string{"run", "--verbose", "--cwd", repoDir}
 	if e.CrushServer != "" {
 		// L1 seam: thin-client mode against the pool's shared crush server.
