@@ -4,11 +4,12 @@ package executor
 
 import "testing"
 
-// TestExtractSessionID pins the first-match extraction over the captured
-// crush output: a plain "session:" line wins, then the verbose markers
-// cover both fresh (Created) and resumed (Continuing) runs, and agent
-// output that itself says "session: ..." keeps that first match even when
-// a failure trailer ends the body.
+// TestExtractSessionID pins the trailer-first extraction: a trailing
+// fully-anchored "session: <id>" line (the executor's sidecar trailer)
+// outranks any earlier session line the agent echoed into the body, the
+// verbose markers cover both fresh (Created) and resumed (Continuing)
+// runs, and a mid-body session line loses to a Created marker — prose an
+// agent printed must never re-pin a stale id over the real session.
 func TestExtractSessionID(t *testing.T) {
 	t.Parallel()
 
@@ -28,14 +29,19 @@ func TestExtractSessionID(t *testing.T) {
 			want: "def-456",
 		},
 		{
+			name: "failure trailer outranks an earlier session line",
+			body: "working\nsession: agent-echo\nsome output\nsession: trailer-id",
+			want: "trailer-id",
+		},
+		{
+			name: "mid-body session line loses to the created marker",
+			body: "session: stale-echo\nINFO Created session for non-interactive run session_id=real-id\ndone",
+			want: "real-id",
+		},
+		{
 			name: "plain session line",
 			body: "session: abc",
 			want: "abc",
-		},
-		{
-			name: "first session line beats the failure trailer",
-			body: "working\nsession: agent-echo\nsome output\nsession: trailer-id",
-			want: "agent-echo",
 		},
 		{
 			name: "no marker anywhere",

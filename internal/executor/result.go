@@ -425,15 +425,42 @@ var sessionRe = regexp.MustCompile(`(?im)^\s*session(?:[ _-]?id)?\s*[:=]\s*([A-Z
 
 // ExtractSessionID pulls a crush session id out of agent output.
 // Best-effort by design: crush's output format is not a stable contract.
+//
+// A trailing fully-anchored "session: <id>" line is parsed FIRST and
+// outranks the body: on a failure sidecar that line is the executor's own
+// trailer (writeFailureSidecar), and an agent can echo arbitrary
+// "session:" lines into the body — a mid-body echo must never re-pin a
+// stale id over the trailer. Raw run output carries no trailer, so the
+// verbose Created/Continuing markers and then the first body line decide;
+// an echoed session line at the very tail is indistinguishable from a
+// trailer and keeps the outcome the first-match rule used to give.
 func ExtractSessionID(output string) string {
-	if m := sessionRe.FindStringSubmatch(output); m != nil {
-		return m[1]
+	if id := trailingSessionID(output); id != "" {
+		return id
 	}
 
 	// crush run --verbose logs "INFO Created session for non-interactive
 	// run session_id=<id>", or "Continuing session" on a resume: the
 	// line-anchored sessionRe cannot see it.
 	if m := verboseSessionRe.FindStringSubmatch(output); m != nil {
+		return m[1]
+	}
+
+	if m := sessionRe.FindStringSubmatch(output); m != nil {
+		return m[1]
+	}
+
+	return ""
+}
+
+// trailingSessionID returns the id when the output's LAST non-empty line
+// is a fully anchored "session: <id>" line — the exact shape
+// writeFailureSidecar appends as the sidecar's final line. Anything else
+// (a marker, prose, an echo anywhere but the tail) yields "".
+func trailingSessionID(output string) string {
+	lines := strings.Split(strings.TrimRight(output, "\n"), "\n")
+
+	if m := sidecarSessionRe.FindStringSubmatch(strings.TrimSpace(lines[len(lines)-1])); m != nil {
 		return m[1]
 	}
 
@@ -451,7 +478,8 @@ var verboseSessionRe = regexp.MustCompile(
 
 // sidecarSessionRe matches the "session: <id>" trailer writeFailureSidecar
 // appends as the last line of a failure sidecar; fully anchored so prose
-// that merely contains those words cannot pass.
+// that merely contains those words cannot pass. Both sidecarSession and
+// ExtractSessionID's trailer rung (trailingSessionID) parse through it.
 var sidecarSessionRe = regexp.MustCompile(`^session:\s*([A-Za-z0-9][A-Za-z0-9_-]*)$`)
 
 // sidecarSession reads the session id from a failure sidecar body. The
