@@ -1,6 +1,6 @@
 # Done-Prompt Window (reported 2026-12-31) — reviewer-fix trio + waiver-batch closeouts + session-lineage batch (span 2026-12-12 12:32 → 2026-12-31 00:18)
 
-**Created:** 2026-12-31 14:09 · done-prompt agent (task 000001a2c942682c9bcba1bf2f2f00000000) · backlog basis: 7 window tasks + their closeout reports + journal probes (pool DB /mnt/pool/services/tq/tq.db) + TODO_LIST/HEAD @ d35ef3bb
+**Created:** 2026-12-31 14:09 · done-prompt agent (task 000001a2c942682c9bcba1bf2f2f00000000) · backlog basis: 7 window tasks + their closeout reports + journal probes (pool DB /mnt/pool/services/tq/tq.db, 43,793 facts) + TODO_LIST/HEAD @ d35ef3bb
 **Dispatch dedup:** full pass — no earlier window report names this task set. The 2026-12-12 12:46 done-prompt covers the 11-29 a11y wave + F003 re-litigation (different ids; it cites 000001a269f9aeed only as a sibling-session note); the 2026-12-30 22:04 ruling-batch report mentions 000001a2c8b47cbf only as "the pool harvested the unblock" while it was RUNNING. All seven task ids grep to their own `tasks/` closeouts (five of seven) plus this report only.
 
 **Window inventory (7 tasks):**
@@ -8,41 +8,107 @@
 | # | Task | Completed | What it was |
 | -- | ---- | --------- | ----------- |
 | 1 | 000001a269f9aeed | 2026-12-12 12:32 | 2-item batch: go-cqrs-lite#205 proposal (metaengine OTel fold/exec metrics adapter) + #206 bug (cqrs-lint duplicate waiver); closeout `tasks/2026-12-12_12-28_…`, commits bd2354fd + 4653b76a |
-| 2 | 000001a26a151cd3 | 2026-12-12 14:03 | Reviewer-fix (medium): F005 waiver restored in all three policy slots; closeout `tasks/2026-12-12_14-00_…`, commit 97bbd756 |
+| 2 | 000001a26a151cd3 | 2026-12-12 14:03 | Reviewer-fix (medium): F005 waiver restored in all three policy slots; closeout `tasks/2026-12-12_14-00_…`, fix 97c2dedb, closeout 97bbd756 |
 | 3 | 000001a26a151ce7 | 2026-12-12 14:17 | Reviewer-fix (low): cmdServe tracing flush on early-exit paths; closeout `tasks/2026-12-12_14-10_…`, fix 387cc399, closeout cites cured by ccfb0727 |
-| 4 | 000001a26a151ceac | 2026-12-12 14:19 | Reviewer-fix (low): AGENTS.md stale F003/F005 waiver claim — completed ZERO-COST via done-preflight "fix ticket cured (SHA b4008bba unreferenced and anchor text absent at HEAD)"; cured by sibling task 2's AGENTS.md edit |
-| 5 | 000001a26a151cec | 2026-12-12 14:33 | Reviewer-fix (low): cmd/tq go.mod otel→direct + 206-entry go.sum purge + go.work.sum deletion; closeout `tasks/2026-12-12_14-29_…`, fix 5e523020, closeout de655cb8 |
+| 4 | 000001a26a151ceac | 2026-12-12 14:19 | Reviewer-fix (low): AGENTS.md stale F003/F005 waiver claim — completed ZERO-COST via done-preflight "fix ticket cured (SHA b4008bba unreferenced and anchor text absent at HEAD)" |
+| 5 | 000001a26a151cec | 2026-12-12 14:33 | Reviewer-fix (low): cmd/tq go.mod otel→direct + 206-entry go.sum purge + go.work.sum deletion; closeout `tasks/2026-12-12_14-29_…`, fix 2121fbaf→5e523020, closeout de655cb8 |
 | 6 | 000001a26c12c038 | 2026-12-13 05:28 | 5-item batch: features-version gate + closeout-presence gate + retro-closeout for 000001a265ce9c + otel-spans smoke + dead-sha cure; closeout `tasks/2026-12-13_05-26_…`, commit 02f00f86 |
-| 7 | 000001a2c8b47cbf | 2026-12-31 00:18 | 5-item batch (crush-resume ruling rows 1-5): session-lineage journal facts; ~21 footer commits 2026-12-30 23:09 → 2026-12-31 00:17 (ADR-0025, sessiontrail/sessionlost/sessionlineage); one transient failure mid-run; completed via done-preflight footer signal — **no a)-g) closeout report, batch rows unticked** |
+| 7 | 000001a2c8b47cbf | 2026-12-31 00:18 | 5-item batch (crush-resume ruling rows 1-5): session-lineage journal facts; ~21 footer commits 2026-12-30 23:09 → 2026-12-31 00:17 (ADR-0025, sessiontrail/sessionlost/sessionlineage); one transient failure mid-run; completed via done-preflight footer signal — **no a)-g) closeout report, batch rows were unticked** |
 
 ## a) FULLY DONE
 
-(skeleton placeholder — filling in place)
+Every claim below re-verified at HEAD d35ef3bb (direct code grep, live test runs, or the pool journal) — not taken from the closeouts alone.
+
+1. **go-cqrs-lite#205 + #206 filed — and BOTH PROCESSED UPSTREAM since.** #205 (metaengine OTel fold/execute metrics adapter) CLOSED COMPLETED 2026-12-16; #206 (cqrs-lint duplicate-waiver bug) CLOSED COMPLETED 2026-12-15. The #205 closeout comment confirms SHIPPED ON MASTER: `cqrs.metaengine.fold`/`cqrs.metaengine.execute` float histograms (ms) in `metaengine/otelobserver/v4/histograms.go`, recorded through `Attach`/`Hooks()`, AND the adjacent `WithMetrics` hook-merge bug (found while verifying the proposal) also fixed — pinned by histograms tests + the scrape smoke. One name correction upstream: the Prometheus exporter appends the unit, so the series are `cqrs_metaengine_fold_milliseconds_bucket` / `cqrs_metaengine_execute_milliseconds_bucket`. Both untagged at ship time (tag state re-check owed, §c4). tq-side rows 2328/2330 ticked with DONE notes (f218e107).
+2. **F005 waiver restored in all three policy slots with the upgraded re-litigation reason** (task 2, fix 97c2dedb): `.cqrs-lint.json` carries F005 in `rules.disable` (line 100), `disable-reasons` (line 108, the UNSATISFIABLE-by-design reason with the additive-growth walkthrough) and `policy.owner-waivers` (line 136), plus the dated "F005 kept 2026-12-12" comment (line 93) — all verified at HEAD. CHANGELOG rows reworded retired→re-litigated for F004 AND F005 (lines 244/261/279); AGENTS.md policy line corrected to "locked F004/F005 owner-waived until 2027-06-01 (F003 retired 2026-12-12)".
+3. **cmdServe tracing flush on every early-exit path** (task 3, fix 387cc399): once-guarded `flushTracingOnce` installed right after `setupTracing("tq-serve")` with a deferred call; `g.OnShutdown` reuses the guard (3 hits at HEAD, `cmd/tq/main.go`); the three named error paths (projection-runtime, cfg.Validate, composition.New) flush via the defer. Gates were green at fix time (`test-cmd-tq.sh` incl. windows cross-compile); the commit-theft (385aa2a9→387cc399) healed with a fork record.
+4. **The zero-cost reviewer ticket was a TRUE cure, not a false one** (task 4): its finding was "AGENTS.md still claims F003/F005 owner-waived until 2027-06-01" (anchor `policy: .cqrs-lint.json — locked F003/F004/F005 …`, rejected SHA b4008bba). The anchor text has ZERO hits at HEAD (verified by grep) and the line now reads the corrected F004/F005 form — cured by task 2's AGENTS.md edit in the same window, which the done-preflight's signal 2 correctly detected at claim time (0.9 s after claim, zero provider spend). The old anchor's falseness was real; the completion is honest. Distinct from the weak-anchor false-cure class (open audit row owns that distinction — §e4).
+5. **cmd/tq go.mod otel reclassified direct + 206-entry go.sum purge** (task 5, fix 2121fbaf→5e523020): `go.opentelemetry.io/otel v1.47.0` sits in cmd/tq/go.mod's direct block (line 28, verified at HEAD); the reviewer's single-line move plus the foreign lint-toolchain purge. `cmd/tq/go.work.sum` was deleted in the closeout — but see §d2: it re-planted twice since.
+6. **The 5-item gates-and-ledgers batch** (task 6, 02f00f86): all three new gates EXIST and are wired into ci-local — `check-features-versions.sh` (line 1106), `check-closeout-presence.sh` (line 992), `smoke/otel-spans.sh` (line 1141); the retro-closeout for the attribution-gap task exists (`tasks/2026-12-13_04-31_task-000001a265ce9c…`); the dead-sha pass cured 11 cites to fork-record arrows per the closeout's own receipts. Three live daemon-theft sweeps in that session were all healed onto the task footer (fork records 20261213T032840Z/034610Z/040026Z/042100Z).
+7. **Session lineage is journal state — the window's largest landing** (task 7, ~21 footer commits 2026-12-30 23:09 → 2026-12-31 00:17; ADR-0025 `docs/adr/0025-session-lineage-journal-state.md`, dated 2026-12-30, Status Accepted). Verified piece by piece at HEAD:
+   - `RequeueEvidence.Session` field (`internal/queue/queue.go:441`, additive `session,omitempty`) — the facts carry the crush session of the failed attempt.
+   - `retrySession` reads the JOURNAL FIRST (`internal/executor/agent.go:705`: `FactsForTask` + `LastSessionFromTrail`), sidecar second, `Attempts > 1 → fresh` burned-count cutoff — all three rungs present.
+   - `resumeWithProgress` (same file): a session that never produced model output goes fresh instead of double-paying the prompt — the first-token progress rule, pinned by tests.
+   - Session-lost failure class (`internal/executor/sessionlost.go`) matching the three not-found wordings on the exit-1 zero-provider-call path, plus crush's child-session refusal (982a0136); fresh fallback, no burn.
+   - Repo-model honor on resume: `resumeModelArgs` re-pins the repo's CURRENT model (`--model` + `--reasoning-effort`) on `--session` resumes (`agent.go:817`).
+   - Conform pins exist (`internal/queue/companion/conform/requeue_session.go` + `sessionfact.go`); facade re-export landed (`executor/executor.go:328` `LastSessionFromTrail`); README operator note landed (README lines 255-262, incl. `tq show <id> --sessions` and the parked-row session render).
+   - Live test receipt (this run): `internal/executor` `go test ./... -run 'Session|Resume|Trail|Lost'` → ok 0.400s.
+   - The five TODO rows behind it (lines 19-22 of TODO_LIST) were STILL UNCHECKED at window start — I tick them this run with receipts (§f1); row 23 (forensics 58 sessions) stays open.
 
 ## b) PARTIALLY DONE
 
-(skeleton placeholder)
+1. **Batch 000001a2c8b47cbf shipped its code but skipped its closeout contract.** The a)-g) report was never written (`docs/status/tasks/` holds no entry for it), and TODO rows 19-22 sat unticked for ~31 hours despite the landed code — the task was completed at 00:18:51 via the done-preflight's footer signal (reason: "commit(s) already carry this task's Task-Queue-ID footer") two seconds after its re-claim, which bypasses the closeout-report and tick obligations entirely. The run's own tail shows it was mid-verification of items when a transient failure (class `transient`, exit_code 0) killed the first attempt at 00:18:47; the resumed claim found the footer and stopped. The half-closeout policy row (TODO_LIST, "Half-closeout policy for landed-but-unreported window tasks") owns the class — this is its newest live instance, and the first one where the done-PREFLIGHT itself (not a verdict-only completion) did the skipping.
+2. **Root `go.sum` lint-leak reds remain standing** (20 FAIL blocks) — deliberately: row 963's deletions-legitimacy ruling owns them; the 14-29 ticket cured only the cmd/tq third.
+3. **cmd/tq/go.work.sum is back** — the 14-29 deletion did not stick (§d2); the writer-hunt row is validated but unworked.
+4. **F004 early-retirement premise is now MET but the wiring hasn't started**: #205 shipped (§a1), so "wire cqrsprometheus + the adapter into `tq serve` bootstrap and retire the F004 waiver early" can begin — the gated TODO row still reads BLOCKED pending a tag, and the adapter is UNTAGGED on master (pseudo-version import would work; the flake devShell pin is the bump surface).
+5. **Task 6's verification was scoped-gates-only**: the 05-26 closeout ran the new gates individually but NOT the full ci-local battery (preflight toolchain-broken on the owner toolchain wave — said so in its own report). The battery debt is owned by the standing soak rows.
 
 ## c) NOT STARTED
 
-(skeleton placeholder)
+1. **Ruling-batch rows 6-10 (TODO_LIST lines 24-28)** — the second batch task `000001a2cac60cdb2df6a9c75fed00000000` (trailer precedence, rate-limit observability, one-process-per-session pin, docs truth pass, spawn-env check) is PENDING with attempts=0 in the pool journal, yet its commits ALREADY LANDED under its footer today (79bfc5b0 sidecar-trailer precedence 13:39, 8a7fe24b rate-limit park observability 13:59, e4f614b0 one-process-per-session pin 14:01, d35ef3bb docs gloss 14:03). It will preflight-complete at next claim the same way task 7 did — **and its closeout report will not exist either** (same §b1 class, pre-formed).
+2. **Forensics on the 58 usage-limit crush sessions** (row 23): the batch's item 5 was a read-only journal query with no commit and no report; its disposition is unknowable from git. Still unchecked.
+3. **The 2026-12 status-index digest ritual** (minted row, 423→1009 live rows now vs the 400 threshold): not started; this run deliberately does NOT duplicate the sweep (scope below, §f8).
+4. **cqrs-lint pin bump + quiet repro** after #206 ships in a TAG: not started; #206 is fixed on master but the module-tag enumeration this run could not confirm a tagged release carrying it (the tag query surfaced only watermill/* tags in the first page — re-derive at execution time).
+5. **tq serve bootstrap wiring of the shipped otel metrics adapter + F004 early retirement** (gated row): premise now met (§b4), zero work started.
+6. **Upstream #205 follow-ups the proposal's own §f named** (cardinality comment, `OnApply` histogram decision, views sanity): the closeout comment shipped the histograms + the merge fix but this run found no evidence the cardinality blind-spot comment was ever posted (the issue holds 1 comment — the ship note itself). The minted TODO rows still own these.
 
 ## d) TOTALLY FUCKED UP
 
-(skeleton placeholder)
+1. **The closeout contract is bypassed exactly when work is heaviest.** Three instances in this window's orbit: task 4 (zero-work cure — fine, nothing to report), task 7 (REAL work, ~21 commits, ADR-0025, four invariant tests — and no a)-g) report, no ticks), task `000001a2cac60c` (pre-formed: commits footered at PENDING). The done-preflight is doing exactly what it was built for (never re-pay landed work) but it completes at ZERO cost with no report, no tick-audit, no verdict — the a)-g) skeleton's §d/§e honesty (theft healing, gate receipts, flake confessions) is precisely the part that never gets written. Row 1509 owns the policy question; row 2407 owns the acceptability ruling; this window adds the strongest data point yet: the bigger the batch, the bigger the unreported delta.
+2. **The go.work.sum cure was undone in 7 minutes.** The 14-29 closeout deleted cmd/tq/go.work.sum at 14:33; footer-less daemon sweep 723f0896 re-planted +6 lines at 14:40 THE SAME DAY, and 1377df90 added 3 more on 2026-12-13 21:08. The writer the minted hunt-row predicted is alive and active — two dated re-plant commits are now the bisect seeds (git log -S over that window).
+3. **The daemon commit-theft race is the standing operational tax**: three live thefts in the 05-26 session, one in the 12-28 session (a filing draft), one in the 14-10 session (self-invited by running the battery pre-commit), two re-plants in §d2 — six theft-class events across one window, every one healed or absorbed, none prevented. The thief-detection row (2235, thrice-live) and the wrapper ruling are still open.
+4. **ci-local preflight stayed toolchain-broken all window** (05-26 confession; nothing this window re-run it): every batch's verification was scoped-gates-only. The fleet's one-command gate is not currently a gate.
+5. **One transient failure burned on the batch** (task 7's first attempt died at 00:18:47 mid-verification after committing items 1-4) — cheap (the resume path then preflight-skipped), but the death shadowed the exact window where the closeout should have been written; the run died between "item 4 committed" and "item 5" and nobody came back to finish the paperwork.
 
 ## e) WHAT WE SHOULD IMPROVE
 
-(skeleton placeholder)
+1. **Couple the done-preflight's zero-cost completion to the closeout contract**: when the footer signal (or any signal) completes a task whose commits carry REAL work, require or mint the a)-g) report and run the tick-audit before `task.completed`. Cheapest shape: the preflight's done-reason already names the signal — let the completion path mint a stub closeout task (dedup-keyed, zero-cost) that writes the retro report. Rows 1509/2407 own the policy ruling; this window's §b1/§d1 is the evidence to rule with.
+2. **Index-on-creation is violated whenever a daemon folds the closeout commit**: the 12-28 and 14-29 closeout reports had NO docs/status/README.md index rows until this run added them (the 14-00 row only landed because the sibling 14-10 closeout noticed). `check-closeout-presence.sh` is WARN-only by design (row 2355's owner ruling is pending); until that ruling lands, at least make the gate's WARN name the missing INDEX row too, not just the missing report.
+3. **Done-prompt cadence**: tasks 1-6 completed 2026-12-12/13; their window report landed 2026-12-31 — an 18-day attribution lag in which every window fact (thefts, waivers, upstream closures) was grep-only knowledge. The done-prompt should dispatch within ~48 h of the last completion of a window, not ride catch-up batches.
+4. **The weak-anchor false-cure audit row (1845) should record this window's counter-example**: task 4's anchor-absent completion was a TRUE cure (the sibling fix rewrote the anchor text in the same window). The audit should keep distinguishing "anchor absent because the finding was fixed" from "anchor absent because the anchor drifted" — a mint-side check could compare the anchor text against the REJECTED commit's diff instead of HEAD.
+5. **Batch executors should tick their own rows at closeout** — rows 19-22 sat unticked for 31 hours with the code landed; the closeout's tick-audit step exists precisely for this and was skipped along with the report. The batch prompt's step 3 says "close the loop per item" — make the preflight-skip path re-check it (§e1's mint covers this).
+6. **Upstream follow-up comments need a ship-state re-check at execution time**: the minted #205 cardinality-comment row was written when the issue was OPEN; the issue closed with the histograms shipped and the comment never posted. The row's premise (an open issue to comment on) is gone — it needs re-derivation to "verify the shipped histograms' label sets, then close or convert the row", not a blind comment attempt on a closed thread.
 
 ## f) UP TO 50 NEXT THINGS
 
-(skeleton placeholder)
+Minted to TODO_LIST this run (dedup receipts in the appends section):
+
+1. **Write the retro-closeout report for batch 000001a2c8b47cbf** — the only window task with landed work and no a)-g) report (precedent: the 2026-12-13_04-31 retro-closeout for 000001a265ce9c; the tick-audit half of its row-set was cured by this run's ticks). → minted below.
+2. The blocked closeout-contract question rides rows 1509/2407 — no new row (§e1).
+
+Verified-and-routed or already-owned (NOT re-minted; the owner row is named):
+
+3. Row 23 (forensics on the 58 usage-limit sessions): still open, still agent-executable, unaffected by this window — the batch's item 5 never proved its disposition.
+4. Row 963 (root go.sum purge legitimacy): enriched twice already; still the sole owner of the 20 standing FAIL blocks.
+5. Writer-hunt row (minted by 14-29): **new bisect seeds from this run** — re-plants at 723f0896 (2026-12-12 14:40, +6 lines, 7 minutes after the deletion) and 1377df90 (2026-12-13 21:08, +3 lines); both footer-less daemon sweeps, both within `cmd/tq/go.work.sum` only.
+6. Thief-detection cure (row 2235): six theft-class events this window (§d3); the wrapper ruling (row owner §g3 of the 14-10 report) remains the only blocker.
+7. 2026-12 digest ritual (minted row): owns the ANNOTATE+ARCHIVE sweep; this run added the two missing index rows and fixed the stale SKELETON tail on the 12-46 row but did NOT sweep the corpus (scope discipline, cited here).
+8. cqrs-lint pin bump + quiet repro (gated row 2336-area): #206 fixed on master; re-derive the TAG state at execution time (this run's tag query was inconclusive — only watermill/* surfaced in the first page).
+9. F004 early-retire + adapter wiring (gated row): premise met (adapter shipped on master, untagged); the wiring row's BLOCKED suffix needs the tag-or-pseudo-version decision — owner call folded into the row's next dispatch.
+10. The 12-28 report's minted rows 25-29 (cardinality comment, F004 reason cite #205, AGENTS known-issue bullet + twin reset, /tmp evidence archive, cqrs-lint regression smoke): all still open; row 25's premise changed (§e6) — re-derive before executing.
+11. The 14-00 report's minted rows (buildflow cache staleness upstream filing, cache-line receipt convention, buildflow binary rebuild, waiver re-litigation deadline walk 2027-05-31, buildflow disk reclaim): all still open, none touched this window.
+12. The 14-29 report's minted rows (tidy-diff parity leg, LSP carve-out + twin reset, gate hint fix): all still open; the parity leg would have caught the otel misclassification at gate time — highest-value of the three.
+13. The 14-10 report's minted row (store.Close on cmdServe's composition.New error path): still open; adjacent to the flush fix that landed.
+14. Second-batch closeout gap (task 000001a2cac60c): pre-formed (§c1) — same retro-closeout need as item 1 once it preflight-completes. → covered by item 1's row text (same class, named task).
+15. `tq tasks --parked`/webui timeline session renders beyond the CLI surface (routed arrows in the 12-15 report's §f items 1-3): the CLI half landed (§a7); the webui timeline half is unverified this run — belongs to the retro-closeout's §b honesty, not a new row.
+16. Full ci-local battery at a quiet HEAD (soak rows 151/276/352 own it): unchanged, still owed — every window verification was scoped.
+17. Ruling-batch rows 6-10 execution (task a2cac60c commits landed; the task itself still PENDING): claim/complete per §c1; the rows' ticks ride its (missing) closeout — same cure as item 1.
+18. Upstream #206 verification on the tq side: once a tag carries the fix, run the 2×2 repro against the fixed build to confirm the subdir policy gate is quiet (gated row; the 12-28 report's §f24 shape).
+
+Report-only observations (no row — covered, stale, or cosmetic):
+
+19. The 12-46 done-prompt's index row carried a stale "SKELETON, filling in place" tail for 19 days — fixed by this run's index pass (annotation, not history rewrite).
+20. The pool journal holds ZERO `task.reprioritized` facts ever (§h) — ADR-0015's accountability section has never had input; either the fact type never fires or moves are recorded elsewhere. Worth one query at the next pool-side touch (read-only, report-only).
+21. #205's series-name correction (`…_milliseconds_bucket`) invalidates the 12-28 report's §f21 smoke-assertion names — the row-2033 extension must assert the corrected names, not the proposal's.
+22. The tag-query inconclusiveness (§c4) is a tooling note, not a finding: `gh api repos/…/tags` paginates alphabetically, not by date; use `git ls-remote --tags` or the releases API at execution time.
+23. Task 4's zero-cost completion proves the done-preflight's fix-cure signal works end-to-end on a true cure — worth keeping in the audit row's evidence as the healthy control next to the false-cure instance it was minted for.
+24. This window's five `tasks/` closeouts follow the a)-g) skeleton cleanly with real gate receipts; the corpus's closeout discipline is fine — the failure is concentrated in the preflight-skip path (§e1). No corpus-wide closeout-quality sweep needed.
 
 ## g) QUESTIONS ONLY THE OWNER CAN DECIDE
 
-(skeleton placeholder)
+1. **Closeout contract for preflight-completed WORK batches** (the §e1 policy): should the done-preflight mint a stub retro-closeout task whenever its footer/fix-cure signal completes a task whose commits carry real work — or is a verdict-only completion acceptable for batches too, with the report debt absorbed by the half-closeout policy row? Rows 1509 ("Half-closeout policy…") and 2407 ("Decide whether closeout-less completion… is acceptable for policy/docs-only tasks") own adjacent halves; this window's task 7 + the pre-formed `000001a2cac60c` are the ruling's evidence.
+2. **Fate of the pre-formed second batch**: task `000001a2cac60cdb2d…` is PENDING with its commits already landed under its footer (§c1). Let it preflight-complete zero-cost (fast, but it inherits the closeout gap), or cancel-and-rescue it so a run writes the closeout + ticks rows 24-28 deliberately?
 
 ## h) BAND DRIFT
 
-(skeleton placeholder)
+**None recorded.** The pool journal (43,793 facts, all-time) holds ZERO `task.reprioritized` facts — no priority move was recorded in this window's span (2026-12-12 → 2026-12-31) or at any earlier time. The ADR-0015 accountability section therefore has an empty ledger this window: every task in the inventory rode its enqueue-time priority (markers/AI scores/importance resolved at harvest), and no unblock-bump, aging override, or manual reprioritization was journaled. Note for the pool's next touch: confirm the fact type is actually wired on the write path (report-only observation §f20) — an always-empty accountability ledger is indistinguishable from an unwired emitter.
