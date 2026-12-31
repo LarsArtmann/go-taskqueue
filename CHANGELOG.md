@@ -44,6 +44,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   re-applies on every SSE swap. Paired with it: a per-burst "N new facts"
   badge on the feed (exact via per-line journal seq) and a pause-on-hover
   accumulator that resurfaces "N new while paused" on un-hover.
+- **Session lineage is journal state** (`tq show <id> --sessions`, ADR-0025):
+  the crush session an attempt ran in is recorded on the `task.requeued` /
+  `task.failed` facts (`RequeueEvidence.Session`, additive `session` key;
+  the dead-lettered mirror carries it too), so the resume ladder reads the
+  JOURNAL FIRST and the `$TQ_LOG_DIR` sidecar second — a vanished log dir no
+  longer silently degrades every resume to a fresh session. Parks resume the
+  same session on every re-claim; a session that never produced model output
+  goes fresh instead of double-paying the prompt; a resumed run re-pins the
+  repo's CURRENT model + reasoning effort; crush's not-found / child-session
+  refusals classify as a session-lost failure class (fresh fallback, no
+  attempt burn). `tq show <id> --sessions` prints the lineage per hop and
+  `tq tasks --parked` names the session each parked row will resume.
+  (BEHAVIOR CHANGE for journal readers: requeue/failure facts gain a
+  `session` key; unknown-key readers are unaffected.)
 - `tq serve --daily-budget N`: the live dashboard now renders the budget
   meter (`budget today spent/cap` + fill bar) when the operator passes the
   cap — previously the meter only existed behind the agent pool's own
