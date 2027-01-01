@@ -20,10 +20,13 @@ import (
 // that a reset pays for net-new LOAD-BEARING knowledge only — lives in
 // docs/agents-size-resets.md (moved there 2026-11-24, window-3 §f21/§f31:
 // the in-code log had grown ~115 lines and three entries deep in one day).
-// Last reset 28_560 → 29_000 (2026-12-11 cqrs-lint policy note, Commands);
-// the twin scripts/check-agents-size.sh re-syncs in the same change per
+// Last reset 29_000 → 32_000 (2027-01-01 foreign-growth attribution: the
+// 12-28 dd75ae9f daemon sweep grew AGENTS.md to 31_602 and its session
+// never reset — attribute, never prune); before that 28_560 → 29_000
+// (2026-12-11 cqrs-lint policy note, Commands); the twin
+// scripts/check-agents-size.sh re-syncs in the same change per
 // the sync-pins-same-change convention (AGENTS.md §Conventions).
-const agentsDocMaxBytes = 29_000
+const agentsDocMaxBytes = 32_000
 
 // TestAgentsDocSizeGuard keeps AGENTS.md from silently growing past its
 // byte budget (plan M89 residue); the failure names the top sections so a

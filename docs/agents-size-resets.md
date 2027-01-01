@@ -129,3 +129,12 @@ the §Commands buildflow cqrs-lint line (the ad-hoc lint entry point +
 .cqrs-lint.json policy pointer, incl. the locked-rule waiver dates;
 AGENTS.md 28_584 at reset, own growth, pruned nothing; twin
 scripts/check-agents-size.sh re-synced in the same change).
+
+2027-01-01 (foreign-growth attribution, window
+000001a2d1b3b4f7eb1c4b1d266900000000 item 2): conscious reset
+29_000 → 32_000 for the 12-28 dd75ae9f daemon-sweep growth to 31_602 B
+that the growing session never reset — the gate had been red for four
+days for every cmd/tq runner (attribute foreign growth, never prune;
+AGENTS.md 31_602 at reset, pruned nothing; twin
+scripts/check-agents-size.sh derives from the const, re-synced by the
+same change).

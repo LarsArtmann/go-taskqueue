@@ -1155,6 +1155,18 @@ func TestDoctorCrushManagedBlockPin(t *testing.T) {
 			checkWarn,
 			[]string{"no tq managed block"},
 		},
+		{
+			"deliberate outside-block max pin (the SystemNix --think shape)",
+			"model large zai/glm-5.4 --think --reasoning-effort max\n# >>> tq bootstrap (managed) >>>\npermissions allow view\n# <<< tq bootstrap (managed) <<<\n",
+			checkOK,
+			[]string{"effective pin --reasoning-effort max", "outside the managed block"},
+		},
+		{
+			"outside-block xhigh is still drift",
+			"model large zai/glm-5.3-flash --think --reasoning-effort xhigh\n# >>> tq bootstrap (managed) >>>\npermissions allow view\n# <<< tq bootstrap (managed) <<<\n",
+			checkWarn,
+			[]string{"outside the managed block", "--reasoning-effort xhigh", "the pool wants max"},
+		},
 	}
 
 	for _, tc := range cases {

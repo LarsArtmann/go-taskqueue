@@ -2250,6 +2250,13 @@ func doctorMcpEnrollment(repoName, path string) checkResult {
 // effort-carrying mechanism. The zai catalog renamed the top level
 // xhigh→max (crush v1.2.1 rejects xhigh client-side), so the pin is max
 // since 2027-01-01 and a legacy xhigh pin WARNs. Warn on drift, never FAIL.
+//
+// A repo may deliberately pin OUTSIDE the block (SystemNix renders
+// `model large … --think --reasoning-effort max` above the block because
+// the bootstrap template cannot express --think): crush applies rc lines
+// in order, so when the block itself pins nothing, the file's LAST
+// `model large` line is the effective pin — judge that instead of
+// false-warning the deliberate shape.
 func doctorCrushManagedBlock(repoName, path string) checkResult {
 	const name = "crush-pin:"
 
@@ -2280,6 +2287,15 @@ func doctorCrushManagedBlock(repoName, path string) checkResult {
 		}
 	}
 
+	inside := true
+
+	if effort == "" {
+		if fileEffort, ok := lastModelEffort(string(b)); ok {
+			effort = fileEffort
+			inside = false
+		}
+	}
+
 	switch {
 	case !inBlockSeen(b):
 		return checkResult{
@@ -2293,9 +2309,17 @@ func doctorCrushManagedBlock(repoName, path string) checkResult {
 			Detail: "managed block pins no --reasoning-effort (the pool wants max; run tq bootstrap --model <provider/model>)",
 		}
 	case effort != "max":
+		detail := "managed block pins --reasoning-effort " + effort + " (the pool wants max; the zai catalog renamed xhigh to max and crush rejects xhigh; run tq bootstrap)"
+		if !inside {
+			detail = "file pins --reasoning-effort " + effort + " outside the managed block (the pool wants max; crush rejects " + effort + "; re-emit the line with max — tq bootstrap would drop the deliberate outside-block shape)"
+		}
+
+		return checkResult{Name: name + repoName, Status: checkWarn, Detail: detail}
+	case !inside:
 		return checkResult{
-			Name: name + repoName, Status: checkWarn,
-			Detail: "managed block pins --reasoning-effort " + effort + " (the pool wants max; the zai catalog renamed xhigh to max and crush rejects xhigh; run tq bootstrap)",
+			Name:   name + repoName,
+			Status: checkOK,
+			Detail: "effective pin --reasoning-effort max (last model large line sits outside the managed block — the deliberate shape)",
 		}
 	default:
 		return checkResult{
@@ -2304,6 +2328,30 @@ func doctorCrushManagedBlock(repoName, path string) checkResult {
 			Detail: "managed block pins --reasoning-effort max",
 		}
 	}
+}
+
+// lastModelEffort returns the reasoning effort of the .crushrc's LAST
+// `model large` line — crush applies rc lines in order, so the last one
+// wins — and whether such a line exists at all.
+func lastModelEffort(content string) (string, bool) {
+	effort := ""
+	found := false
+
+	for line := range strings.SplitSeq(content, "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 3 || fields[0] != "model" || fields[1] != "large" {
+			continue
+		}
+
+		for i, f := range fields {
+			if f == "--reasoning-effort" && i+1 < len(fields) {
+				effort = fields[i+1]
+				found = true
+			}
+		}
+	}
+
+	return effort, found
 }
 
 // inBlockSeen reports whether the file contains the managed-block opener.
