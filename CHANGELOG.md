@@ -19,7 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   prompt contract: the verdict is the FIRST command after the report commit.
   First production exercises 2027-01-01: the footer-signal preflight completed
   three reclaim/rescue completions with zero session usage; the window-report
-  variant awaits its first re-dispatched window.
+  variant has not fired yet — the window's committed same-window report
+  (2027-01-01 19-09) names only truncated task ids, which the full-id matcher
+  never treats as evidence (re-dispatch attempt 5 re-verified the window
+  instead of resuming).
 - **`--verify-wrapper`** (`tq agent-pool`, `tq worker --agents`): start every
   verify gate, and the baseline probe that re-runs it, through a command line
   of the pool's choosing (split on whitespace, `{task}` = the task id, the
