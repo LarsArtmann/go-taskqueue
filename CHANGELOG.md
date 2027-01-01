@@ -263,6 +263,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   the DLQ table's region label was renamed "Dead-letter queue window"
   (the domain term) so it stops duplicating the enclosing section
   region's accessible name (axe landmark-unique advisory cured).
+- **`tq doctor` crush-pin false-OK on a stale file-last effort pin**: crush applies
+  rc lines in order, so a `model large … --reasoning-effort <non-max>` line placed
+  AFTER the tq-managed block is the effective pin — the check consulted the file's
+  last effort line only when the block itself pinned nothing, so the override shape
+  passed as ok while the run would die on it (a legacy `xhigh` line: crush ≥ v1.2.1
+  rejects it client-side). The file's last effort line is now judged
+  unconditionally: a non-max override WARNs with re-emit-max advice naming the dead
+  block pin; a same-value trailing max line stays ok, and the deliberate
+  outside-block shape keeps its own wording. (BEHAVIOR CHANGE for doctor readers:
+  a previously-ok shape now WARNs.)
 
 ### Internal
 
