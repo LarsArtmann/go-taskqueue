@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Zero-cost done-prompt resume** (`tq agent-pool --status-every`): a
+  re-dispatched done-prompt completes at zero cost when a committed top-level
+  `docs/status/*.md` window report at HEAD names EVERY task id in its window
+  (`headWindowReport`: newest-first, clock-first report names only — the README
+  index and `tasks/` closeouts never qualify, partial ids and uncommitted files
+  are no signal; git plumbing failures degrade to the prompt's dispatch-time
+  dedup). No agent run, no verdict channel, no calibration row; the verify gate
+  still runs and a red gate at the baseline rev requeues WITHOUT burn. Paired
+  prompt contract: the verdict is the FIRST command after the report commit.
+  First production exercises 2027-01-01: the footer-signal preflight completed
+  four reclaim/rescue completions with zero session usage; the window-report
+  variant awaits its first re-dispatched window.
 - **`--verify-wrapper`** (`tq agent-pool`, `tq worker --agents`): start every
   verify gate, and the baseline probe that re-runs it, through a command line
   of the pool's choosing (split on whitespace, `{task}` = the task id, the
