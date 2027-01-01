@@ -7,6 +7,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -369,6 +370,276 @@ func TestStatusExecutorVerifyGateGatesCompletion(t *testing.T) {
 
 			if _, ok := errors.AsType[*PermanentError](err); ok {
 				t.Fatalf("verify failure must be retryable, got permanent: %v", err)
+			}
+		})
+	}
+}
+
+// commitAllT stages and commits everything in the fixture repo (setupGitRepo
+// pinned the repo-local identity, so no env juggling).
+func commitAllT(t *testing.T, repo, msg string) {
+	t.Helper()
+
+	add := exec.Command("git", "-C", repo, "add", "-A")
+	if out, err := add.CombinedOutput(); err != nil {
+		t.Fatalf("git add: %v: %s", err, out)
+	}
+
+	commit := exec.Command("git", "-C", repo, "commit", "-q", "--allow-empty", "-m", msg)
+	if out, err := commit.CombinedOutput(); err != nil {
+		t.Fatalf("git commit: %v: %s", err, out)
+	}
+}
+
+// TestStatusPromptRecordsVerdictImmediately pins the verdict-position cure
+// for the reported-but-never-completed class (done-prompt task
+// 000001a2c942682c: the run committed its full window report and died
+// before the verdict step, so the queue re-dispatched the entire window
+// ~20 h later for fully reported work): the Finish contract must order the
+// verdict as the very next command after the commit and demote every
+// remaining step to post-verdict best effort. Phrase matching is
+// whitespace-collapsed so line wrapping inside the template cannot
+// false-fail the pin.
+func TestStatusPromptRecordsVerdictImmediately(t *testing.T) {
+	t.Parallel()
+
+	collapsed := strings.Join(strings.Fields(statusPrompt(statusPayloadT())), " ")
+
+	for _, want := range []string{
+		"IMMEDIATELY after that commit",
+		"NOTHING in between",
+		"ONLY completion signal",
+		"must be one command",
+		"Only AFTER the verdict is recorded",
+		"half-closeout",
+	} {
+		if !strings.Contains(collapsed, want) {
+			t.Fatalf("prompt lacks %q (verdict-immediately contract missing)", want)
+		}
+	}
+}
+
+// TestHeadWindowReportTable pins the resume preflight's matcher (the
+// reported-but-never-completed cure): a committed top-level docs/status
+// window report naming EVERY window task ID is the resume signal; a
+// subdirectory closeout, a partial ID match, an uncommitted worktree file,
+// an archived report and git plumbing failures never are — the preflight
+// degrades to "no signal" and the prompt's dispatch-time dedup stays the
+// fallback.
+func TestHeadWindowReportTable(t *testing.T) {
+	t.Parallel()
+
+	window := []StatusCompletion{
+		{TaskID: "0001a", Item: "one"},
+		{TaskID: "0001b", Item: "two"},
+	}
+
+	newRepo := func(t *testing.T, files map[string]string, commit bool) string {
+		t.Helper()
+
+		repo := t.TempDir()
+		setupGitRepo(t, repo)
+
+		for rel, body := range files {
+			path := filepath.Join(repo, rel)
+			if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+
+		if commit {
+			commitAllT(t, repo, "window report")
+		}
+
+		return repo
+	}
+
+	tests := []struct {
+		name   string
+		files  map[string]string
+		commit bool
+		window []StatusCompletion
+		want   string
+	}{
+		{
+			name: "committed report naming every id is the signal",
+			files: map[string]string{
+				"docs/status/2026-12-31_14-09_window.md": "# window\n- task 0001a: one\n- task 0001b: two\n",
+			},
+			commit: true,
+			window: window,
+			want:   "docs/status/2026-12-31_14-09_window.md",
+		},
+		{
+			name: "newest matching report wins",
+			files: map[string]string{
+				"docs/status/2026-12-31_14-09_window.md":   "- task 0001a: one\n- task 0001b: two\n",
+				"docs/status/2027-01-01_14-41_reverify.md": "re-verification: - task 0001a: one - task 0001b: two\n",
+			},
+			commit: true,
+			window: window,
+			want:   "docs/status/2027-01-01_14-41_reverify.md",
+		},
+		{
+			name: "partial id match is no signal",
+			files: map[string]string{
+				"docs/status/2026-12-31_14-09_window.md": "- task 0001a: one\n",
+			},
+			commit: true,
+			window: window,
+			want:   "",
+		},
+		{
+			name: "uncommitted report is no signal",
+			files: map[string]string{
+				"docs/status/2026-12-31_14-09_window.md": "- task 0001a: one\n- task 0001b: two\n",
+			},
+			commit: false,
+			window: window,
+			want:   "",
+		},
+		{
+			name: "tasks closeout never covers a window",
+			files: map[string]string{
+				"docs/status/tasks/2026-12-31_task-0001a.md": "0001a\n0001b\n",
+			},
+			commit: true,
+			window: window,
+			want:   "",
+		},
+		{
+			name: "archived report is retired history",
+			files: map[string]string{
+				"docs/status/archived/2026-12-31_14-09_window.md": "0001a\n0001b\n",
+			},
+			commit: true,
+			window: window,
+			want:   "",
+		},
+		{
+			name:   "id appears nowhere is no signal",
+			commit: true,
+			window: []StatusCompletion{{TaskID: "ffff", Item: "ghost"}},
+			want:   "",
+		},
+		{
+			name:   "empty window is no signal",
+			commit: true,
+			window: nil,
+			want:   "",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			repo := newRepo(t, tt.files, tt.commit)
+
+			if got := headWindowReport(repo, tt.window); got != tt.want {
+				t.Fatalf("headWindowReport = %q, want %q", got, tt.want)
+			}
+		})
+	}
+
+	t.Run("no git repo is no signal", func(t *testing.T) {
+		t.Parallel()
+
+		if got := headWindowReport(t.TempDir(), window); got != "" {
+			t.Fatalf("headWindowReport = %q, want empty outside a git repo", got)
+		}
+	})
+}
+
+// TestStatusExecutorResumeCompletesWithoutAgent pins the zero-cost cure for
+// the reported-but-never-completed class: when a committed window report at
+// HEAD already names the dispatch's task IDs, the executor completes from
+// that evidence — the stub agent (which fails loudly if dispatched) never
+// runs, the verdict channel is not needed, and the detail carries
+// resumed=true naming the committed report with its verify receipt. The
+// gate still gates: a pre-existing red tree is the baseline class
+// (retryable requeue without burn), never a completion and never permanent.
+func TestStatusExecutorResumeCompletesWithoutAgent(t *testing.T) {
+	t.Parallel()
+
+	newResumeRepo := func(t *testing.T) string {
+		t.Helper()
+
+		repo := t.TempDir()
+		setupGitRepo(t, repo)
+
+		path := filepath.Join(repo, "docs/status/2026-12-31_14-09_window.md")
+		if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("# window\n- task t-1: done\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+
+		commitAllT(t, repo, "docs(status): done-prompt window report")
+
+		return repo
+	}
+
+	tests := []struct {
+		name    string
+		verify  string
+		wantErr bool
+	}{
+		{name: "passing gate completes the resume", verify: "test -f docs/status/2026-12-31_14-09_window.md"},
+		{name: "pre-existing red gate requeues retryable", verify: "exit 7", wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			repo := newResumeRepo(t)
+
+			e := &StatusExecutor{Agent: &AgentExecutor{Bin: makeStubAgent(t, "echo 'agent must never run on a resume' >&2; exit 99")}}
+
+			ctx, sink := NewSink(context.Background())
+			err := e.Execute(ctx, statusTaskT(t, StatusPayload{
+				Repo:      repo,
+				Project:   "demo",
+				Completed: []StatusCompletion{{TaskID: "t-1", Item: "item"}},
+				Verify:    tt.verify,
+			}))
+
+			if tt.wantErr {
+				if err == nil {
+					t.Fatal("resume over a pre-existing red gate must fail")
+				}
+
+				if _, ok := errors.AsType[*VerifyGateError](err); !ok {
+					t.Fatalf("pre-existing red gate must classify as the VerifyGateError baseline class, got: %v", err)
+				}
+
+				if _, ok := errors.AsType[*PermanentError](err); ok {
+					t.Fatal("baseline gate failure must be retryable")
+				}
+
+				return
+			}
+
+			if err != nil {
+				t.Fatalf("Execute: %v", err)
+			}
+
+			var got StatusResult
+			if err := json.Unmarshal(sink.Detail(), &got); err != nil {
+				t.Fatalf("sink detail %s: %v", sink.Detail(), err)
+			}
+
+			if !got.Resumed || got.Report != "docs/status/2026-12-31_14-09_window.md" {
+				t.Fatalf("detail = %+v, want resumed completion naming the committed report", got)
+			}
+
+			if got.Verify == nil {
+				t.Fatal("resume completion must carry the verify receipt")
 			}
 		})
 	}

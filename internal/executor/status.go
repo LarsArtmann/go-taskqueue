@@ -86,6 +86,13 @@ type StatusResult struct {
 	// Attestation is the write-time verdict on Verify (same contract as the
 	// agent path).
 	Attestation *VerifyVerdict `json:"attestation,omitempty"`
+	// Resumed marks a zero-cost completion (the reported-but-never-completed
+	// cure): the dispatch-time preflight found a committed window report at
+	// HEAD already naming this dispatch's task IDs, so no agent ran — the
+	// completion derives from that report plus the verify gate alone (no
+	// verdict channel, no session usage, no calibration row — nothing was
+	// paid). Absent (= false) on a normal agent run.
+	Resumed bool `json:"resumed,omitempty"`
 }
 
 // defaultStatusTaskTimeout bounds one status run unless the payload overrides.
@@ -134,6 +141,10 @@ func (e *StatusExecutor) Execute(ctx context.Context, t task.Task) error {
 	defer cancel()
 
 	baseRev := gitHeadRev(repoDir)
+
+	if report := headWindowReport(repoDir, payload.Completed); report != "" {
+		return e.resumeComplete(runCtx, t, payload, agent, repoDir, baseRev, report)
+	}
 
 	output, verdict, err := agent.runAgent(runCtx, repoDir, &AgentPayload{
 		Repo:   payload.Repo,
@@ -191,6 +202,127 @@ func (e *StatusExecutor) Execute(ctx context.Context, t task.Task) error {
 	recordRunOutcome(ctx, &result, "status", raw, output, "", t.ID)
 
 	return nil
+}
+
+// resumeComplete closes the reported-but-never-completed class at zero
+// cost: the preflight found a committed window report at HEAD already
+// naming this dispatch's task IDs, so the earlier done-prompt finished its
+// work and only its verdict step was lost (killed run, provider storm).
+// The completion derives from that report — no agent dispatch, no verdict
+// channel, no session usage, no calibration row — with the same verify
+// gate as a full run as the verification-only contract: it proves the tree
+// the report was committed on still builds before the completion counts.
+// A gate that also fails at HEAD is the baseline class (VerifyGateError):
+// the tree was broken by someone else, so the attempt requeues without
+// burn and retries the same evidence next claim.
+func (e *StatusExecutor) resumeComplete(
+	ctx context.Context,
+	t task.Task,
+	payload StatusPayload,
+	agent *AgentExecutor,
+	repoDir, baseRev, report string,
+) error {
+	verifyOut, err := runVerify(
+		ctx,
+		t.ID,
+		repoDir,
+		&AgentPayload{Verify: payload.Verify},
+		false,
+		baseRev,
+		withVerifyWrapper(agent.VerifyWrapper),
+	)
+	if err != nil {
+		SetVerifyFailureEvidence(ctx, verifyOut, err)
+
+		return err
+	}
+
+	result := StatusResult{
+		Report:      report,
+		Resumed:     true,
+		Verify:      verifyOut.Receipt,
+		Attestation: verifyOut.Attest(""),
+	}
+
+	detail, _ := json.Marshal(result)
+	SetResultDetail(ctx, detail)
+
+	return nil
+}
+
+// headWindowReport returns the repo-relative path of the newest committed
+// top-level docs/status/*.md window report naming EVERY task ID in the
+// window, or "" when none does. The scan reads HEAD only — a dirty
+// worktree cannot forge a resume signal, and an --allow-dirty pool still
+// qualifies — and top level only: docs/status/tasks/ closeouts name one
+// task each and never cover a window, docs/status/archived/ is retired
+// history. Plumbing failures (no git, unborn HEAD, grep miss) read as "no
+// signal": the prompt's dispatch-time dedup stays the fallback, never a
+// preflight hard error.
+func headWindowReport(repoDir string, completed []StatusCompletion) string {
+	want := make([]string, 0, len(completed))
+	seen := make(map[string]bool, len(completed))
+
+	for _, c := range completed {
+		if c.TaskID == "" || seen[c.TaskID] {
+			continue
+		}
+
+		seen[c.TaskID] = true
+		want = append(want, c.TaskID)
+	}
+
+	if len(want) == 0 {
+		return ""
+	}
+
+	candidates, err := gitRun(repoDir, "grep", "-l", "-F", want[0], "HEAD", "--", "docs/status/")
+	if err != nil {
+		return ""
+	}
+
+	lines := strings.Split(candidates, "\n")
+
+	// git grep walks the tree in path order; reverse iteration makes the
+	// newest clock-first window report win when several name the IDs (the
+	// original pass and its re-verification both do).
+	for i := len(lines) - 1; i >= 0; i-- {
+		rel, ok := strings.CutPrefix(strings.TrimSpace(lines[i]), "HEAD:")
+		if !ok {
+			continue
+		}
+
+		rel = strings.TrimSpace(rel)
+
+		rest, isTopLevel := strings.CutPrefix(rel, "docs/status/")
+		if !isTopLevel || !strings.HasSuffix(rel, ".md") || strings.Contains(rest, "/") {
+			continue
+		}
+
+		blob, err := gitRun(repoDir, "show", "HEAD:"+rel)
+		if err != nil {
+			continue
+		}
+
+		if namesAll(blob, want) {
+			return rel
+		}
+	}
+
+	return ""
+}
+
+// namesAll reports whether content carries every full task ID as an exact
+// substring — window and re-verification reports quote the full IDs (the
+// done-prompt's "task <id>:" window listing), so a partial ID never counts.
+func namesAll(content string, ids []string) bool {
+	for _, id := range ids {
+		if !strings.Contains(content, id) {
+			return false
+		}
+	}
+
+	return true
 }
 
 // parseStatusResult enforces the mechanical contract: a verdict JSON object
@@ -328,20 +460,33 @@ Do not modify code, configuration, tests, or any other tracked file. If you noti
 
 ## Finish
 
-1. Commit your changes with a clear message ending in the exact footer line
+1. Commit ALL your remaining changes (the filled-in report, the TODO_LIST.md
+   items, any doc maintenance) with a clear message ending in the exact
+   footer line
    Task-Queue-ID: {{TASK_ID}}
    (you have explicit permission to commit for this task). The footer must be
    the FINAL line of the message: if your tooling appends an attribution block
    (e.g. "Generated with Crush" / "Assisted-by"), put the footer AFTER that
    block — a footer stranded above attribution is invisible to git trailers
    and the pre-commit hook rejects the commit. Never push.
-2. Record your result by running EXACTLY:
+2. IMMEDIATELY after that commit — the very next command you run, NOTHING in
+   between — record your result by running EXACTLY:
 
 tq verdict '{"report": "docs/status/<the-file-you-wrote>.md", "next_items": <number of items appended>}
 
 (tq validates the JSON and writes $TQ_RESULT_FILE — the queue reads that file after you exit; if tq is not on PATH, write the same one-line JSON to $TQ_RESULT_FILE yourself)
 
-This verdict recording is the close contract's non-negotiable FINAL exit step: a committed report without a recorded verdict is a half-closeout (the queue re-claims the task and burns a paid re-dispatch).
+   The verdict is the queue's ONLY completion signal for this task, so the
+   gap between the commit and the verdict must be one command. NOTHING runs
+   in between — no verify-battery re-run, no report polish, no further
+   TODO_LIST or doc edits: a 2026-12-31 run committed its complete window
+   report and was killed before the verdict step, and the queue — blind to
+   the finished work — paid a full re-dispatch of the entire window ~20
+   hours later. A committed report without a recorded verdict is a
+   half-closeout (the queue re-claims the task and burns a paid re-dispatch).
+3. Only AFTER the verdict is recorded, finish any remaining tail work (a
+   final gate re-run for receipts, further polish) as best-effort footer
+   commits — the completion no longer depends on them.
 
 The report path must be relative to the repository root; the file must exist when you finish.
 `)
