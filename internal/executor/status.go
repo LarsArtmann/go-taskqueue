@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -250,15 +252,25 @@ func (e *StatusExecutor) resumeComplete(
 	return nil
 }
 
+// statusReportName matches the clock-first window-report filename convention
+// (<ts>_<slug>.md, ts = YYYY-MM-DD_HH-MM): the only committed docs/status
+// files that can be a window report. A top-level non-report file never
+// qualifies even when it quotes window task IDs verbatim — the README.md
+// index rows do, and naming an id is not reporting a window.
+var statusReportName = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_`)
+
 // headWindowReport returns the repo-relative path of the newest committed
-// top-level docs/status/*.md window report naming EVERY task ID in the
-// window, or "" when none does. The scan reads HEAD only — a dirty
-// worktree cannot forge a resume signal, and an --allow-dirty pool still
-// qualifies — and top level only: docs/status/tasks/ closeouts name one
-// task each and never cover a window, docs/status/archived/ is retired
-// history. Plumbing failures (no git, unborn HEAD, grep miss) read as "no
-// signal": the prompt's dispatch-time dedup stays the fallback, never a
-// preflight hard error.
+// top-level docs/status window report naming EVERY task ID in the window,
+// or "" when none does. The scan reads HEAD only — a dirty worktree cannot
+// forge a resume signal, and an --allow-dirty pool still qualifies. Top
+// level only: docs/status/tasks/ closeouts name one task each and never
+// cover a window, docs/status/archived/ is retired history. Clock-first
+// shape only (statusReportName): git tree order sorts date-named reports
+// before README.md, so without the shape gate reversed iteration would
+// complete on the index's verbatim ID mentions instead of a real report.
+// Plumbing failures (no git, unborn HEAD, grep miss) read as "no signal":
+// the prompt's dispatch-time dedup stays the fallback, never a preflight
+// hard error.
 func headWindowReport(repoDir string, completed []StatusCompletion) string {
 	want := make([]string, 0, len(completed))
 	seen := make(map[string]bool, len(completed))
@@ -286,8 +298,8 @@ func headWindowReport(repoDir string, completed []StatusCompletion) string {
 	// git grep walks the tree in path order; reverse iteration makes the
 	// newest clock-first window report win when several name the IDs (the
 	// original pass and its re-verification both do).
-	for i := len(lines) - 1; i >= 0; i-- {
-		rel, ok := strings.CutPrefix(strings.TrimSpace(lines[i]), "HEAD:")
+	for _, line := range slices.Backward(lines) {
+		rel, ok := strings.CutPrefix(strings.TrimSpace(line), "HEAD:")
 		if !ok {
 			continue
 		}
@@ -296,6 +308,10 @@ func headWindowReport(repoDir string, completed []StatusCompletion) string {
 
 		rest, isTopLevel := strings.CutPrefix(rel, "docs/status/")
 		if !isTopLevel || !strings.HasSuffix(rel, ".md") || strings.Contains(rest, "/") {
+			continue
+		}
+
+		if !statusReportName.MatchString(rest) {
 			continue
 		}
 

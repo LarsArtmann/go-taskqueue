@@ -423,9 +423,11 @@ func TestStatusPromptRecordsVerdictImmediately(t *testing.T) {
 // reported-but-never-completed cure): a committed top-level docs/status
 // window report naming EVERY window task ID is the resume signal; a
 // subdirectory closeout, a partial ID match, an uncommitted worktree file,
-// an archived report and git plumbing failures never are — the preflight
-// degrades to "no signal" and the prompt's dispatch-time dedup stays the
-// fallback.
+// an archived report, a top-level non-report file (the README.md index
+// quotes the IDs verbatim and tree order sorts it before the date-named
+// reports, so reversed iteration would examine it first) and git plumbing
+// failures never are — the preflight degrades to "no signal" and the
+// prompt's dispatch-time dedup stays the fallback.
 func TestHeadWindowReportTable(t *testing.T) {
 	t.Parallel()
 
@@ -514,6 +516,25 @@ func TestHeadWindowReportTable(t *testing.T) {
 			name: "archived report is retired history",
 			files: map[string]string{
 				"docs/status/archived/2026-12-31_14-09_window.md": "0001a\n0001b\n",
+			},
+			commit: true,
+			window: window,
+			want:   "",
+		},
+		{
+			name: "README index naming every id never outranks the report",
+			files: map[string]string{
+				"docs/status/2027-01-01_14-41_reverify.md": "- task 0001a: one - task 0001b: two\n",
+				"docs/status/README.md":                    "# Index\n- 2027-01-01: task 0001a one; task 0001b two\n",
+			},
+			commit: true,
+			window: window,
+			want:   "docs/status/2027-01-01_14-41_reverify.md",
+		},
+		{
+			name: "README-only index mentions are no signal",
+			files: map[string]string{
+				"docs/status/README.md": "task 0001a: one\n task 0001b: two\n",
 			},
 			commit: true,
 			window: window,
