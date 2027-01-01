@@ -109,8 +109,10 @@ type doctorOptions struct {
 const doctorHeartbeatWindow = 10 * time.Minute
 
 // doctorCrushMinVersion is the agent binary's version floor: v0.94.1 made
-// `--reasoning-effort` accept the flash levels (owner ruling 2026-09-14:
-// glm-5.3-flash is low|high|xhigh and the pool ALWAYS wants xhigh), so an
+// `--reasoning-effort` accept the flash levels (owner ruling 2026-09-14: the
+// pool ALWAYS wants the top effort — pinned as xhigh until the zai catalog
+// renamed the top level to max; crush v1.2.1 rejects xhigh for glm-5.3-flash
+// with accepted low|high|max, so any xhigh pin exits 1 client-side), so an
 // older binary silently cannot honor the managed block's effort pin.
 const doctorCrushMinVersion = "0.94.1"
 
@@ -234,7 +236,7 @@ func doctorCrushVersionCheck(ctx context.Context, bin string) checkResult {
 		return checkResult{
 			Name: name, Status: checkWarn,
 			Detail: "crush " + v + " is below the " + doctorCrushMinVersion +
-				" floor — --reasoning-effort xhigh pinning unreliable; upgrade the binary",
+				" floor — --reasoning-effort max pinning unreliable; upgrade the binary",
 		}
 	}
 
@@ -2244,8 +2246,10 @@ func doctorMcpEnrollment(repoName, path string) checkResult {
 
 // doctorCrushManagedBlock verifies the repo's .crushrc tq-managed block
 // pins the pool's reasoning effort: the owner ruling (2026-09-14) is that
-// the pool ALWAYS wants xhigh, and the managed block is the only
-// effort-carrying mechanism. Warn on drift, never FAIL.
+// the pool ALWAYS wants the top effort, and the managed block is the only
+// effort-carrying mechanism. The zai catalog renamed the top level
+// xhigh→max (crush v1.2.1 rejects xhigh client-side), so the pin is max
+// since 2027-01-01 and a legacy xhigh pin WARNs. Warn on drift, never FAIL.
 func doctorCrushManagedBlock(repoName, path string) checkResult {
 	const name = "crush-pin:"
 
@@ -2286,18 +2290,18 @@ func doctorCrushManagedBlock(repoName, path string) checkResult {
 		return checkResult{
 			Name:   name + repoName,
 			Status: checkWarn,
-			Detail: "managed block pins no --reasoning-effort (the pool wants xhigh; run tq bootstrap --model <provider/model>)",
+			Detail: "managed block pins no --reasoning-effort (the pool wants max; run tq bootstrap --model <provider/model>)",
 		}
-	case effort != "xhigh":
+	case effort != "max":
 		return checkResult{
 			Name: name + repoName, Status: checkWarn,
-			Detail: "managed block pins --reasoning-effort " + effort + " (the pool wants xhigh; run tq bootstrap)",
+			Detail: "managed block pins --reasoning-effort " + effort + " (the pool wants max; the zai catalog renamed xhigh to max and crush rejects xhigh; run tq bootstrap)",
 		}
 	default:
 		return checkResult{
 			Name:   name + repoName,
 			Status: checkOK,
-			Detail: "managed block pins --reasoning-effort xhigh",
+			Detail: "managed block pins --reasoning-effort max",
 		}
 	}
 }

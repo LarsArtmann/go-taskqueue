@@ -326,8 +326,10 @@ tq bootstrap --install                                      # systemd user unit 
 ```
 
 `--agents N` sets pool concurrency and the machine-wide agent cap;
-`--reasoning` defaults to `xhigh` (max possible; applied when `--model` is
-set). Full agent output sidecars default ON
+`--reasoning` defaults to `max` (strongest effort; applied when `--model` is
+set; the zai catalog renamed the top level `xhigh`→`max` and crush ≥ v1.2.1
+rejects `xhigh` — `--reasoning xhigh` is accepted as a deprecated alias).
+Full agent output sidecars default ON
 (`~/.local/state/tq/logs/<task-id>.log`; `--log-dir ""` turns them off) — a
 daemon you cannot watch needs its logs. Re-running is safe: the managed block
 is replaced in place, existing user config untouched.

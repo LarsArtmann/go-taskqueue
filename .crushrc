@@ -12,5 +12,5 @@ export TQ_HOOK_DENY_LOG="$HOME/.cache/tq-hook-deny.log"
 # >>> tq bootstrap (managed) >>>
 permissions allow view ls grep glob edit multiedit write bash fetch download todos
 option metrics false
-model large zai/glm-5.3-flash --reasoning-effort xhigh
+model large zai/glm-5.3-flash --reasoning-effort max
 # <<< tq bootstrap (managed) <<<

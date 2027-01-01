@@ -79,7 +79,7 @@ type bootstrapOptions struct {
 	projectsDir    string
 	agents         int    // pool concurrency AND machine-wide agent cap
 	model          string // "" = inherit each repo's crush config default
-	reasoning      string // low|medium|high|xhigh; applied when model is set
+	reasoning      string // low|medium|high|max ("xhigh" accepted as a deprecated alias); applied when model is set
 	verify         map[string]string
 	interval       time.Duration
 	dailyBudget    int
@@ -214,8 +214,8 @@ func parseBootstrapArgs(args []string) (bootstrapOptions, error) {
 	fs.StringVar(
 		&opts.reasoning,
 		"reasoning",
-		"xhigh",
-		"reasoning effort for the pinned model: low|medium|high|xhigh (xhigh = max possible)",
+		"max",
+		"reasoning effort for the pinned model: low|medium|high|max (\"xhigh\" is accepted as a deprecated alias for max)",
 	)
 	verifyFlag := fs.String("verify", "", "per-repo verify override written into .tq-verify: name=cmd,name=cmd")
 	fs.DurationVar(&opts.interval, "interval", 5*time.Minute, "harvest cadence")
@@ -307,6 +307,9 @@ func parseBootstrapArgs(args []string) (bootstrapOptions, error) {
 
 	if opts.model != "" {
 		opts.reasoning = strings.ToLower(strings.TrimSpace(opts.reasoning))
+		if opts.reasoning == "xhigh" {
+			opts.reasoning = "max"
+		}
 	}
 
 	if err := opts.validate(); err != nil {
@@ -359,9 +362,9 @@ func (o bootstrapOptions) validate() error {
 	}
 
 	switch o.reasoning {
-	case "low", "medium", "high", "xhigh":
+	case "low", "medium", "high", "max":
 	default:
-		return fmt.Errorf("bootstrap: --reasoning %q: want low|medium|high|xhigh", o.reasoning)
+		return fmt.Errorf("bootstrap: --reasoning %q: want low|medium|high|max (xhigh is accepted as an alias for max)", o.reasoning)
 	}
 
 	if o.install && o.once {

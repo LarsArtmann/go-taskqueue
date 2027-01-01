@@ -43,7 +43,7 @@ func readRepo(t *testing.T, dir, name string) string {
 func TestEnsureCrushConfigCreatesIdempotentBlocks(t *testing.T) {
 	repo := writeRepo(t, map[string]string{})
 
-	o := bootstrapOptions{model: "zai/glm-5.3-flash", reasoning: "xhigh"}
+	o := bootstrapOptions{model: "zai/glm-5.3-flash", reasoning: "max"}
 
 	changed, err := o.ensureCrushConfig(repo)
 	if err != nil || !changed {
@@ -54,7 +54,7 @@ func TestEnsureCrushConfigCreatesIdempotentBlocks(t *testing.T) {
 	for _, want := range []string{
 		"permissions allow " + agentTools,
 		"option metrics false",
-		"model large zai/glm-5.3-flash --reasoning-effort xhigh",
+		"model large zai/glm-5.3-flash --reasoning-effort max",
 		tqManagedStart, tqManagedEnd,
 	} {
 		if !strings.Contains(got, want) {
@@ -230,7 +230,7 @@ func TestComposePoolArgs(t *testing.T) {
 		projectsDir: "/home/me/projects",
 		agents:      2,
 		model:       "zai/glm-5.3-flash",
-		reasoning:   "xhigh",
+		reasoning:   "max",
 		interval:    5 * time.Minute,
 		dailyBudget: 20,
 		maxPerTick:  3,
@@ -471,7 +471,7 @@ func TestParseBootstrapArgsValidation(t *testing.T) {
 	}{
 		{"no repos", []string{}, "no repos"},
 		{"model needs provider", []string{"--model", "glm-5.3-flash", "CV"}, "provider/model"},
-		{"bad reasoning", []string{"--model", "zai/glm", "--reasoning", "max", "CV"}, "low|medium|high|xhigh"},
+		{"bad reasoning", []string{"--model", "zai/glm", "--reasoning", "ultra", "CV"}, "low|medium|high|max"},
 		{"install vs once", []string{"--install", "--once", "CV"}, "daemon mode"},
 		{"install vs dry-run", []string{"--install", "--dry-run", "CV"}, "contradictory"},
 	}
@@ -494,8 +494,16 @@ func TestParseBootstrapArgsValidation(t *testing.T) {
 		t.Fatalf("repos not merged: %v", o.repos)
 	}
 
-	if o.agents != 3 || o.reasoning != "xhigh" || !o.yolo || o.review || !o.reviewAutofix || !o.exclusive {
+	if o.agents != 3 || o.reasoning != "max" || !o.yolo || o.review || !o.reviewAutofix || !o.exclusive {
 		t.Fatalf("unexpected defaults: %+v", o)
+	}
+
+	oAlias, err := parseBootstrapArgs([]string{"--model", "zai/glm-5.3-flash", "--reasoning", "xhigh", "c"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if oAlias.reasoning != "max" {
+		t.Fatalf("xhigh alias: reasoning = %q want max (normalized)", oAlias.reasoning)
 	}
 }
 

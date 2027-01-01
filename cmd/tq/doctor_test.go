@@ -1126,10 +1126,16 @@ func TestDoctorCrushManagedBlockPin(t *testing.T) {
 		wantIn     []string
 	}{
 		{
-			"xhigh pinned",
-			"# >>> tq bootstrap (managed) >>>\nmodel large zai/glm-5.3-flash --reasoning-effort xhigh\n# <<< tq bootstrap (managed) <<<\n",
+			"max pinned",
+			"# >>> tq bootstrap (managed) >>>\nmodel large zai/glm-5.3-flash --reasoning-effort max\n# <<< tq bootstrap (managed) <<<\n",
 			checkOK,
-			[]string{"xhigh"},
+			[]string{"--reasoning-effort max"},
+		},
+		{
+			"legacy xhigh pin",
+			"# >>> tq bootstrap (managed) >>>\nmodel large zai/glm-5.3-flash --reasoning-effort xhigh\n# <<< tq bootstrap (managed) <<<\n",
+			checkWarn,
+			[]string{"--reasoning-effort xhigh", "the pool wants max"},
 		},
 		{
 			"wrong effort",

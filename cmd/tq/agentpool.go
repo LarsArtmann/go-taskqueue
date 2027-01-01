@@ -554,12 +554,13 @@ func parseAgentPoolOptions(args []string) (agentPoolOptions, error) {
 
 	// --model retired per the .crushrc ruling (05-29 e4/g2): model + effort
 	// live ONLY in the repo .crushrc managed block (the pool always wants
-	// xhigh) — a payload-level model makes the executor pass `crush run -m`,
+	// max — the catalog renamed xhigh→max) — a payload-level model makes
+	// the executor pass `crush run -m`,
 	// which RESETS the reasoning effort to the provider default. Checked
 	// AFTER the config file so a `model =` line there dies the same death.
 	if *v.model != "" {
 		return agentPoolOptions{}, errors.New(
-			"agent-pool: --model is retired: a payload-level model resets crush's reasoning effort to the provider default; pin model + effort per repo via the .crushrc managed block instead (tq bootstrap --model <provider/model> [--reasoning xhigh])",
+			"agent-pool: --model is retired: a payload-level model resets crush's reasoning effort to the provider default; pin model + effort per repo via the .crushrc managed block instead (tq bootstrap --model <provider/model> [--reasoning max])",
 		)
 	}
 

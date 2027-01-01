@@ -231,6 +231,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- **Pool runs died on the `xhigh` effort pin** (BEHAVIOR CHANGE for pool
+  operators): the zai catalog renamed glm-5.3-flash's top effort level
+  `xhigh`→`max` and crush ≥ v1.2.1 rejects `xhigh` client-side before any
+  provider call (`Model "glm-5.3-flash" does not support reasoning effort
+  "xhigh", accepted values: low, high, max`) — every `crush run` that
+  applied a repo managed block pinning `xhigh` exited 1, and a
+  dead-lettered batch burned 3 identical attempts on it (2027-01-01
+  autopsy). The managed-block pin, the `tq bootstrap` `--reasoning` default
+  and the `tq doctor` crush-pin check now speak `max`; a legacy xhigh pin
+  WARNs in doctor, and `tq bootstrap --reasoning xhigh` is accepted as a
+  deprecated alias that writes `max`.
 - **`scripts/ci-local.sh` could not run on this fleet's Go form**: the
   battery pinned `GOTOOLCHAIN=go<floor>` from the shared `go` directive,
   and since the directives returned to minor form (`go 1.27`) that name is
