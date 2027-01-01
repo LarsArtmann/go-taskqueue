@@ -142,7 +142,7 @@ Nothing broke in the tree; every gate ends green. Honest missteps, in order:
 | ~~14~~ | ~~Index-bloat check: live status rows vs 100-row warning threshold~~ DONE 2026-10-20: TODO_LIST row 812 cites THIS §f14 — 324 live rows counted, 20 stale rows pruned, threshold re-derived 100→400 (10e4e86d) | ~~12-27 report cited 206 files vs threshold~~ |
 | ~~15~~ | ~~Proofread directive texts for house style (terse, no em dash)~~ DONE 2026-11-23: accepted by class (the 11-13 -t 1 sweep verdict, AGENTS.md conventions) | | 
 | ~~16~~ | ~~`nix build .#checks.x86_64-linux.vendor-hash` after item 2~~ | | 
-| ~~17~~ | ~~Consider an AGENTS.md tightening: replace 'residual groups accepted' with the single named residual + directive-semantics pointer~~ | | 
+| ~~17~~ | ~~Consider an AGENTS.md tightening: replace the residual-groups-accepted phrasing with the single named residual + directive-semantics pointer~~ | | 
 | ~~18~~ | ~~Optional: nightly fuzz unaffected — verify ci-local stays green once at this HEAD~~ Won't implement 2027-01-01: moot — certification of a 90-day-stale HEAD; ci-local green is recorded continuously at every push since | ~~routine post-sweep certification~~ |
 
 Deliberately NOT invented: items requiring research outside this session's
