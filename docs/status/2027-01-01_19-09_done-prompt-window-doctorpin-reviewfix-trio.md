@@ -72,7 +72,7 @@ classified the mismatch permanent, the batch session re-enqueued the task 16:07
 0 tokens/0 cost. Its underlying fix commits (79bfc5b0/8a7fe24b/e4f614b0/d35ef3bb)
 landed 12-31 and were re-verified green by the 14-41 pass.
 
-### a5. Zero-cost completion machinery proven live, four times
+### a5. Zero-cost completion machinery proven live, three times
 
 Completion facts carry `{"preflight_done":"done preflight: commit(s) already carry this
 task's Task-Queue-ID footer", ...0 usage}` for a2cac60cdb, d22508e9 and d2250973 —
@@ -118,12 +118,13 @@ with a committed report has occurred since 7ebbd91b).
 
 ## d) TOTALLY FUCKED UP
 
-1. **Lease-expiry released FOUR working claims this window** (d22508e9 17:59:59 and
-   d2250973 18:54:01 — both AFTER their fix commits landed and verdict files were
-   recorded; the done-prompt at 19:47:47, 20:21:01 and 21:10). The working claim never
-   wrote `task.completed`; the reclaiming claim finished via done-preflight and
-   discarded the verdict file. Attempts 2+3 of the done-prompt burned ~82 paid minutes
-   producing ZERO artifacts. Kin: rows 1534 (pre-artifact variant, DONE), 1535
+1. **Lease-expiry released FIVE claims across this window's tasks** (d22508e9
+   17:59:59 and d2250973 18:54:01 — both AFTER their fix commits landed and
+   verdict files were recorded; the done-prompt at 19:47:47 after attempt 1
+   committed the skeleton, then 20:21:01 and 21:10:00 with attempts 2+3 having
+   produced ZERO artifacts across ~82 paid minutes). The working claims never
+   wrote `task.completed`; the reclaiming claims finished via done-preflight and
+   discarded the verdict files. Kin: rows 1534 (pre-artifact variant, DONE), 1535
    (liveness policy, BLOCKED), 1895 (claim→spawn observability).
 2. **The xhigh death class was live until 15:55 today**: a2cac60cdb's ~20 h of parks +
    2 identical burns + a dead-letter were all caused by a config-vs-catalog mismatch
