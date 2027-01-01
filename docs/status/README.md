@@ -22,6 +22,17 @@ closeout prompt (`executor.DefaultCloseoutPrompt`) owns the write path;
 the done-preflight gate and the status sweeper read BOTH locations, so
 legacy root-level closeout reports stay resolvable.
 
+**Window-report evidence** (full-id contract, 2027-01-01): a root-level
+done-prompt/window report MUST carry a `Window:` line quoting EVERY window
+task's FULL 32-hex task id — never truncated prefixes (`a2cac60cdb`-style).
+The queue's zero-cost resume preflight (`headWindowReport`,
+`internal/executor/status.go`) matches full ids only: a committed report
+naming truncated ids cannot close a re-dispatched window, so a paid
+re-derivation runs over fully reported work (2027-01-01 19-09 named five
+truncated ids and re-dispatch attempt 5 re-verified the window instead of
+resuming). Index rows for window reports name task ids the same way: full
+length or not at all.
+
 **Scannability cadence** (08-25 f20): the live index grows ~4 rows/day
 between sweeps (59 rows / 14 days, 2026-10-06 -> 2026-10-20 measurement that
 re-derived the threshold). When the unarchived row count exceeds 400 (the

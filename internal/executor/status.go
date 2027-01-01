@@ -434,6 +434,18 @@ h) BAND DRIFT — priorities that moved this window: read the queue journal for 
 
 DO NOT RESEARCH UNRELATED STUFF. Report on this window and what you noticed in passing.
 
+## Window line (non-negotiable)
+
+The report MUST carry a Window: line listing EVERY window task's FULL 32-hex
+task id, exactly as listed above, on one line near the top:
+Window: <id-1>, <id-2>, <id-3>
+Truncated prefixes are worthless as evidence: the queue's resume preflight
+(headWindowReport) matches FULL ids only, so a committed report naming
+truncated ids cannot close a re-dispatched window — a paid re-derivation runs
+over work already fully reported (2027-01-01: a committed same-window report
+named five truncated ids and the queue re-dispatched the window instead of
+zero-cost resuming). Quote the full id wherever a task is discussed.
+
 ## Close the loop in TODO_LIST.md
 
 is machine-consumed: one checkbox item per line, "- [ ] text", never tables. DEDUP CHECK first: read the existing UNCHECKED items, then
@@ -456,8 +468,10 @@ Load and follow the docs-health skill (view its SKILL.md first; it defines the c
 
 Before ANY deep analysis, immediately write the report skeleton: create
 docs/status/<YYYY-MM-DD_HH-MM_WELL-NAMED>.md with the a)-h) section headers
-and one-line placeholders, append your first-cut TODO_LIST.md items, and
-COMMIT that skeleton right away (minute ~10 of the run at the latest) with
+and one-line placeholders, plus the Window: line listing every window task's
+FULL 32-hex task id (see Window line above), append your first-cut
+TODO_LIST.md items, and COMMIT that skeleton right away (minute ~10 of the
+run at the latest) with
 the exact Task-Queue-ID footer from the Finish section. If the run later dies
 (lease expiry, crash, timeout), the committed skeleton is the recoverable
 progress — a silent death must never leave zero artifacts. Continue the

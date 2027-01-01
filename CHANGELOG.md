@@ -22,7 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   variant has not fired yet — the window's committed same-window report
   (2027-01-01 19-09) names only truncated task ids, which the full-id matcher
   never treats as evidence (re-dispatch attempt 5 re-verified the window
-  instead of resuming).
+  instead of resuming). The report contract closes that gap: the done-prompt
+  now requires a `Window:` line quoting every window task's full 32-hex id
+  (the committed skeleton included), pinned beside the verdict-first wording
+  and mirrored in the docs/status README.
 - **`--verify-wrapper`** (`tq agent-pool`, `tq worker --agents`): start every
   verify gate, and the baseline probe that re-runs it, through a command line
   of the pool's choosing (split on whitespace, `{task}` = the task id, the

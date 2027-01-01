@@ -397,7 +397,11 @@ func commitAllT(t *testing.T, repo, msg string) {
 // before the verdict step, so the queue re-dispatched the entire window
 // ~20 h later for fully reported work): the Finish contract must order the
 // verdict as the very next command after the commit and demote every
-// remaining step to post-verdict best effort. Phrase matching is
+// remaining step to post-verdict best effort. Also pinned beside it: the
+// full-id evidence contract (2027-01-01 21-45 §e1) — the committed report
+// must carry a Window: line quoting every window task's FULL 32-hex id, or
+// the resume preflight (full-id matcher) can never fire on the report and a
+// paid re-dispatch follows over fully reported work. Phrase matching is
 // whitespace-collapsed so line wrapping inside the template cannot
 // false-fail the pin.
 func TestStatusPromptRecordsVerdictImmediately(t *testing.T) {
@@ -412,6 +416,9 @@ func TestStatusPromptRecordsVerdictImmediately(t *testing.T) {
 		"must be one command",
 		"Only AFTER the verdict is recorded",
 		"half-closeout",
+		"MUST carry a Window: line",
+		"FULL 32-hex task id",
+		"cannot close a re-dispatched window",
 	} {
 		if !strings.Contains(collapsed, want) {
 			t.Fatalf("prompt lacks %q (verdict-immediately contract missing)", want)
@@ -701,6 +708,7 @@ func TestStatusPromptCarriesCheckpointEarly(t *testing.T) {
 		"report skeleton",
 		"git commit --amend",
 		"never leave zero artifacts",
+		"the Window: line listing every window task's",
 	} {
 		if !strings.Contains(prompt, want) {
 			t.Fatalf("prompt lacks %q (checkpoint-early section missing)", want)
