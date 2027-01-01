@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   still runs and a red gate at the baseline rev requeues WITHOUT burn. Paired
   prompt contract: the verdict is the FIRST command after the report commit.
   First production exercises 2027-01-01: the footer-signal preflight completed
-  four reclaim/rescue completions with zero session usage; the window-report
+  three reclaim/rescue completions with zero session usage; the window-report
   variant awaits its first re-dispatched window.
 - **`--verify-wrapper`** (`tq agent-pool`, `tq worker --agents`): start every
   verify gate, and the baseline probe that re-runs it, through a command line
