@@ -1140,6 +1140,21 @@ func (e *AgentExecutor) runAgentTurn(
 			})
 		}
 
+		// Deterministic config-vs-catalog mismatch (2026-12-31 autopsy of
+		// task 000001a2cac6: the .crushrc pin --reasoning-effort xhigh
+		// outlived the zai catalog's rename of the top level to max, and
+		// crush rejects the stale pin client-side BEFORE any provider call):
+		// the identical retry fails identically, so classify permanent —
+		// dead-letter after ONE attempt with the precise reason instead of
+		// re-paying the whole batch per retry. The pin migrates via
+		// `tq bootstrap`; the doctor crush-pin check WARNs on legacy pins.
+		if effortPinRejected(buf.String()) {
+			return finish(buf.String(), Permanent(fmt.Errorf(
+				"agent run failed: crush rejected the pinned reasoning effort before any provider call (stale .crushrc pin after a catalog rename — run tq bootstrap): %s",
+				tailBytes(buf.Bytes(), 1024),
+			)))
+		}
+
 		return finish(buf.String(), fmt.Errorf("agent run failed: %w: %s", err, tailBytes(buf.Bytes(), 8192)))
 	}
 
@@ -1450,6 +1465,18 @@ func (e *AgentExecutor) runCloseoutTurn(
 		e.closeoutPending.Store(id.String(), closeoutPending{repoDir: repoDir, session: session})
 
 		return ne
+	}
+
+	// Same deterministic effort-pin rejection as the work turn (the closeout
+	// turn carries the same .crushrc model override): permanent, one burn,
+	// precise reason — the WORK turn already succeeded, but the closeout
+	// cannot start until the repo's pin is migrated, and retrying re-pays
+	// nothing toward it.
+	if effortPinRejected(buf.String()) {
+		return Permanent(fmt.Errorf(
+			"agent closeout failed: crush rejected the pinned reasoning effort before any provider call (stale .crushrc pin after a catalog rename — run tq bootstrap): %s",
+			tailBytes(buf.Bytes(), 1024),
+		))
 	}
 
 	return fmt.Errorf("agent closeout failed: %w: %s", err, tailBytes(buf.Bytes(), 8192))
