@@ -315,13 +315,28 @@ until the spine lands.
    (`agent.go:160-167`). If pools now share a DB across processes or
    hosts, fact-derived gates/closeout (§f 11-16) become correctness
    fixes, not just durability polish — which changes the ADR's urgency.
-3. **Desired contract when a resumed `--session <id>` points at a
+~~3. **Desired contract when a resumed `--session <id>` points at a
    session crush no longer has** (server restarted, workspace/session
    reaped across the 5h window): silently fall back to a fresh session,
    or surface a distinct "session lost" outcome class so the journal
    can distinguish "context lost, work re-run" from "context kept"?
    This determines whether the resume path needs a crush-side probe or
-   can trust `--session` blindly.
+   can trust `--session` blindly.~~ — RESOLVED 2027-01-01: answered by the
+   research note's failure-wording table
+   ([2026-12-13_09-53_crush-sessions-and-resume.md](../research/2026-12-13_09-53_crush-sessions-and-resume.md),
+   "Failure modes (all exit before any provider call unless stated)",
+   live S6/T3/T4 on v1.0.0): an absent `--session <id>` exits 1 with a
+   distinct stderr and ZERO provider calls — `Session not found: <id>.`
+   local, `Session "<id>" not found.` thin client, `cannot continue an
+   agent tool session:` / `cannot continue a child session:` for
+   subagent/child ids — and crush has no silent fresh fallback anywhere
+   ("a lost or wrong session always fails loudly with a distinct message
+   and zero spend"), so the resume path needs no crush-side probe. The
+   ruling went with the distinct class, not a silent fallback:
+   `internal/executor/sessionlost.go` matches these wordings on the
+   exit-1 zero-provider-call path and falls back to a fresh session
+   without burning an attempt (research lesson 2, verdict ADOPT;
+   session-lost class shipped 2026-12-31).
 
 ## Self-review (what I forgot / could do better)
 
