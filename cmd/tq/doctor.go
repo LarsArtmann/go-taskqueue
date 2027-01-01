@@ -2254,9 +2254,11 @@ func doctorMcpEnrollment(repoName, path string) checkResult {
 // A repo may deliberately pin OUTSIDE the block (SystemNix renders
 // `model large … --think --reasoning-effort max` above the block because
 // the bootstrap template cannot express --think): crush applies rc lines
-// in order, so when the block itself pins nothing, the file's LAST
-// `model large` line is the effective pin — judge that instead of
-// false-warning the deliberate shape.
+// in order, so the file's LAST `model large` line wins — when the block
+// pins nothing it is the only pin, and a flagged line AFTER the block
+// overrides the block's pin (a stale legacy xhigh there is exactly the
+// dead-pin shape this check exists to catch). Judge the effective pin,
+// never the block alone.
 func doctorCrushManagedBlock(repoName, path string) checkResult {
 	const name = "crush-pin:"
 
@@ -2288,12 +2290,12 @@ func doctorCrushManagedBlock(repoName, path string) checkResult {
 	}
 
 	inside := true
+	override := false
 
-	if effort == "" {
-		if fileEffort, ok := lastModelEffort(string(b)); ok {
-			effort = fileEffort
-			inside = false
-		}
+	if fileEffort, ok := lastModelEffort(string(b)); ok && fileEffort != effort {
+		override = effort != ""
+		effort = fileEffort
+		inside = false
 	}
 
 	switch {
@@ -2310,7 +2312,10 @@ func doctorCrushManagedBlock(repoName, path string) checkResult {
 		}
 	case effort != "max":
 		detail := "managed block pins --reasoning-effort " + effort + " (the pool wants max; the zai catalog renamed xhigh to max and crush rejects xhigh; run tq bootstrap)"
-		if !inside {
+		switch {
+		case override:
+			detail = "file pins --reasoning-effort " + effort + " after the managed block — the file's last model line wins, so the block's pin is dead (the pool wants max; crush rejects " + effort + "; re-emit the line with max)"
+		case !inside:
 			detail = "file pins --reasoning-effort " + effort + " outside the managed block (the pool wants max; crush rejects " + effort + "; re-emit the line with max — tq bootstrap would drop the deliberate outside-block shape)"
 		}
 

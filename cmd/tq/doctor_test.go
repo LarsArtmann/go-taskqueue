@@ -1167,6 +1167,18 @@ func TestDoctorCrushManagedBlockPin(t *testing.T) {
 			checkWarn,
 			[]string{"outside the managed block", "--reasoning-effort xhigh", "the pool wants max"},
 		},
+		{
+			"stale file-last xhigh overrides the block's max pin",
+			"# >>> tq bootstrap (managed) >>>\nmodel large zai/glm-5.3-flash --reasoning-effort max\n# <<< tq bootstrap (managed) <<<\nmodel large zai/glm-5.4 --reasoning-effort xhigh\n",
+			checkWarn,
+			[]string{"after the managed block", "--reasoning-effort xhigh", "the pool wants max", "re-emit the line with max"},
+		},
+		{
+			"file-last max below the block keeps the pin ok",
+			"# >>> tq bootstrap (managed) >>>\nmodel large zai/glm-5.3-flash --reasoning-effort max\n# <<< tq bootstrap (managed) <<<\nmodel large zai/glm-5.4 --reasoning-effort max\n",
+			checkOK,
+			[]string{"managed block pins --reasoning-effort max"},
+		},
 	}
 
 	for _, tc := range cases {
