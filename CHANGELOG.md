@@ -7,7 +7,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
-
 - **Zero-cost done-prompt resume** (`tq agent-pool --status-every`): a
   re-dispatched done-prompt completes at zero cost when a committed top-level
   `docs/status/*.md` window report at HEAD names EVERY task id in its window
@@ -48,20 +47,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   modes named. First cqrs-lint F003 re-litigation outcome: tracing works
   over the engine-tier adoption without a bus or dispatcher.
 - **`tq answer`**: answer an open owner question from the CLI (`tq answer --task <id> [--ref <qref>] "<ruling>"` — the ref is derived when exactly one question is open, required when several are) and a copyable `tq answer` command rendered in the read-only question pane — the pane's hint previously named a nonexistent `tq answers` command and survived a release. The AnswerPoller/store path is unchanged; this is the operator-facing entry.
-- **`tq mcp`**: a stdio MCP (Model Context Protocol) server over the
-  queue's reads — JSON-RPC 2.0 tools `task_list`, `task_show`,
-  `queue_stats`, `dlq_list` so agent sessions query the journal through
-  tool calls instead of shelling out (`tq tasks | grep` quoting
-  hazards). Read-only; the database rides the standard `--db` /
-  `$TQ_DB` resolution like every read command. First Phase-1 slice of
-  the tq-channels plan (plan 2026-10-16_01-11); `park_task` and the
-  push channel stay behind the owner gate.
-- **Fact-feed type filter chips** (`tq serve`): the dashboard fact feed
-  gains a client-side chip row that hides non-matching feed lines by fact
-  type; the selection persists across page reloads (sessionStorage) and
-  re-applies on every SSE swap. Paired with it: a per-burst "N new facts"
-  badge on the feed (exact via per-line journal seq) and a pause-on-hover
-  accumulator that resurfaces "N new while paused" on un-hover.
 - **Session lineage is journal state** (`tq show <id> --sessions`, ADR-0025):
   the crush session an attempt ran in is recorded on the `task.requeued` /
   `task.failed` facts (`RequeueEvidence.Session`, additive `session` key;
@@ -76,89 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `tq tasks --parked` names the session each parked row will resume.
   (BEHAVIOR CHANGE for journal readers: requeue/failure facts gain a
   `session` key; unknown-key readers are unaffected.)
-- `tq serve --daily-budget N`: the live dashboard now renders the budget
-  meter (`budget today spent/cap` + fill bar) when the operator passes the
-  cap — previously the meter only existed behind the agent pool's own
-  flag. The meter element is exposed to assistive tech
-  (`role="meter"`, `aria-valuemin`/`aria-valuemax`/`aria-valuenow`).
-- **Network-outage park + session-resuming retries** (observed
-  2026-11-17: a DNS outage minted a fresh crush session per attempt per
-  task — 24+ sessions in minutes — then dead-lettered everything into
-  autopsy mints). Agent runs that die on connectivity loss (`dial tcp:
-  lookup … Temporary failure in name resolution`, no-such-host,
-  no-route) now classify `executor.NetworkOutageError` and requeue
-  WITHOUT burning an attempt (`requeue_class` `network`, escalating
-  ladder, outside the env-streak breaker; `tq tasks --parked` and
-  pool-health carry the new lane). Retries after a failed run now RESUME
-  the previous attempt's crush session instead of opening a new one
-  (parks resume on every cycle; only the second BURNED retry goes fresh)
-  — failed runs persist a `$TQ_LOG_DIR/<task-id>.log` sidecar whose
-  `session:` trailer feeds the ladder, and work turns always run
-  `--verbose` so the session id is extractable. A severed close-out
-  parks with the resume-closeout flag, like a 429. (BEHAVIOR CHANGE for
-  outage windows: tasks park instead of dead-lettering, and one task
-  costs one session, not one per attempt.)
-
-- **Prometheus metrics for the health dashboard** (`tq serve
-  --health-metrics`): the exposition at `/health/metrics` rides the same
-  token gate + security headers as every other health route. Default
-  OFF (the deliberate min-surface posture); the config seam and the
-  cmd/tq flag are both wired — a parity test refuses any future
-  unwired `webui.Config` field.
-
-- **Receipt verdict as an evidence-stage filter term** (`tq dlq
-  --evidence-stage verify-ok` / `verify-mismatch`, webui evidence filter
-  inherits): dead tasks can now be swept by the write-time attestation on
-  their verify receipt — `verify-mismatch` keeps gates whose stored verdict
-  refused (head-mismatch / command-mismatch / count-mismatch), `verify-ok`
-  keeps attested-clean gates, and a receipt without an attestation (legacy
-  or interrupted write) matches neither: unverified is not verified.
-  (BEHAVIOR CHANGE for `--evidence-stage` users: the two terms joined the
-  known-vocabulary warn set — a previously-unknown term now filters
-  silently-green no more.)
-
-- **Health alerts via PapDashboard** (`tq serve --alert-url` /
-  `--alert-api-key`, same env vars as the pool's bridge): the health
-  dashboard's status transitions now reach the operator's alert surface —
-  a fall into warn/fail raises an alert naming the degraded checks (store
-  down, wedged fold, fold-follower demotion), recovery resolves it.
-  Default OFF (no URL = unchanged).
-
-- **Health trend + export** (`GET /health/trend`, `GET /health/export`):
-  the health dashboard now records a status-history ring (72 samples ≈ 6
-  minutes at the refresh cadence), renders the trend sparkline, and
-  exports the history as JSON/CSV/NDJSON — "has this check been warning
-  since Tuesday?" is answerable from the surface instead of process
-  memory.
-
-- **Visible off-row for the unmounted read model** (`GET /readyz` and
-  the dashboard): a store-backed serve now reports the projection check
-  as `off` with the enable recipe (restart with `--read-model`) instead
-  of omitting the row — off grades with pass, so readiness never flips.
-  (BEHAVIOR CHANGE for /readyz JSON consumers: a `projection` key now
-  always exists; previously present only when a fold was mounted.)
-
-- **Per-check health-probe abandonment + durations**: a store probe that
-  ignores its context (wedged driver, lock storm) is abandoned at the
-  5s batch deadline with a fail-closed error while the batch completes
-  with every check present, and each check now reports its measured
-  duration (DurationNanos) — the dashboard's duration column renders
-  probe-observed truth instead of empty cells.
-
-- **Server-Timing trial on `tq serve`**: with `--verbose` (request
-  logging) the dashboard's JSON endpoints carry a `Server-Timing` header
-  (`stats`, `facts`, auto `total`) — browser DevTools visibility into
-  per-segment latency, never shipped on the default loopback posture.
-
-- **Calibration dataset reader** (`tq calibration [--log-dir DIR]
-  [--json]`): per-kind row counts, verdict-value distribution, review
-  approve→commits-shipped cross-tab, attestation refusal rates, and
-  failed-attempt counts per class over the local `calibration.jsonl`
-  dataset — the tuning loop's one-command intake
-  (`internal/executor/calibration_read.go`, facade re-export).
-
 ### Changed
-
 - **`tq facts --json` streamId drops the stream-type prefix** (BEHAVIOR
   CHANGE for consumers of the facts JSON): the `streamId` field rendered
   the branded display form (`task:0000…`) while every other id field
@@ -183,72 +86,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   and the full list lives behind its link; long questions start collapsed.)
   Details and receipts:
   `docs/status/2026-11-28_02-26_webui-ux-review-fix-status.md`.
-- **Board lanes cap and scroll internally** (`tq serve` board view): a
-  lane with more cards than fit now scrolls within a capped column
-  (`max-h-96`, ~10 compact cards, `overscroll-contain`) with the lane
-  header and the "+N older" escape link kept outside the scroll box —
-  previously a bloated lane grew the full column and pushed every other
-  lane off-screen. (BEHAVIOR CHANGE for operators who relied on
-  full-column growth: tall lanes now scroll in place.)
-- **go-cqrs-lite version wave** (security + currency): `system/v4`
-  v4.16.0→v4.18.0 (AggregateFn SQL-injection hardening in the engine
-  family tq ships), `metaengine/v4` v4.20.0→v4.23.0,
-  `metaengine/sqliteengine/v4` v4.6.0→v4.8.0, `id/v4` v4.7.4→v4.7.5
-  across every module in the graph.
-
-- **go-datastar v0.7.0 lockstep + go-sse v0.7.0 residue sweep**: all
-  9 adopted libraries now sit on their latest tags; the embedded health
-  SDK is served by `datastar.ScriptHandler` (ETag + conditional GET +
-  HEAD) with a versioned script URL, replacing the hand-rolled handler.
-
-- **`tq serve` survives a panicking health probe**: a panic in one
-  health-check batch now degrades the response (fail + a prober check
-  naming the panic) instead of killing the SSE pusher goroutine — and
-  with it the whole serve process.
-
-- **Health rows carry metadata**: per-check "since" transition times and
-  the batch latency (`total_latency_ms`) now populate, so the dashboard's
-  since/latency columns render instead of sitting empty; the `/health`
-  JSON also carries a `live-sse` check (subscriber census, fail when the
-  SSE hub is closed).
-
-- **Exhausted store-busy retries are loud**: when an outcome write
-  exhausts its 3 store-busy attempts, the worker logs at ERROR that the
-  lease-reclaim backstop owns the task — a known handoff, not a silently
-  stuck task.
-
-- **Calibration dataset retention + failure-path rows**: the pool tick
-  trims `calibration.jsonl` keep-the-tail at 64 MiB (atomic,
-  line-boundary-safe — long-lived pools no longer grow the dataset
-  unbounded), and every judged failure (verify deaths, permanent fails,
-  env-streak burns, 429 requeues) appends one verdict-less row stamped
-  with its failure class, so the per-kind denominators count attempts,
-  not just completions. (BEHAVIOR CHANGE for calibration consumers: rows
-  now carry the OPTIONAL `Failure` half; absence still means completion,
-  per the additive-growth contract.)
-
-- **Budget meter announces "N of M" to assistive tech**: the dashboard's
-  daily-budget meter now carries `aria-valuetext` (e.g. "2 of 5"), so
-  screen readers with uneven `role="meter"` support still announce the
-  spend in human phrasing — mirroring the visible readout, raw over cap
-  included ("9 of 5").
-
-### Removed
-
-- **The public `queue/sqlite` and `queue/postgres` driver facade modules**
-  (BEHAVIOR CHANGE for external library consumers): the modules are gone
-  from the tree. The SQLite/PostgreSQL store drivers remain published,
-  tagged modules at their in-repo paths
-  (`internal/queue/sqlite`, `internal/queue/postgres`) — importable from
-  within the `go-taskqueue` module path; external adopters implement
-  `queue.Store` or vendor the tree. The five contract facades (`task`,
-  `journal`, `queue`, `executor`, `worker`) are unchanged, and the
-  historical `queue/{sqlite,postgres}` tags (v0.3.0–v0.4.2) stay
-  proxy-frozen. Rationale + details: ADR-0016 retirement addendum
-  (2026-11-23).
-
 ### Fixed
-
 - **Pool runs died on the `xhigh` effort pin** (BEHAVIOR CHANGE for pool
   operators): the zai catalog renamed glm-5.3-flash's top effort level
   `xhigh`→`max` and crush ≥ v1.2.1 rejects `xhigh` client-side before any
@@ -291,9 +129,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   block pin; a same-value trailing max line stays ok, and the deliberate
   outside-block shape keeps its own wording. (BEHAVIOR CHANGE for doctor readers:
   a previously-ok shape now WARNs.)
-
 ### Internal
-
 - **F005 owner-waiver re-litigated: stays dismissed** (`.cqrs-lint.json`,
   2026-12-12): the fact-family walk confirmed the additive-growth contract
   IS the version story — tq facts ride upstream `facts.Fact` with ONE
@@ -349,7 +185,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   so the heal-window semantics are unchanged (a genuinely fresh sweep is
   still refused). Self-test pins the rebase class (past-window author +
   fresh committer → allowed).
-
 - **One canonical chromium cache path (2026-11-29 webui batch §e6)**:
   `scripts/webui-shot.sh` realized its cached browser at
   `/tmp/chromium-shot` while `scripts/ci-local.sh` and the webui browser
@@ -363,6 +198,162 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   `webui-shot.sh`/`webui-screenshots.sh` users: re-run the recipe with
   the `-o /tmp/tq-chromium-shot` target; `CHROME_BIN` still overrides.)
   No operator-visible behavior change beyond the documented recipe.
+- **Synced `scripts/check-webui-js.sh`'s summary pins to the live harness
+  (2026-11-29 review finding)**: the `?`-overlay dialog commit grew
+  `app_test.mjs` from 22 to 23 tests and later commits took it to 29
+  while the gate's `--self-test` pins stayed at 21/22, so every
+  `--self-test` run failed both `must_mention` checks and aborted the
+  ci-local pre-push gate at that step (the raw harness stayed green —
+  only the pinned gate surface detects the drift, by design). Pins now
+  read 29 ok / 0 failed positive and 28 ok / 1 forced-failure negative
+  (de839fc4). No operator-visible behavior change.
+
+## [v0.4.3] - 2026-11-24
+
+### Added
+- **`tq mcp`**: a stdio MCP (Model Context Protocol) server over the
+  queue's reads — JSON-RPC 2.0 tools `task_list`, `task_show`,
+  `queue_stats`, `dlq_list` so agent sessions query the journal through
+  tool calls instead of shelling out (`tq tasks | grep` quoting
+  hazards). Read-only; the database rides the standard `--db` /
+  `$TQ_DB` resolution like every read command. First Phase-1 slice of
+  the tq-channels plan (plan 2026-10-16_01-11); `park_task` and the
+  push channel stay behind the owner gate.
+- **Fact-feed type filter chips** (`tq serve`): the dashboard fact feed
+  gains a client-side chip row that hides non-matching feed lines by fact
+  type; the selection persists across page reloads (sessionStorage) and
+  re-applies on every SSE swap. Paired with it: a per-burst "N new facts"
+  badge on the feed (exact via per-line journal seq) and a pause-on-hover
+  accumulator that resurfaces "N new while paused" on un-hover.
+- `tq serve --daily-budget N`: the live dashboard now renders the budget
+  meter (`budget today spent/cap` + fill bar) when the operator passes the
+  cap — previously the meter only existed behind the agent pool's own
+  flag. The meter element is exposed to assistive tech
+  (`role="meter"`, `aria-valuemin`/`aria-valuemax`/`aria-valuenow`).
+- **Network-outage park + session-resuming retries** (observed
+  2026-11-17: a DNS outage minted a fresh crush session per attempt per
+  task — 24+ sessions in minutes — then dead-lettered everything into
+  autopsy mints). Agent runs that die on connectivity loss (`dial tcp:
+  lookup … Temporary failure in name resolution`, no-such-host,
+  no-route) now classify `executor.NetworkOutageError` and requeue
+  WITHOUT burning an attempt (`requeue_class` `network`, escalating
+  ladder, outside the env-streak breaker; `tq tasks --parked` and
+  pool-health carry the new lane). Retries after a failed run now RESUME
+  the previous attempt's crush session instead of opening a new one
+  (parks resume on every cycle; only the second BURNED retry goes fresh)
+  — failed runs persist a `$TQ_LOG_DIR/<task-id>.log` sidecar whose
+  `session:` trailer feeds the ladder, and work turns always run
+  `--verbose` so the session id is extractable. A severed close-out
+  parks with the resume-closeout flag, like a 429. (BEHAVIOR CHANGE for
+  outage windows: tasks park instead of dead-lettering, and one task
+  costs one session, not one per attempt.)
+- **Prometheus metrics for the health dashboard** (`tq serve
+  --health-metrics`): the exposition at `/health/metrics` rides the same
+  token gate + security headers as every other health route. Default
+  OFF (the deliberate min-surface posture); the config seam and the
+  cmd/tq flag are both wired — a parity test refuses any future
+  unwired `webui.Config` field.
+- **Receipt verdict as an evidence-stage filter term** (`tq dlq
+  --evidence-stage verify-ok` / `verify-mismatch`, webui evidence filter
+  inherits): dead tasks can now be swept by the write-time attestation on
+  their verify receipt — `verify-mismatch` keeps gates whose stored verdict
+  refused (head-mismatch / command-mismatch / count-mismatch), `verify-ok`
+  keeps attested-clean gates, and a receipt without an attestation (legacy
+  or interrupted write) matches neither: unverified is not verified.
+  (BEHAVIOR CHANGE for `--evidence-stage` users: the two terms joined the
+  known-vocabulary warn set — a previously-unknown term now filters
+  silently-green no more.)
+- **Health alerts via PapDashboard** (`tq serve --alert-url` /
+  `--alert-api-key`, same env vars as the pool's bridge): the health
+  dashboard's status transitions now reach the operator's alert surface —
+  a fall into warn/fail raises an alert naming the degraded checks (store
+  down, wedged fold, fold-follower demotion), recovery resolves it.
+  Default OFF (no URL = unchanged).
+- **Health trend + export** (`GET /health/trend`, `GET /health/export`):
+  the health dashboard now records a status-history ring (72 samples ≈ 6
+  minutes at the refresh cadence), renders the trend sparkline, and
+  exports the history as JSON/CSV/NDJSON — "has this check been warning
+  since Tuesday?" is answerable from the surface instead of process
+  memory.
+- **Visible off-row for the unmounted read model** (`GET /readyz` and
+  the dashboard): a store-backed serve now reports the projection check
+  as `off` with the enable recipe (restart with `--read-model`) instead
+  of omitting the row — off grades with pass, so readiness never flips.
+  (BEHAVIOR CHANGE for /readyz JSON consumers: a `projection` key now
+  always exists; previously present only when a fold was mounted.)
+- **Per-check health-probe abandonment + durations**: a store probe that
+  ignores its context (wedged driver, lock storm) is abandoned at the
+  5s batch deadline with a fail-closed error while the batch completes
+  with every check present, and each check now reports its measured
+  duration (DurationNanos) — the dashboard's duration column renders
+  probe-observed truth instead of empty cells.
+- **Server-Timing trial on `tq serve`**: with `--verbose` (request
+  logging) the dashboard's JSON endpoints carry a `Server-Timing` header
+  (`stats`, `facts`, auto `total`) — browser DevTools visibility into
+  per-segment latency, never shipped on the default loopback posture.
+- **Calibration dataset reader** (`tq calibration [--log-dir DIR]
+  [--json]`): per-kind row counts, verdict-value distribution, review
+  approve→commits-shipped cross-tab, attestation refusal rates, and
+  failed-attempt counts per class over the local `calibration.jsonl`
+  dataset — the tuning loop's one-command intake
+  (`internal/executor/calibration_read.go`, facade re-export).
+### Changed
+- **Board lanes cap and scroll internally** (`tq serve` board view): a
+  lane with more cards than fit now scrolls within a capped column
+  (`max-h-96`, ~10 compact cards, `overscroll-contain`) with the lane
+  header and the "+N older" escape link kept outside the scroll box —
+  previously a bloated lane grew the full column and pushed every other
+  lane off-screen. (BEHAVIOR CHANGE for operators who relied on
+  full-column growth: tall lanes now scroll in place.)
+- **go-cqrs-lite version wave** (security + currency): `system/v4`
+  v4.16.0→v4.18.0 (AggregateFn SQL-injection hardening in the engine
+  family tq ships), `metaengine/v4` v4.20.0→v4.23.0,
+  `metaengine/sqliteengine/v4` v4.6.0→v4.8.0, `id/v4` v4.7.4→v4.7.5
+  across every module in the graph.
+- **go-datastar v0.7.0 lockstep + go-sse v0.7.0 residue sweep**: all
+  9 adopted libraries now sit on their latest tags; the embedded health
+  SDK is served by `datastar.ScriptHandler` (ETag + conditional GET +
+  HEAD) with a versioned script URL, replacing the hand-rolled handler.
+- **`tq serve` survives a panicking health probe**: a panic in one
+  health-check batch now degrades the response (fail + a prober check
+  naming the panic) instead of killing the SSE pusher goroutine — and
+  with it the whole serve process.
+- **Health rows carry metadata**: per-check "since" transition times and
+  the batch latency (`total_latency_ms`) now populate, so the dashboard's
+  since/latency columns render instead of sitting empty; the `/health`
+  JSON also carries a `live-sse` check (subscriber census, fail when the
+  SSE hub is closed).
+- **Exhausted store-busy retries are loud**: when an outcome write
+  exhausts its 3 store-busy attempts, the worker logs at ERROR that the
+  lease-reclaim backstop owns the task — a known handoff, not a silently
+  stuck task.
+- **Calibration dataset retention + failure-path rows**: the pool tick
+  trims `calibration.jsonl` keep-the-tail at 64 MiB (atomic,
+  line-boundary-safe — long-lived pools no longer grow the dataset
+  unbounded), and every judged failure (verify deaths, permanent fails,
+  env-streak burns, 429 requeues) appends one verdict-less row stamped
+  with its failure class, so the per-kind denominators count attempts,
+  not just completions. (BEHAVIOR CHANGE for calibration consumers: rows
+  now carry the OPTIONAL `Failure` half; absence still means completion,
+  per the additive-growth contract.)
+- **Budget meter announces "N of M" to assistive tech**: the dashboard's
+  daily-budget meter now carries `aria-valuetext` (e.g. "2 of 5"), so
+  screen readers with uneven `role="meter"` support still announce the
+  spend in human phrasing — mirroring the visible readout, raw over cap
+  included ("9 of 5").
+### Removed
+- **The public `queue/sqlite` and `queue/postgres` driver facade modules**
+  (BEHAVIOR CHANGE for external library consumers): the modules are gone
+  from the tree. The SQLite/PostgreSQL store drivers remain published,
+  tagged modules at their in-repo paths
+  (`internal/queue/sqlite`, `internal/queue/postgres`) — importable from
+  within the `go-taskqueue` module path; external adopters implement
+  `queue.Store` or vendor the tree. The five contract facades (`task`,
+  `journal`, `queue`, `executor`, `worker`) are unchanged, and the
+  historical `queue/{sqlite,postgres}` tags (v0.3.0–v0.4.2) stay
+  proxy-frozen. Rationale + details: ADR-0016 retirement addendum
+  (2026-11-23).
+### Internal
 - **Fixed the consumer-store-impl smoke's HEAD-truth leg (2026-11-23
   review finding)**: the script derived its repo root one level up
   (resolving to `scripts/`, not the repo), so the live replace-block
@@ -416,7 +407,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   scan 14→9 groups; every survivor is a verdicted accept class (sweeper
   mirror twins, seq-codec parity mirror, templ view twins, idiom tail).
   No operator-visible behavior change.
-
 - Done-prompt dispatch-time window dedup (2026-11-02 twenty-seventh
   dispatch §e6): the done-prompt contract now orders a cheap same-window
   check before the full derivation — grep the docs/status/README.md index
@@ -427,7 +417,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   double dispatch recorded as a finding. The twenty-sixth/twenty-seventh
   double dispatch burned a full second pass over the identical 17-task
   window. Pinned by `TestStatusPromptCarriesWindowDedup`.
-
 - retire the dead `FuzzExtractResultPayload` fuzz target (2026-11-02
   daemon sweep removed `internal/executor/result_fuzz_test.go` with the
   TQ_RESULT verdict channel its target function parsed; the committed
@@ -454,15 +443,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   default-probe body batteries (failure → gate FAILS rc=1; happy →
   verified) via the `TQ_PROXY_PROBE_BODY_CMD` self-test-only hook, per
   the countable-gate negative-path convention.
-- **Synced `scripts/check-webui-js.sh`'s summary pins to the live harness
-  (2026-11-29 review finding)**: the `?`-overlay dialog commit grew
-  `app_test.mjs` from 22 to 23 tests and later commits took it to 29
-  while the gate's `--self-test` pins stayed at 21/22, so every
-  `--self-test` run failed both `must_mention` checks and aborted the
-  ci-local pre-push gate at that step (the raw harness stayed green —
-  only the pinned gate surface detects the drift, by design). Pins now
-  read 29 ok / 0 failed positive and 28 ok / 1 forced-failure negative
-  (de839fc4). No operator-visible behavior change.
 
 ## [v0.4.2] 
 - **Browser QA gates for `tq serve`** (2026-11-28/29 webui batch): a chromium axe-core accessibility gate (AA contrast fixes included), a seeded-journal render-budget test (DLQ rows / table rows / feed lines / page height under pinned ceilings), and `scripts/webui-shot.sh` as the canonical capture harness — all wired behind `TQ_CHROME_BIN` so hermetic environments skip them; plus the dashboard UX wave it gated (per-project DLQ jump links, board lanes flexing in a min/max band, error cell as a native button, agent pane announcing coalesced counts).

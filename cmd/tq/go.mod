@@ -122,3 +122,5 @@ require (
 )
 
 retract v0.3.1 // broken module graph: the missed three-segment requires leave this release unbuildable from the proxy
+retract v0.4.2 // poisoned go.sum: hashed against the pre-merge root v0.4.1-era tree (RELEASE.md v0.4.x window lesson 1); superseded by v0.4.4
+retract v0.4.3 // stale require: tag tree pins root v0.4.2 while the v0.4.3 wave shipped v0.4.3 (re-tag lesson); superseded by v0.4.4
