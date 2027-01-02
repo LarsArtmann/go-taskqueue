@@ -6,6 +6,37 @@ rulings Q1 let-run / Q2 heal-closed / Q3 commit-first-authorized absorbed.
 This plan covers ALL standing TODOs after the 2026-12-30 ruling batch and the
 2026-12-31 done-prompt window (report `docs/status/2026-12-31_14-09_done-prompt-window-reviewerfix-batch-sessionlineage.md`).
 
+## Rulings recorded 2026-12-31 19:37 (native tool, continuation session)
+
+1. **P0 NOW** — T01–T03 execute in-session; interlocks lift on verify+tick.
+2. **Expiry-plus** — future temporary BLOCKED suffixes carry a hard expiry
+   date AND a standing TODO row re-flagging the audit at expiry (fails
+   toward harvest, never toward silence). Applies to every interlock after
+   T00.
+3. **Session manual for T04–T06** — rows 7/9/11 stay BLOCKED against pool
+   minting; sessions execute per Tables 1–2, pool only reviews.
+
+Count receipt: Table 1 = 36 `| T` rows, Table 2 = 106 `| S` rows (grep -c,
+2026-12-31 19:40 — the "~130" figure existed only in session prose, never
+in this doc).
+
+## P0 EXECUTED — outcome (2027-01-02 04:30)
+
+Every GO'd crush-resume row is now CLOSED. T01/T02/T03 in-session audit
+(this session + the 01-01 re-dispatch-verify session working the same plan):
+rows 5/7/8/9/10/11 all ticked with file:line receipts — row 7's three
+surfaces and row 9's comment+glossary were ALREADY LANDED (premise-checks
+found zero residue), row 8's TestCloseoutTurnNeverOverlapsWorkTurn green
+(agent_test.go, 2.02s — the landing commit is e4f614b0, NOT ea8a8f90 as the
+12-15 report claimed), row 10's TestKeeperEnv green via the tracked go.work
+(GOWORK=off cmd/tq build fails at HEAD as documented), row 6 re-dispatch
+verified (79bfc5b0), row 5 reconciled against the 12-15 buckets (13 fresh /
+14 gate / 9 dead / 10 cancelled / 12 unnamed-changed-prompt; zero standing
+parks) — the last interlock lifted. T06 annotated (01-01). Remaining plan
+work starts at T07 (hygiene ladder) and T18 (facade tail); new residue
+since: two SystemNix rows (package pin bump + input re-float) minted by the
+01-01 window.
+
 ## Context absorbed since the ruling batch
 
 | Fact | Receipt |
