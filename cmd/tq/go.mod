@@ -10,21 +10,21 @@ require (
 	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.4
 	github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2
 	github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1
-	github.com/larsartmann/go-taskqueue v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/composition v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/config v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/dlqbackoff v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/executor v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/journal v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/journal/cqrs v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/mcpserver v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/queue v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/queue/companion v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/queue/postgres v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/queue/sqlite v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/readmodel v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/task v0.4.3
-	github.com/larsartmann/go-taskqueue/internal/worker v0.4.3
+	github.com/larsartmann/go-taskqueue v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/composition v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/config v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/dlqbackoff v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/executor v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/journal v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/journal/cqrs v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/mcpserver v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/queue v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/queue/companion v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/queue/postgres v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/queue/sqlite v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/readmodel v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/task v0.4.4
+	github.com/larsartmann/go-taskqueue/internal/worker v0.4.4
 	go.opentelemetry.io/otel v1.47.0
 	modernc.org/sqlite v1.61.1
 )
@@ -82,9 +82,9 @@ require (
 	github.com/larsartmann/go-health-dashboard v0.15.0 // indirect
 	github.com/larsartmann/go-retry v0.9.0 // indirect
 	github.com/larsartmann/go-sse v0.7.0 // indirect
-	github.com/larsartmann/go-taskqueue/internal/queue/postgresv4 v0.4.3 // indirect
-	github.com/larsartmann/go-taskqueue/internal/queue/sqlitev4 v0.4.3 // indirect
-	github.com/larsartmann/go-taskqueue/internal/retryx v0.4.3 // indirect
+	github.com/larsartmann/go-taskqueue/internal/queue/postgresv4 v0.4.4 // indirect
+	github.com/larsartmann/go-taskqueue/internal/queue/sqlitev4 v0.4.4 // indirect
+	github.com/larsartmann/go-taskqueue/internal/retryx v0.4.4 // indirect
 	github.com/larsartmann/httputil/server_timing v1.0.3 // indirect
 	github.com/larsartmann/templ-components v1.28.0 // indirect
 	github.com/larsartmann/templ-components/datastar v1.28.0 // indirect
@@ -124,3 +124,4 @@ require (
 retract v0.3.1 // broken module graph: the missed three-segment requires leave this release unbuildable from the proxy
 retract v0.4.2 // poisoned go.sum: hashed against the pre-merge root v0.4.1-era tree (RELEASE.md v0.4.x window lesson 1); superseded by v0.4.4
 retract v0.4.3 // stale require: tag tree pins root v0.4.2 while the v0.4.3 wave shipped v0.4.3 (re-tag lesson); superseded by v0.4.4
+retract v0.4.5 // tagged on HEAD before the internal requires bumped; proxy build fails (RequeueEvidence.Session missing in v0.4.3 internals); superseded by v0.4.6

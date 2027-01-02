@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [v0.4.4] - 2027-01-02
+
 ### Added
 - **Zero-cost done-prompt resume** (`tq agent-pool --status-every`): a
   re-dispatched done-prompt completes at zero cost when a committed top-level
