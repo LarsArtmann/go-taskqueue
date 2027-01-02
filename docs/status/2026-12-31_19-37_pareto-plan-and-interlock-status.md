@@ -152,6 +152,7 @@ verified. Honest damage list, worst first:
 ## f) NEXT (up to 50; the plan doc owns the full detail — this is the digest)
 
 P0 — time-sensitive (interlock + harvest re-arm):
+
 1. **T01**: audit rows 8/10 (run the one-process-per-session + keeper-env
    pins) + batch-receipt spot-verify (executor battery + facade parity) →
    tick with receipts, lift interlocks.

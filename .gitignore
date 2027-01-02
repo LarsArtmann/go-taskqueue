@@ -59,6 +59,7 @@ ehthumbs.db
 audit-log.*
 workflow-audit-log.*
 .buildflow-workflow-baseline.json
+buildflow-fsprobe-*
 
 ## Reports and coverage
 reports/
@@ -69,9 +70,8 @@ reports/
 *.so
 *.dylib
 vendor/
-/go.work
-/go.work.sum
-!cmd/tq/go.work
+go.work
+go.work.sum
 /go-taskqueue
 
 ## Nix

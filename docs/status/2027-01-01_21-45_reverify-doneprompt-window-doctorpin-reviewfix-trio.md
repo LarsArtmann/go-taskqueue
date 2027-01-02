@@ -14,17 +14,17 @@ Every §a landing of the 19-09 report re-verified at HEAD 09dc32b6 (this dispatc
 footer commit; the greps ran against the same tree content) — all green, nothing
 re-derived:
 
-| Landing (19-09 §) | HEAD evidence | Verdict |
-| ----------------- | ------------- | ------- |
-| a1 `headWindowReport` zero-cost resume preflight (7ebbd91b) | `internal/executor/status.go:147` call site, implementation `:274` | GREEN |
-| a3/d22508e9 `statusReportName` clock-first evidence matcher (7c169f9f) | `status.go:255-260` (`^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_`), gate `:314` | GREEN |
-| a1/a3 the three new pins | `status_test.go:403` TestStatusPromptRecordsVerdictImmediately, `:431` TestHeadWindowReportTable, `:586` TestStatusExecutorResumeCompletesWithoutAgent | GREEN |
-| a3/d2250959 doctor `lastModelEffort` unconditional (532a6d60) | `cmd/tq/doctor.go:2295` — runs with no block-scope precondition (`fileEffort != effort` drives the override) | GREEN |
-| a3/d2250973 closeout count prose 5→7 (72d4e776) | commit in lineage; the 16-51 closeout §a2 now reads "5→7" | GREEN |
-| a4 autopsy classification fix (492f2832) | `internal/executor/effortpin.go` present + `effortpin_test.go` (2 test funcs) | GREEN |
-| a2 `agentsDocMaxBytes` twin reset 29_000→32_000 (873a4b9f) | `cmd/tq/facts_json_test.go:29` `= 32_000`; twin `scripts/check-agents-size.sh` derives from the const | GREEN |
-| attempt 4's living-docs rows | CHANGELOG `[Unreleased]` Added "Zero-cost done-prompt resume"; FEATURES row 89 (zero-cost resume extension); docs/status/README.md index row 129; the five 21-25 TODO appends | GREEN |
-| §h band drift | fresh journal read 21:44: 0 `task.reprioritized` facts (all-time) — see §h | GREEN |
+| Landing (19-09 §)                                                      | HEAD evidence                                                                                                                                                                 | Verdict |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| a1 `headWindowReport` zero-cost resume preflight (7ebbd91b)            | `internal/executor/status.go:147` call site, implementation `:274`                                                                                                            | GREEN   |
+| a3/d22508e9 `statusReportName` clock-first evidence matcher (7c169f9f) | `status.go:255-260` (`^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}_`), gate `:314`                                                                                                          | GREEN   |
+| a1/a3 the three new pins                                               | `status_test.go:403` TestStatusPromptRecordsVerdictImmediately, `:431` TestHeadWindowReportTable, `:586` TestStatusExecutorResumeCompletesWithoutAgent                        | GREEN   |
+| a3/d2250959 doctor `lastModelEffort` unconditional (532a6d60)          | `cmd/tq/doctor.go:2295` — runs with no block-scope precondition (`fileEffort != effort` drives the override)                                                                  | GREEN   |
+| a3/d2250973 closeout count prose 5→7 (72d4e776)                        | commit in lineage; the 16-51 closeout §a2 now reads "5→7"                                                                                                                     | GREEN   |
+| a4 autopsy classification fix (492f2832)                               | `internal/executor/effortpin.go` present + `effortpin_test.go` (2 test funcs)                                                                                                 | GREEN   |
+| a2 `agentsDocMaxBytes` twin reset 29_000→32_000 (873a4b9f)             | `cmd/tq/facts_json_test.go:29` `= 32_000`; twin `scripts/check-agents-size.sh` derives from the const                                                                         | GREEN   |
+| attempt 4's living-docs rows                                           | CHANGELOG `[Unreleased]` Added "Zero-cost done-prompt resume"; FEATURES row 89 (zero-cost resume extension); docs/status/README.md index row 129; the five 21-25 TODO appends | GREEN   |
+| §h band drift                                                          | fresh journal read 21:44: 0 `task.reprioritized` facts (all-time) — see §h                                                                                                    | GREEN   |
 
 ## b) PARTIALLY DONE
 

@@ -315,7 +315,7 @@ until the spine lands.
    (`agent.go:160-167`). If pools now share a DB across processes or
    hosts, fact-derived gates/closeout (§f 11-16) become correctness
    fixes, not just durability polish — which changes the ADR's urgency.
-~~3. **Desired contract when a resumed `--session <id>` points at a
+   ~~3. **Desired contract when a resumed `--session <id>` points at a
    session crush no longer has** (server restarted, workspace/session
    reaped across the 5h window): silently fall back to a fresh session,
    or surface a distinct "session lost" outcome class so the journal

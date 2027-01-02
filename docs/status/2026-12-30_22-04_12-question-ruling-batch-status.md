@@ -42,7 +42,7 @@ No tq code touched; docs + one bash gate only.
    11 `UNBLOCKED-OWNER-GATED` warns my first suffix wording added — the
    heuristic fires on the literal word "owner" — were rephrased away); grep
    receipts: 11 GO markers, 0 stale `BLOCKED: owner go-ahead` suffixes,
-   exactly 1 remaining 2026-12-13-triage blocker (dprint row); 
+   exactly 1 remaining 2026-12-13-triage blocker (dprint row);
    `check-script-syntax.sh`: zero findings for `check-cite-drift.sh` (its
    `1 failed` is the pre-existing `heal-daemon-sweep.sh:542 newtip_sweep`
    SC2034 red, standing row, red since 2026-11-29).
@@ -141,6 +141,7 @@ assessment, worst first:
 ## f) NEXT (44 items; [NEW] = this session's residue, [ROW] = standing row)
 
 Urgent [NEW]:
+
 1. Rule on the RUNNING batch `000001a2c8b47cbf…` — cancel (then narrow) vs
    let it finish as a paid verify-and-tick pass (§g1).
 2. Verify `ea8a8f90` against each of the 11 GO rows; tick/close landed
@@ -167,21 +168,21 @@ Urgent [NEW]:
 
 The 11 GO rows' substance [ROW, crush-resume § — narrowed by item 2]:
 12. Row 1 residue: lineage rendering in `tq show` retry trail +
-    `tq tasks --parked` + web UI (12-15: "lineage helper unwired").
+`tq tasks --parked` + web UI (12-15: "lineage helper unwired").
 13. Row 6: `ExtractSessionID` trailer-first (Windows-gated redaction test).
 14. Row 7: rate-limit observability bundle (calibration reset-parse column,
-    pool-health parks lane, `tq calibration` filter).
+pool-health parks lane, `tq calibration` filter).
 15. Row 9: docs truth pass (stale `--verbose` rationale comment + glossary
-    Session resume entry + research-note link).
+Session resume entry + research-note link).
 16. Row 11: §g Q3 of the 2026-12-12 audit annotated inline (Q1/Q2 untouched).
 17. Row 1 tail: README operator note + ADR decision-block date + conform-pin
-    receipt (verify which of these ea8a8f90 already carries).
+receipt (verify which of these ea8a8f90 already carries).
 
 Standing blocked rows noticed tonight [ROW, not re-minted]:
 18. Row 13: dprint green for the four docs (BLOCKED: corpus formatting).
 19. Facade §g1: raise five stale go directives to 1.27.4.
 20. Facade §g2: farewell tag vs frozen tags for retired queue/{sqlite,
-    postgres} proxy modules.
+postgres} proxy modules.
 21. Facade §g3: heal or accept the five footer-less folds 8aa1c81d→11afb00d.
 22. IO §a: host `MemoryMin=256M` on the tq-agent-pool unit (owner host act).
 23. IO §g2: llama-vlm-cap.service GGUF streaming investigation.

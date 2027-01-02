@@ -210,6 +210,7 @@ with a committed report has occurred since 7ebbd91b).
     range fold. <!-- fresh:skip: report-only pointers carried by row 2461's source report; each needs its own mint decision -->
 
 ## g) QUESTIONS FOR THE OWNER (dedup: each is owned by an open BLOCKED row — NOT
+
 appended to TODO_LIST; this section carries the sharpened, current-state form)
 
 1. **Zero-cost completion ratification** (row 2435's ruling, now at THREE live
