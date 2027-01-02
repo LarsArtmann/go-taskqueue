@@ -3,7 +3,7 @@ module github.com/larsartmann/go-taskqueue/examples/embed
 go 1.27
 
 require (
-	github.com/jackc/pgx/v5 v5.12.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/larsartmann/go-taskqueue/executor v0.4.3
 	github.com/larsartmann/go-taskqueue/internal/queue/postgres v0.4.3
 	github.com/larsartmann/go-taskqueue/internal/queue/sqlite v0.4.3
@@ -19,7 +19,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
-	github.com/jackc/puddle/v2 v2.2.3 // indirect
+	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/larsartmann/go-branded-id v0.7.1 // indirect
 	github.com/larsartmann/go-codec v0.3.4 // indirect
 	github.com/larsartmann/go-cqrs-lite/claiming/v4 v4.0.2 // indirect
